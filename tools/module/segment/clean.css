@@ -1,0 +1,49 @@
+/* =========================================================
+   clean.css — loads last, so it overrides the template.
+   The styling rules from STYLING-CHANGES.md, item by item.
+   ========================================================= */
+
+/* 1. Timer arc: one arc that fills as time runs (drawn by lvArcOne() in seg5.js) */
+.lv-arc path.lv-track{stroke:var(--fill3,#dfe2e8);stroke-width:4;animation:none}
+.lv-arc path.lv-fill{stroke:var(--ink,#0d0f14);stroke-width:4;animation:none;transition:stroke-dashoffset .3s linear,stroke .4s ease}
+.lv-timer.warn .lv-arc path.lv-fill{stroke:#f59e0b}
+.lv-timer.over .lv-arc path.lv-fill{stroke:#e2262d}
+.lv-timer.over .lv-arc path.lv-track{stroke:var(--fill3,#dfe2e8);animation:none}
+.lv-timer.paused{opacity:.55}
+.lv-timer{transition:opacity .3s ease}
+
+/* 2. Progress dots to the right of the back button (renderDots() / dotsState() in seg5.js) */
+.s2-dots{position:fixed;z-index:7;display:flex;gap:7px;align-items:center;transform:translateY(-50%);pointer-events:none}
+.s2-dots[hidden]{display:none}
+.s2-dots i{width:10px;height:10px;border-radius:50%;background:var(--fill3,#dfe2e8);transition:background .3s ease,width .3s ease}
+.s2-dots i.cur{width:24px;border-radius:99px;background:var(--ink,#0d0f14)}
+.s2-dots i.ok{background:#22a35a}
+
+/* 3. Only what a first-time learner needs */
+#settingsBtn,.toolbar .brand,.map-hint,.map-tools,.ov-chips,#engine,#srEngine{display:none !important}
+body.in-task #speakView .pane-head .crumb{display:none !important}
+.ov-top{display:none !important}                       /* "Stop 1 of 3" */
+.ov-stats{grid-template-columns:repeat(2,max-content) !important}
+.ov-stats div{min-width:110px}
+.theme-switch,#dash-home,.sb-prog{display:none !important}   /* numbered theme bar → one colour dot (theme-dot.js); no Dashboard button */
+.ov-go svg{display:none}                               /* Start: the round play icon stays, no arrow */
+
+/* 4. Curve at the bottom of the screen too */
+@media (min-width:901px){
+  .app{height:calc(100dvh - var(--tb,64px) - 10px) !important;border-radius:var(--r-xl,28px) !important;margin-bottom:10px !important}
+}
+@media (max-width:900px){
+  .app{margin:0 8px 8px !important;height:calc(100dvh - var(--tb,64px) - 8px) !important;border-radius:22px !important}
+}
+
+/* 5. The cut-out shows only the stop's name */
+#cutMeta{display:none !important}
+
+/* 6. Header cut-out higher and slimmer */
+@media (min-width:901px){
+  body.in-task .cutout{height:58px;padding:0 34px 4px;border-radius:0 0 18px 18px}
+  body.in-task .cutout::before,body.in-task .cutout::after{top:26px;width:14px;height:14px}
+  body.in-task .cutout::before{left:-14px;background:radial-gradient(circle at 0 100%,transparent 13.5px,var(--frame) 14px)}
+  body.in-task .cutout::after{right:-14px;background:radial-gradient(circle at 100% 100%,transparent 13.5px,var(--frame) 14px)}
+  body.in-task .cutout b{font-size:17px}
+}

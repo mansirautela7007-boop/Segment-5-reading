@@ -1,0 +1,29 @@
+/* =========================================================
+   results.css — Segment 1 results in the "Read aloud results – redesign mockup v2" layout.
+   Most styles are the read-aloud ones in readaloud.css (#sOut .rr …); these add what the
+   spoken-answer and quiz results need, and lay the results out as one centred column.
+   ========================================================= */
+/* one centred column (the pop-up's two-column grid is for the older feedback) */
+#sOut:has(> .rr){display:block;max-width:1000px;margin:0 auto}
+#sOut:has(> .rr) > *{margin:0 0 16px}
+#sOut .rr > .rr-card + .rr-card,#sOut .rr > .rr-next + .rr-card{margin-top:0}
+#sOut .rr .s2-note{margin:14px 0 0}
+#sOut .rr .rr-next{margin:14px 0 18px}
+/* sub-score cards: up to four in a row; an "info only" card is dashed */
+#sOut .rr .rsub.info{border-style:dashed;background:#fafbfc}
+#sOut .rr .rsub.info .rr-bar i.on{background:var(--rr-grey)}
+@media (max-width:820px){#sOut .rr .rr-subs{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+@media (max-width:480px){#sOut .rr .rr-subs{grid-template-columns:minmax(0,1fr) !important}}
+/* spoken answers: points to cover, what you said */
+#sOut .rr .rr-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rr-muted);margin:0 0 8px}
+#sOut .rr .rr-label:not(:first-child){margin-top:18px}
+#sOut .rr .rr-points{display:flex;flex-wrap:wrap;gap:8px}
+#sOut .rr .rr-points span{padding:5px 12px;border-radius:999px;font-size:13.5px;font-weight:600}
+#sOut .rr .rr-points .ok{background:#ecfdf3;color:#067647}
+#sOut .rr .rr-points .miss{background:var(--rr-amberbg);color:var(--rr-amber)}
+#sOut .rr .rr-said{font-size:18px;line-height:1.9}
+#sOut .rr .rr-said mark,#sOut .rr .rr-legend mark{background:none;color:inherit;border-bottom:2px solid var(--rr-red);border-radius:0;padding:0;cursor:pointer}
+#sOut .rr .rr-said mark sup{color:var(--rr-red);font-size:11px;margin-left:1px}
+/* tables: the "Result" column keeps its pills on one line */
+#sOut .rr td .rr-pill + .rr-pill{margin-top:4px}
+#sOut .rr .rr-quiz td:last-child{white-space:nowrap}

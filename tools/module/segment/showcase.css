@@ -1,0 +1,45 @@
+/* same display font as the module entry's black screen, so the title does not change between the two pages */
+@font-face{font-family:"Switzer";font-style:normal;font-weight:100 900;font-display:block;src:url("https://cdn.fontshare.com/wf/HJHZ26OECMTXRH7JXPFC7EVIHDSLT2RA/LJRNLR7WCPF3PY3SZ7B2LHNUTQMFNCHL/4MCJYGQDIOOXHWSIIB2OYNDBEALJSOGN.woff2") format("woff2"),url("../fonts/switzer/Switzer-Variable.woff2") format("woff2")}
+/* Module 1 showcase */
+/* no "Speak · Your practice space is getting ready" splash */
+#splash{display:none !important}
+/* segment label as plain grey text */
+.map-segs{display:block;padding:0;background:none !important;box-shadow:none !important;-webkit-backdrop-filter:none;backdrop-filter:none;
+  margin-top:6px;font-size:34px;font-weight:800;line-height:1.1;color:#4B5563;letter-spacing:-.01em}
+/* roadmap accent: green line and dots (as in the Speech tool) */
+.roadmap{--accent:#16A34A;--accent-hover:#15803D;--accent-edge:#166534;--accent-soft:#DCFCE7;--accent-ring:rgba(22,163,74,.22);--accent-text:#15803D}
+.roadmap .rm-line .head{filter:drop-shadow(0 0 6px rgba(22,163,74,.7))}
+/* Back to the module entry, on the stage card page */
+.entry-back{display:none}
+body:not(.in-task) .entry-back{display:grid;position:fixed;left:22px;top:8px;z-index:8;width:36px;height:36px}
+.entry-back svg{width:18px;height:18px}
+/* the black "Segment 1 · Meeting Someone New" screen, carried over from the module entry, lifts away */
+.sc-cover{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--pal,#000);color:#fff;text-align:center;font-family:Outfit,Inter,system-ui,sans-serif}
+.sc-in{display:grid;justify-items:center;gap:10px}
+.sc-k{margin:0;font-family:Outfit,Inter,system-ui,sans-serif;font-size:.9375rem;font-weight:600;color:#a3a7b1}
+.sc-t{margin:0;font-family:"Switzer",Outfit,Urbanist,Poppins,Roboto,system-ui,sans-serif;font-size:clamp(2.5rem,1.5rem + 4.5vw,5rem);font-weight:800;line-height:1.02;letter-spacing:-.045em}
+.sc-dots{display:flex;gap:6px;margin-top:12px}
+.sc-dots i{width:8px;height:8px;border-radius:99px;background:#3a3d45}
+.sc-dots i.done{background:#3EE08F}
+.sc-dots i.on{width:40px;background:#fff}
+.sc-cover.lift{animation:scLift .75s cubic-bezier(.7,0,.25,1) forwards}
+.sc-cover.lift .sc-in{animation:scOut .3s ease-in forwards}
+@keyframes scLift{to{clip-path:inset(0 0 100% 0)}}
+@keyframes scOut{to{opacity:0;transform:translateY(-28px)}}
+@media (prefers-reduced-motion:reduce){.sc-cover{display:none}}
+
+/* small subtitle under each stage on the roadmap */
+.rm-txt .rm-sub{display:block;margin-top:4px;font-size:12.5px;font-weight:500;line-height:1.35;color:var(--muted,#6a7080);opacity:.85}
+
+/* the stage card never scrolls: when the window is short, its content is scaled down to fit (showcase.js) */
+.overview{overflow:hidden !important}
+
+/* until the black cover is up, show nothing else (no flash of the page under it) */
+html.sc-pre,html.sc-pre body{background:var(--pal,#000) !important}
+html.sc-pre body>*:not(.sc-cover):not(#dash-home){visibility:hidden}
+
+/* the module entry's own fonts, so the black screen's title looks the same on both pages */
+@font-face{font-family:"Outfit";font-style:normal;font-weight:100 900;font-display:block;src:url("../fonts/outfit/outfit-latin-wght-normal.woff2") format("woff2")}
+/* while the black screen is up, its back arrow stays hidden (so the Dashboard button does not jump) */
+html.sc-covered .entry-back{visibility:hidden}
+.sc-in{margin-top:55px}

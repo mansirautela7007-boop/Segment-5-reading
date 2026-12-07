@@ -1,0 +1,372 @@
+/* =========================================================
+   seg2.css — styles for the content inside Segment 2 only.
+   Uses the template's own colours, radii and fonts (theme tokens),
+   so every theme keeps working. Nothing outside Segment 2 changes.
+   ========================================================= */
+.cut-ico[data-k=s2sit],.ov-ico[data-k=s2sit],#sTabs .tab[data-k=s2sit]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%228.5%22%20cy%3D%228%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%228.5%22%20r%3D%222.6%22/%3E%3Cpath%20d%3D%22M3%2019c.8-3%203-4.6%205.5-4.6S13.2%2016%2014%2019M14.5%2014.6c2.6-.4%204.8%201%205.5%204.4%22/%3E%3C/svg%3E")}
+.cut-ico[data-k=s2someone],.ov-ico[data-k=s2someone],#sTabs .tab[data-k=s2someone]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227.5%22%20r%3D%223%22/%3E%3Cpath%20d%3D%22M3.5%2019c.8-3.4%203-5.2%205.5-5.2s4.7%201.8%205.5%205.2%22/%3E%3Cpath%20d%3D%22M18%208v6M15%2011h6%22/%3E%3C/svg%3E")}
+.cut-ico[data-k=s2spot],.ov-ico[data-k=s2spot],#sTabs .tab[data-k=s2spot]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2210.5%22%20r%3D%226%22/%3E%3Cpath%20d%3D%22M15%2015l5.5%205.5M8%2010.5l1.8%201.8%203.2-3.4%22/%3E%3C/svg%3E")}
+
+/* ---------- screens with no recording (example, choosing, spot-the-mistake) ---------- */
+#speakView.s2-norec #recDock,#speakView.s2-norec #live,#speakView.s2-norec #recStatus,#speakView.s2-norec #sRubricInfo{display:none !important}
+#speakView.s2-norec #sPromptBox{flex:1 1 auto}
+
+/* ---------- card pieces ---------- */
+.s2-card{--s2-r:18px}
+.s2-card .card-top{flex-wrap:wrap}
+.s2-card svg{width:18px;height:18px;flex:none}
+.s2-card .q-text.s2-ask{font-size:clamp(17px,2.6vh,22px);margin:0}
+.s2-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.s2-row.end{justify-content:flex-end}
+.s2-row button svg{width:16px;height:16px;vertical-align:-3px;margin-left:6px}
+.s2-sub{color:var(--muted);font-size:14px;margin:12px 0 0}
+.s2-link{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--accent,#2B4FD8);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+.s2-of{font-size:13px;font-weight:600;color:var(--muted);margin-left:6px}
+
+/* place strip */
+.s2-stage{background:var(--soft-2,#F7F8FA);border-radius:var(--s2-r);padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:12px}
+.s2-stage-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.s2-place{display:flex;align-items:center;gap:12px;min-width:0}
+.s2-place b{display:block;font-size:14px;color:var(--ink)}
+.s2-place small{display:block;font-size:13px;color:var(--muted);line-height:1.35}
+.s2-pico{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--ink);background:color-mix(in srgb,var(--c,#6f9bff) 24%,#fff)}
+.s2-pico.big{width:54px;height:54px;border-radius:16px}
+.s2-pico.big svg{width:26px;height:26px}
+
+/* segmented switch (Lab / Playground) — same pill look as the segment tabs */
+.s2-seg{display:inline-flex;background:var(--card,#fff);border-radius:999px;padding:4px;box-shadow:var(--shadow-sm,0 1px 2px rgba(16,24,40,.05))}
+.s2-seg button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--muted);padding:7px 14px;border-radius:999px;cursor:pointer}
+.s2-seg button svg{width:15px;height:15px}
+.s2-seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* people & speech bubbles */
+.s2-av{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff;
+  background:hsl(var(--h) 55% 45%);box-shadow:0 0 0 3px #fff,0 6px 14px -6px hsl(var(--h) 60% 30% / .6)}
+.s2-av.big{width:52px;height:52px;font-size:17px}
+.s2-talk{display:flex;align-items:flex-end;gap:12px}
+.s2-talk.narr{margin-bottom:14px}
+.s2-talk.narr .s2-av{background:var(--ink)}
+.s2-bubble{position:relative;flex:1;min-width:0;background:var(--card,#fff);border-radius:18px 18px 18px 6px;padding:10px 16px 12px;box-shadow:var(--shadow,0 10px 28px -14px rgba(16,24,40,.16));
+  animation:s2pop .45s var(--spring,cubic-bezier(.34,1.56,.64,1)) both}
+.s2-talk.narr .s2-bubble{background:var(--soft-2,#F7F8FA);box-shadow:none}
+.s2-who{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}
+.s2-who b{font-size:12.5px;font-weight:800;letter-spacing:.02em;color:var(--ink)}
+.s2-who small{font-size:12px;color:var(--muted)}
+.s2-line{font-size:clamp(15px,2.2vh,18px);line-height:1.45;font-weight:600;color:var(--ink);animation:s2fade .35s .75s both}
+.s2-talk.narr .s2-line{font-weight:500}
+.s2-typing{position:absolute;left:16px;bottom:14px;display:flex;gap:4px;animation:s2gone .01s .75s both}
+.s2-typing i{width:6px;height:6px;border-radius:50%;background:var(--tertiary,#A4A9B4);animation:s2dot 1s infinite}
+.s2-typing i:nth-child(2){animation-delay:.15s}.s2-typing i:nth-child(3){animation-delay:.3s}
+.s2-talk.fixed .s2-bubble{box-shadow:0 0 0 2px var(--s2-ok),var(--shadow,0 10px 28px -14px rgba(16,24,40,.16))}
+
+.s2-play{flex:none;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  background:var(--card,#fff);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line,#E7E9EE);transition:background .25s,transform .3s var(--spring,ease)}
+.s2-play svg{width:17px;height:17px}
+.s2-play:hover{background:var(--soft,#EEF0F4)}
+.s2-play:active{transform:scale(.95)}
+.s2-play.on{background:var(--ink);color:#fff;box-shadow:none}
+.s2-play.on svg path:last-child{animation:s2wave 1s infinite}
+
+/* worked example: the five parts of Ananya's introduction */
+.s2-ex{display:flex;align-items:flex-start;gap:14px}
+.s2-ex-lines{flex:1;min-width:0}
+.s2-ex-lines ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.s2-ex-line{display:flex;flex-direction:column;gap:4px;padding:8px 12px;border-radius:14px;background:var(--card,#fff);box-shadow:var(--shadow-sm,0 1px 2px rgba(16,24,40,.05));
+  opacity:.45;transform:translateY(4px);transition:opacity .3s,transform .4s var(--spring,ease),box-shadow .3s}
+.s2-ex-line.seen{opacity:1;transform:none}
+.s2-ex-line.on{opacity:1;transform:translateY(-2px);box-shadow:0 0 0 2px var(--ink),0 10px 22px -12px rgba(16,24,40,.4)}
+.s2-ex-txt{font-size:15px;font-weight:600;color:var(--ink)}
+.s2-part{align-self:flex-start;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;color:var(--ink)}
+.s2-part.p0{background:#FFE7C2}.s2-part.p1{background:#D6E9FF}.s2-part.p2{background:#DCF6E6}.s2-part.p3{background:#F1E2FB}.s2-part.p4{background:#FFDDE3}
+.s2-next{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line,#E7E9EE)}
+.s2-next .s2-ask{flex:1 1 360px}
+.s2-go svg{width:16px;height:16px;vertical-align:-3px;margin-left:6px}
+
+/* question + hint bulb */
+.s2-ask-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.s2-hintbtn{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:9px 14px 9px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  background:#FFF4D6;color:#7A5200;transition:background .25s,transform .3s var(--spring,ease)}
+.s2-hintbtn svg{width:18px;height:18px}
+.s2-hintbtn:hover{background:#FFEAB0}
+.s2-hintbtn.open{background:#FFD866;color:#4A3200}
+.s2-hintbtn.glow{animation:s2glow 1.4s ease-in-out 3}
+.s2-hint{display:none;margin-top:10px;background:#FFF8E6;border-radius:14px;padding:10px 14px}
+.s2-hint.open{display:block;animation:s2fade .3s both}
+.s2-hint b{font-size:14px;color:#5C3F00;font-weight:700}
+.s2-starters{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.s2-starters span{font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px #F3D99A}
+.s2-eg{font-size:13.5px;color:#5C3F00;margin-top:8px;font-style:italic}
+
+.s2-say{display:none;margin-top:10px;font-size:14px;padding:9px 14px;border-radius:12px;background:var(--accent-soft,#E8EDFF);color:var(--ink)}
+.s2-say.show{display:block;animation:s2fade .3s both}
+.s2-say.warn{background:var(--amber-soft,#FFF1DB)}
+
+/* Stop 2: who to introduce */
+.s2-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.s2-pcard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 12px;border:0;border-radius:var(--s2-r);background:var(--soft-2,#F7F8FA);font:inherit;cursor:pointer;
+  box-shadow:inset 0 0 0 1.5px var(--line,#E7E9EE);transition:transform .35s var(--spring,ease),box-shadow .25s,background .25s}
+.s2-pcard b{font-size:16px;color:var(--ink)}
+.s2-pcard small{font-size:12.5px;color:var(--muted)}
+.s2-pcard:hover{transform:translateY(-3px);background:var(--card,#fff);box-shadow:inset 0 0 0 2px var(--ink),0 14px 26px -16px rgba(16,24,40,.45)}
+.s2-trio{flex-direction:row;align-items:center;justify-content:center;gap:clamp(14px,4vw,54px)}
+.s2-person{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.s2-person b{font-size:13.5px;color:var(--ink)}
+.s2-person small{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.s2-person.me{position:relative}
+.s2-person.me::before,.s2-person.me::after{content:"";position:absolute;top:24px;width:clamp(10px,3vw,40px);height:2px;background:repeating-linear-gradient(90deg,var(--tertiary,#A4A9B4) 0 5px,transparent 5px 9px)}
+.s2-person.me::before{right:100%;margin-right:6px}.s2-person.me::after{left:100%;margin-left:6px}
+.s2-reflect{margin-top:18px;padding-top:16px;border-top:1px solid var(--line,#E7E9EE)}
+.s2-reflect audio,.s2-replay audio{width:100%;max-width:460px;height:40px;margin-bottom:10px}
+.s2-ez{display:flex;gap:10px;flex-wrap:wrap}
+.s2-ez button{flex:1 1 180px;border:0;border-radius:14px;padding:14px 16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;background:var(--soft-2,#F7F8FA);color:var(--ink);
+  box-shadow:inset 0 0 0 1.5px var(--line,#E7E9EE);transition:box-shadow .25s,background .25s}
+.s2-ez button[aria-pressed=true]{background:var(--card,#fff);box-shadow:inset 0 0 0 2px var(--ink)}
+.s2-refbox{display:none;gap:10px;align-items:flex-end;margin-top:10px}
+.s2-refbox.open{display:flex}
+.s2-refbox textarea{flex:1;resize:none;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;background:var(--soft-2,#F7F8FA);box-shadow:inset 0 0 0 1.5px var(--line,#E7E9EE);color:var(--ink)}
+.s2-refbox textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
+.s2-myref{margin-top:12px}
+.s2-myref p{margin:8px 0 0;color:var(--ink);font-size:15px}
+.s2-tagpill{display:inline-block;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--soft,#EEF0F4);color:var(--ink)}
+.s2-replay{margin-top:14px}
+
+/* Stop 3: options */
+.s2-opts{display:grid;gap:8px;margin-top:12px}
+.s2-opt{display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;
+  background:var(--soft-2,#F7F8FA);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line,#E7E9EE);transition:box-shadow .25s,background .25s,transform .3s var(--spring,ease)}
+.s2-opt:hover{background:var(--card,#fff)}
+.s2-opt[aria-checked=true]{background:var(--card,#fff);box-shadow:inset 0 0 0 2px var(--ink)}
+.s2-opt.wrong{animation:s2shake .45s both;box-shadow:inset 0 0 0 2px var(--red-dot,#e2262d)}
+.s2-l{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--ink);color:#fff}
+.s2-gap{display:inline-block;width:64px;height:1.05em;vertical-align:-3px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--tertiary,#A4A9B4) 0 6px,transparent 6px 10px) bottom/100% 2px no-repeat}
+.s2-bubble del{color:var(--red-dot,#e2262d);text-decoration-thickness:2px}
+.s2-bubble ins.s2-fix{text-decoration:none;background:var(--s2-ok-soft);color:var(--ink);padding:1px 6px;border-radius:6px;box-shadow:inset 0 -2px 0 var(--s2-ok)}
+.s2-result{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--s2-ok-soft);animation:s2pop .45s var(--spring,ease) both}
+.s2-result b{display:block;font-size:15px;color:var(--ink)}
+.s2-result span{font-size:13.5px;color:var(--muted)}
+.s2-ok{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--s2-ok);color:#fff}
+.s2-ok svg{width:18px;height:18px;stroke:#fff;stroke-width:2.6}
+
+/* completion cards */
+.s2-done-card .q-text{margin:2px 0 14px}
+.s2-donelist,.s2-fixed{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.s2-donelist{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.s2-donelist b{white-space:nowrap}
+.s2-donelist li,.s2-fixed li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--soft-2,#F7F8FA);animation:s2pop .45s var(--spring,ease) both}
+.s2-donelist li:nth-child(2),.s2-fixed li:nth-child(2){animation-delay:.08s}.s2-donelist li:nth-child(3),.s2-fixed li:nth-child(3){animation-delay:.16s}
+.s2-donelist li:nth-child(4){animation-delay:.24s}.s2-donelist li:nth-child(5){animation-delay:.32s}
+.s2-donelist b{flex:1;font-size:14px;color:var(--ink)}
+.s2-donelist li > i,.s2-fixed li > i{color:var(--s2-ok);display:grid}
+.s2-fixed li > div{flex:1;min-width:0}
+.s2-fixed b{display:block;font-size:13px;color:var(--muted)}
+.s2-fixed span{font-size:15px;font-weight:600;color:var(--ink)}
+
+/* small confirmation after saving a reflection */
+.s2-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;z-index:50;background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;
+  transition:opacity .3s,transform .4s var(--spring,ease);pointer-events:none}
+.s2-toast.show{opacity:1;transform:translate(-50%,0)}
+
+@keyframes s2pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes s2fade{from{opacity:0}to{opacity:1}}
+@keyframes s2gone{to{opacity:0;visibility:hidden}}
+@keyframes s2dot{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-4px);opacity:1}}
+@keyframes s2wave{50%{opacity:.25}}
+@keyframes s2glow{50%{box-shadow:0 0 0 6px rgba(255,200,60,.45);transform:scale(1.04)}}
+@keyframes s2shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.s2-card *{animation:none !important;transition:none !important}.s2-typing{display:none}}
+
+@media (max-width:900px){
+  .s2-pick{grid-template-columns:1fr}
+  .s2-pcard{flex-direction:row;padding:12px 14px;justify-content:flex-start}
+  .s2-ask-row{flex-wrap:wrap}
+  .s2-talk{gap:8px}
+  .s2-play{padding:9px}
+  .s2-play span{display:none}
+  .s2-who{flex-wrap:wrap}
+  .s2-ex{flex-wrap:wrap}
+}
+
+/* ---------- decluttered layout (v2): one bubble, one question, no scrolling ---------- */
+.s2-card .card-top{gap:12px}
+.s2-card .card-top .s2-seg{margin-left:auto}
+.s2-card .card-top > .s2-play,.s2-card .card-top > .s2-link{margin-left:auto}
+.s2-who{align-items:center}
+.s2-who small{display:inline-flex;align-items:center;gap:5px}
+.s2-who small svg{width:14px;height:14px}
+.s2-who .s2-play{margin-left:auto}
+.s2-play{padding:7px}
+.s2-play:has(span){padding:7px 12px}
+.s2-bubble{padding:10px 14px 12px}
+.s2-line{font-size:clamp(17px,2.6vh,21px)}
+.s2-ask{margin:0;font-size:15px;font-weight:600;color:var(--muted)}
+.s2-ask-row{margin-top:14px}
+.s2-big{margin:4px 0 0;font-size:clamp(18px,2.8vh,24px);font-weight:700;letter-spacing:-.015em;line-height:1.35;color:var(--ink)}
+html.lm .s2-big{font-family:var(--font-reading);font-weight:500;letter-spacing:0}
+.s2-ask-row .s2-big{margin:0}
+.s2-sit{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.s2-ex-lines .s2-who{margin-bottom:6px}
+.s2-ex-lines ol{margin:0}
+.s2-ex-line{padding:7px 11px}
+.s2-next{margin-top:16px}
+.s2-next .s2-ask{flex:1 1 280px}
+.s2-pick{margin-top:16px}
+.s2-pcard{flex-direction:row;justify-content:center;gap:12px;padding:16px 14px}
+.s2-audio{display:block;width:100%;max-width:460px;height:40px;margin:2px 0 12px}
+.s2-opts{margin-top:10px}
+.s2-opt{padding:10px 14px;font-size:14.5px}
+.s2-between{justify-content:space-between;align-items:center;margin-top:14px}
+.s2-okline{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--ink)}
+.s2-ok{width:28px;height:28px}
+.s2-done-card .s2-big{margin-bottom:4px}
+.s2-links{margin-left:auto;display:flex;gap:16px}
+
+/* ---------- no tags / dots: progress lives on the arc above the timer ---------- */
+.s2-card .card-top:empty{display:none}
+.lv-arc path.cur{stroke-width:5.5}
+/* hint inside the speech bubble: bulb sits beside Listen, tip opens under the line */
+.s2-bubble .s2-who .s2-hintbtn{padding:7px 12px 7px 9px;font-size:12.5px}
+.s2-bubble .s2-who .s2-hintbtn svg{width:16px;height:16px}
+.s2-bubble .s2-who .s2-hintbtn{margin-left:auto}
+.s2-bubble .s2-who .s2-play + .s2-hintbtn{margin-left:0}
+.s2-bubble .s2-hint{margin-top:10px}
+
+/* ---------- correct answers are always green ----------
+   (the themes map --green to the accent blue, so Segment 2 uses its own green) */
+:root{--s2-ok:#16A34A;--s2-ok-soft:#DCFCE7;--s2-ok-ink:#14532D}
+.s2-opt.right{background:var(--s2-ok-soft);color:var(--s2-ok-ink);box-shadow:inset 0 0 0 2px var(--s2-ok);animation:s2pop .45s var(--spring,ease) both;pointer-events:none}
+.s2-opt.right .s2-l{background:var(--s2-ok);color:#fff}
+.s2-opts.locked .s2-opt:not(.right){opacity:.45;pointer-events:none}
+.s2-talk.fixed .s2-bubble{background:color-mix(in srgb,var(--s2-ok-soft) 55%,var(--card,#fff))}
+.s2-okline{background:var(--s2-ok-soft);color:var(--s2-ok-ink);padding:6px 16px 6px 6px;border-radius:999px;animation:s2pop .45s var(--spring,ease) both}
+.s2-say.ok{background:var(--s2-ok-soft);color:var(--s2-ok-ink)}
+.lv-arc path.ok{stroke:var(--s2-ok)}
+.lv-timer.over .lv-arc path.ok{stroke:var(--red-dot)}
+.s2-talk.fixed .s2-bubble ins.s2-fix{background:#BBF7D0;color:var(--s2-ok-ink)}
+
+/* ---------- example (Watch first): small tabs stacked top to bottom ---------- */
+.s2-ex-lines ol.s2-ex-tabs{display:flex;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:6px;margin:6px 0 0;padding:0;list-style:none}
+.s2-ex-tabs .s2-ex-line{flex-direction:row;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;max-width:100%;
+  background:var(--soft-2,#F7F8FA);box-shadow:inset 0 0 0 1px var(--line,#E7E9EE)}
+.s2-ex-tabs .s2-part{flex:none;min-width:118px;text-align:center;padding:4px 10px;font-size:10.5px}
+.s2-ex-tabs .s2-ex-txt{font-size:14.5px;font-weight:600;line-height:1.35}
+.s2-ex-tabs .s2-ex-line.on{transform:translateX(4px);background:var(--card,#fff);box-shadow:inset 0 0 0 2px var(--ink),0 8px 18px -12px rgba(16,24,40,.4)}
+@media (max-width:600px){
+  .s2-ex{flex-direction:column}
+  .s2-ex-tabs .s2-ex-line{border-radius:14px;flex-wrap:wrap;gap:6px;padding:6px 12px 8px 6px}
+  .s2-ex-tabs .s2-part{min-width:0}
+  .s2-ex-tabs .s2-ex-txt{padding-left:4px}
+}
+
+/* ---------- example video: part tabs above, captions on the video ---------- */
+.s2-ex-vid{flex-direction:column;align-items:stretch;gap:10px}
+.s2-ex-vid > .s2-who{margin:0}
+.s2-ex-steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.s2-ex-steps .s2-ex-line{padding:0;background:none;box-shadow:none;opacity:1;transform:none;border-radius:999px;transition:transform .3s var(--spring,ease)}
+.s2-ex-steps .s2-part{display:block;font-size:11px;padding:5px 12px;opacity:.55;transition:opacity .25s,box-shadow .25s}
+.s2-ex-steps .s2-ex-line.seen .s2-part{opacity:.9}
+.s2-ex-steps .s2-ex-line.on{transform:translateY(-2px);box-shadow:none}
+.s2-ex-steps .s2-ex-line.on .s2-part{opacity:1;box-shadow:0 0 0 2px var(--ink)}
+.s2-vidbox{position:relative;border-radius:16px;overflow:hidden;background:#111;aspect-ratio:16/9;max-height:min(46vh,430px);margin:0 auto;width:100%;max-width:calc(min(46vh,430px) * 16 / 9)}
+.s2-vid{display:block;width:100%;height:100%;object-fit:cover}
+.s2-cap{position:absolute;left:0;right:0;bottom:56px;display:flex;justify-content:center;pointer-events:none;padding:0 16px}
+.s2-cap-txt{max-width:90%;text-align:center;font-size:clamp(16px,2.4vh,22px);font-weight:700;line-height:1.35;color:#fff;background:rgba(10,14,30,.72);padding:6px 14px;border-radius:10px;
+  animation:s2fade .25s both}
+@media (max-width:600px){ .s2-cap{bottom:14px} .s2-cap-txt{font-size:14px;padding:4px 10px} }
+
+/* video: no player controls; tap to pause / play. Round tactile button in the theme's button colour (--cta-*), so it changes with the theme */
+.s2-vidbox{cursor:pointer}
+.s2-vbtn{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  color:#fff;background:var(--cta-bg,var(--ink,#0E1A40));box-shadow:0 0 0 3px #fff,0 4px 0 3px var(--cta-edge,#060C22),0 12px 24px -8px rgba(0,0,0,.45);
+  opacity:0;transform:scale(.8);pointer-events:none;transition:opacity .25s,transform .3s var(--spring,ease),background .2s}
+.s2-vbtn svg{width:30px;height:30px;grid-area:1/1}
+.s2-vbtn .i-pause{display:none}
+.s2-vidbox:not(.paused) .s2-vbtn .i-play{display:none}
+.s2-vidbox:not(.paused) .s2-vbtn .i-pause{display:block}
+.s2-vidbox.paused .s2-vbtn{opacity:1;transform:none;pointer-events:auto}
+.s2-vidbox.paused .s2-vbtn:hover{background:var(--cta-hover,var(--cta-bg,#1C2A5A))}
+.s2-vidbox.paused .s2-vbtn:active{transform:translateY(3px);box-shadow:0 0 0 3px #fff,0 1px 0 3px var(--cta-edge,#060C22)}
+.s2-vidbox.flash:not(.paused) .s2-vbtn{animation:s2vflash .7s ease both}
+@keyframes s2vflash{0%{opacity:0;transform:scale(.8)}25%{opacity:1;transform:none}70%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.08)}}
+.s2-vidbox.paused .s2-vid{filter:brightness(.9)}
+.s2-cap{bottom:18px}
+@media (max-width:600px){ .s2-vbtn{width:56px;height:56px;margin:-28px 0 0 -28px} .s2-vbtn svg{width:24px;height:24px} }
+
+/* "Now it's your turn" waits until the video has played once */
+.s2-next.s2-wait{display:none}
+.s2-next.s2-show{animation:s2pop .5s var(--spring,cubic-bezier(.34,1.56,.64,1)) both}
+/* the part being said pops out */
+.s2-ex-steps .s2-ex-line{transition:transform .35s var(--spring,cubic-bezier(.34,1.56,.64,1))}
+.s2-ex-steps .s2-ex-line.on{transform:translateY(-3px) scale(1.15);z-index:1}
+.s2-ex-steps .s2-ex-line.on .s2-part{opacity:1;box-shadow:0 0 0 2px var(--ink),0 8px 16px -6px rgba(16,24,40,.45)}
+.s2-ex-steps{padding:4px 6px;gap:12px 14px}
+
+/* ---------- Spot the mistake · picture round (same layout as the other rounds) ---------- */
+.s2-pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}
+.s2-picwrap{position:relative;min-width:0}
+.s2-pic{position:relative;display:block;width:100%;padding:0;border:0;border-radius:16px;overflow:hidden;cursor:pointer;background:var(--soft,#EEF0F4);aspect-ratio:1671/941;
+  box-shadow:0 0 0 2px var(--line,#E7E9EE);transition:box-shadow .25s,opacity .25s}
+/* no transform / filter on the picture itself, so the browser draws it from the full-size file without blurring */
+.s2-pic img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:high-quality;backface-visibility:hidden}
+.s2-pic:hover:not(:disabled){box-shadow:0 0 0 3px var(--ink),0 14px 28px -16px rgba(16,24,40,.5)}
+.s2-pic .s2-l{position:absolute;left:10px;top:10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.s2-pic[aria-checked=true]:not(.right){box-shadow:0 0 0 3px var(--ink)}
+.s2-pic.wrong,.s2-pic.wrong[aria-checked=true]{box-shadow:0 0 0 3px #E0A33A}
+.s2-picwrap:has(.s2-pic.wrong){animation:s2shake .45s both}
+.s2-pic.right{box-shadow:0 0 0 4px var(--s2-ok),0 14px 28px -16px rgba(22,163,74,.6)}
+.s2-pic.right .s2-l{background:var(--s2-ok)}
+.s2-pics.locked .s2-pic:not(.right){opacity:.45}
+.s2-pics.locked .s2-pic{cursor:default;pointer-events:none}
+.s2-pok{position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--s2-ok);color:#fff}
+.s2-pok svg{width:18px;height:18px;stroke:#fff;stroke-width:2.6}
+.s2-zoom{position:absolute;right:10px;top:10px;width:34px;height:34px;border:0;border-radius:10px;display:grid;place-items:center;cursor:pointer;
+  background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.2);transition:background .2s}
+.s2-zoom:hover{background:#fff}
+.s2-zoom svg{width:16px;height:16px}
+.s2-pickcard .s2-talk{margin-bottom:2px}
+.s2-lightbox{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(8,12,28,.82);padding:4vh 4vw;opacity:0;transition:opacity .25s;cursor:zoom-out}
+.s2-lightbox.show{opacity:1}
+.s2-lightbox img{max-width:100%;max-height:92vh;border-radius:16px;box-shadow:0 30px 70px -20px rgba(0,0,0,.6)}
+.s2-lightbox figure{position:relative;margin:0;max-width:100%;max-height:92vh}
+.s2-lightbox figure img{display:block}
+.s2-lightbox .s2-l{position:absolute;left:14px;top:14px;width:32px;height:32px;font-size:14px}
+.s2-lbclose{position:absolute;right:18px;top:14px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
+@media (max-width:700px){ .s2-pics{grid-template-columns:1fr;gap:12px} }
+
+/* ---------- no name row / avatar: the speech bubble holds the line, with Listen + Hint beside it ---------- */
+.s2-talk{display:block}
+.s2-bubble{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border-radius:18px}
+.s2-bubble .s2-line{flex:1 1 260px;min-width:0}
+.s2-tools{display:flex;align-items:center;gap:6px;margin-left:auto}
+.s2-tools .s2-hintbtn{padding:7px 12px 7px 9px;font-size:12.5px}
+.s2-tools .s2-hintbtn svg{width:16px;height:16px}
+.s2-bubble .s2-hint{flex-basis:100%;margin-top:2px}
+.s2-typing{left:14px;top:50%;bottom:auto;transform:translateY(-50%)}
+
+/* ---------- example: part tabs slide through the middle ---------- */
+.s2-ex-steps{display:block;position:relative;overflow:hidden;padding:12px 0;margin:0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.s2-ex-track{list-style:none;margin:0;padding:0 4px;display:flex;flex-wrap:nowrap;gap:14px;width:max-content;transition:transform .7s var(--spring,cubic-bezier(.34,1.56,.64,1))}
+.s2-ex-steps .s2-ex-line{flex:none;opacity:.75;transform:none;transition:transform .45s var(--spring,cubic-bezier(.34,1.56,.64,1)),opacity .35s}
+.s2-ex-steps .s2-ex-line.seen:not(.on){opacity:.4;transform:scale(.92)}
+.s2-ex-steps .s2-ex-line.on{opacity:1;transform:scale(1.22);z-index:1}
+.s2-ex-steps .s2-part{opacity:1;font-size:12px;padding:6px 14px}
+.s2-part.p0{--pg:255,181,71}.s2-part.p1{--pg:96,165,250}.s2-part.p2{--pg:52,199,120}.s2-part.p3{--pg:180,120,230}.s2-part.p4{--pg:255,110,140}
+.s2-ex-steps .s2-ex-line.on .s2-part{box-shadow:0 0 0 2px var(--ink),0 0 18px 4px rgba(var(--pg),.65);animation:s2stepglow 1.4s ease-in-out infinite}
+@keyframes s2stepglow{0%,100%{box-shadow:0 0 0 2px var(--ink),0 0 14px 2px rgba(var(--pg),.55)}50%{box-shadow:0 0 0 2px var(--ink),0 0 28px 9px rgba(var(--pg),.8)}}
+@media (prefers-reduced-motion:reduce){ .s2-ex-track,.s2-ex-steps .s2-ex-line{transition:none} .s2-ex-steps .s2-ex-line.on .s2-part{animation:none} }
+.s2-ex-steps{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.s2-ex-vid{min-width:0}
+.s2-vidbox{max-width:min(100%, calc(min(46vh,430px) * 16 / 9))}
+
+/* ---------- right = green (the answer only), wrong = red ---------- */
+.s2-talk.fixed .s2-bubble{background:var(--card,#fff);box-shadow:var(--shadow,0 10px 28px -14px rgba(16,24,40,.16))}
+.s2-bubble ins.s2-fix,.s2-talk.fixed .s2-bubble ins.s2-fix{background:none;color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink);padding:0 2px;border-radius:0;font-weight:700}
+.s2-bubble del{color:var(--muted)}
+:root{--s2-bad:#DC2626;--s2-bad-soft:#FEE2E2;--s2-bad-ink:#7F1D1D}
+.s2-opt.wrong,.s2-opt.wrong[aria-checked=true]{background:var(--s2-bad-soft);color:var(--s2-bad-ink);box-shadow:inset 0 0 0 2px var(--s2-bad)}
+.s2-opt.wrong .s2-l{background:var(--s2-bad)}
+.s2-pic.wrong,.s2-pic.wrong[aria-checked=true]{box-shadow:0 0 0 3px var(--s2-bad)}
+.s2-pic.wrong .s2-l{background:var(--s2-bad)}
+.s2-say.warn{background:var(--s2-bad-soft);color:var(--s2-bad-ink)}
+.s2-opts.locked .s2-opt:disabled{cursor:default}

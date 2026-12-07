@@ -1,0 +1,66 @@
+/* responsive.css — shared layout + smoothness fixes for every tool screen.
+   Loaded last in <head> so it only fine-tunes what each tool already does.
+   Remove the <link> to undo. */
+
+/* ---------- smoother everywhere ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,[role=button],label,summary,select,input[type=range],input[type=checkbox],input[type=radio]{
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+img,svg,video,canvas{max-width:100%}
+/* scroll areas: momentum scrolling, no scroll-chaining "bounce" into the page */
+.pane-body,.pane.inspector,.sidebar,.rf-panel,.fb-dialog{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
+
+/* ---------- Dashboard button: round icon on phones, so it never sits on the title ---------- */
+@media (max-width:640px){
+  html #dash-home{width:34px;height:34px;padding:0;gap:0;justify-content:center}
+  html #dash-home span{display:none}
+}
+
+/* ---------- colour palette switch (review tool): one small chip on phones, opens on tap ---------- */
+@media (max-width:900px){
+  html .theme-switch{left:auto;right:calc(10px + env(safe-area-inset-right));bottom:calc(118px + env(safe-area-inset-bottom));
+    box-shadow:0 8px 22px -10px rgba(0,0,0,.5);transition:opacity .2s}
+  html .theme-switch:not(:focus-within):not(:hover) button:not([aria-pressed="true"]){display:none}
+  html .theme-switch:not(:focus-within):not(:hover) button[aria-pressed="true"]{padding:5px}
+  html .theme-switch:not(:focus-within):not(:hover) button[aria-pressed="true"] span{display:none}
+  html .theme-switch button{min-height:30px}
+}
+
+/* ---------- Speech / Tone / Text: the task sheet fills the real screen (no cut-off record bar) ---------- */
+body.in-task .app{height:calc(100dvh - 26px)}
+@media (max-width:900px){
+  body.in-task .app{height:calc(100vh - var(--tb-h,46px));height:calc(100dvh - var(--tb-h,46px))}
+  /* the hanging title: room for the round Dashboard button on the left and the timer on the right */
+  body.in-task .cutout{max-width:calc(100vw - 124px);padding-left:16px;padding-right:16px}
+  body.in-task .cutout small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  /* the task column scrolls by itself when the screen is short, instead of squashing cards on top of each other */
+  body.in-task .pane.editor .pane-body{overflow-y:auto;min-height:0}
+  body.in-task .pane.editor .pane-body > *{flex-shrink:0}
+  body.in-task .pane.editor .pane-body > .recorder{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));margin-top:auto}
+  body.in-task #writeView .pane-body > *{flex-shrink:0}
+  body.in-task #writeView .paper-card{flex:none;height:auto;min-height:min(300px,56dvh)}
+  body.in-task #writeView .paper-card textarea{min-height:130px}
+  body.in-task #writeView .coach{overflow:visible}
+  body.in-task #writeView #promptBox{max-height:none;height:auto;overflow:visible}
+  body.in-task #writeView #promptBox *{max-height:none}
+}
+@media (max-width:420px){
+  body.in-task .cutout b{font-size:14.5px}
+  body.in-task .pane-head h2{font-size:18px}
+}
+
+/* ---------- Reading / Listening: hanging title tab never collides with the controls ---------- */
+@media (max-width:759px){
+  body:has(> .stage > .notch){padding-top:calc(24px + env(safe-area-inset-top))}
+  .stage > .notch{max-width:calc(100vw - 112px)}
+  .stage > .notch b{overflow:hidden;text-overflow:ellipsis}
+  /* Reading: text size buttons drop below the tab, like the Listening screen */
+  .stage > .top .col:has(.fsgroup){padding-top:56px}
+}
+@media (max-width:380px){
+  .stage > .notch{padding-left:20px;padding-right:20px}
+  .stage > .notch b{font-size:15px}
+}

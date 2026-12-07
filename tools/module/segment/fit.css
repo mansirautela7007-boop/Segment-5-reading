@@ -1,0 +1,48 @@
+/* =========================================================
+   fit.css — no scrolling anywhere (see fit.js).
+   ========================================================= */
+
+/* the page never scrolls; the app fills the window under the top bar */
+html,body{height:100%;overflow:hidden !important;overscroll-behavior:none}
+.app{height:calc(100dvh - var(--tb,64px)) !important}
+@media (max-width:900px){
+  body{background:var(--frame)}
+  .app{margin:0 !important;overflow:hidden !important}
+  .toolbar{position:relative !important}
+}
+
+/* task screen: header, then the prompt (fills what's left), then the live box and recorder */
+#speakView{overflow:hidden !important}
+#speakView > .pane.editor{display:flex !important;flex-direction:column;height:100%;min-height:0;overflow:hidden !important}
+#speakView > .pane.editor > .pane-head{flex:none}
+#speakView > .pane.editor > .pane-body{flex:1 1 auto;min-height:0;overflow:hidden !important;display:flex;flex-direction:column}
+/* the prompt card takes only the room it needs, so the live box sits right under it; the recorder stays at the bottom */
+#sPromptBox{flex:0 1 auto !important;min-height:0 !important;overflow:hidden !important}
+#sPromptBox > *{flex:none;max-height:none}
+#live{flex:none;overflow:hidden !important;max-height:6.2em}
+#recDock{flex:none;margin-top:auto !important}
+.passage-card{overflow:hidden !important}
+
+/* home: one screen */
+#homeView{overflow:hidden !important}
+@media (max-width:900px){
+  #homeView .home-wrap{height:auto}
+}
+
+/* every pop-up fits the window */
+.type-card,.sheet{max-height:calc(100dvh - 24px);overflow:hidden !important}
+.sheet-body{overflow:hidden !important}
+
+/* feedback pop-up: fits the window and scrolls inside if it's long */
+#fbModal .fb-dialog{max-height:calc(100dvh - 32px) !important}
+#fbModal .fb-dialog > .pane-body{overflow-y:auto !important;overscroll-behavior:contain}
+.fit-pager{display:none !important}
+
+/* live box: right under the card, clear of the round record button */
+#live{margin-top:10px !important;margin-bottom:44px !important}
+/* "View feedback": on the same line as the timer, just to its left (placed by fit.js) */
+body.in-task .fb-open.fit-placed{position:fixed !important;z-index:40 !important;margin:0 !important}
+
+/* roadmap line: hidden while the window is resizing (it would stretch), fades back once redrawn */
+.rm-line{transition:opacity .25s ease}
+html.fit-resizing .rm-line{opacity:0 !important;transition:none}

@@ -1,0 +1,2558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Key Words</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="preload" href="fonts/outfit/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Timer digits only (Figma timer); falls back to a monospace font offline -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&display=swap" rel="stylesheet">
+<script src="lib/gsap.min.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="js/motion.js" defer></script>
+<script src="kit/commkit.js"></script>
+<link rel="stylesheet" href="css/kw.css?v=20261126v">
+<script src="../palette.js"></script>
+<style>
+/* Segment 1 done: green planet; Segment 2 next: grey, not open; confetti */
+.rad-w.done{color:#fff}
+.rad-w.next{color:#8a909c;cursor:not-allowed;pointer-events:none}
+.rad-w.pop{animation:segPop .9s cubic-bezier(.34,1.56,.64,1)}
+@keyframes segPop{30%{filter:drop-shadow(0 0 18px rgba(34,163,90,.9))}}
+.rad-hub.next-grey{cursor:default}
+.rad-hub.next-grey .hub-t{color:#8a909c}
+.rad-hub.next-grey .hub-k{color:#9aa0ab}
+.rad-hub.is-done .hub-p{color:#22a35a;font-weight:700}
+/* Start pill in the middle of the orbit (replaces the 3-second auto start) */
+.rad-hub .hub-go{display:inline-flex;align-items:center;gap:10px;margin-top:8px;padding:8px 22px 8px 8px;border-radius:999px;background:var(--pal,#0d0f14);color:#fff;font-weight:800;font-size:clamp(15px,1.6vw,18px);box-shadow:0 5px 0 rgba(0,0,0,.25),0 12px 22px -10px rgba(0,0,0,.6);transition:transform .2s}
+.rad-hub .hub-go::before{content:"";width:30px;height:30px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l8.5-5.5z' fill='%230d0f14'/%3E%3C/svg%3E") center/16px no-repeat}
+.rad-hub:hover:not(:disabled) .hub-go{transform:translateY(-1px)}
+/* no header bar on Choose your segment; the panel has a 10px margin all round */
+body[data-view="segments"] .topbar{display:none}
+body[data-view="segments"] .panel{margin:10px;height:calc(100dvh - 20px);border-radius:var(--r-xl,28px)}
+.sc-arrive{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:var(--pal,#000);color:#fff;text-align:center;font-family:Outfit,Inter,system-ui,sans-serif}
+.sc-arrive .sc-in{display:grid;justify-items:center;gap:10px}
+.sc-arrive .sc-k{margin:0;font-size:15px;font-weight:600;color:#a3a7b1}
+.sc-arrive .sc-t{margin:0;font-size:clamp(40px,6vw,80px);font-weight:800;line-height:1.02;letter-spacing:-.045em}
+.sc-arrive.lift{animation:arrLift .75s cubic-bezier(.7,0,.25,1) forwards}
+.sc-arrive.lift .sc-in{animation:arrOut .3s ease-in forwards}
+@keyframes arrLift{to{clip-path:inset(0 0 100% 0)}}
+@keyframes arrOut{to{opacity:0;transform:translateY(-28px)}}
+.cf-box{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}
+.cf-box i{position:absolute;display:block;transform:translate(-50%,-50%)}
+</style>
+<link rel="stylesheet" href="../responsive.css">
+</head>
+<body data-kind="speak" data-view="welcome">
+
+<!-- Shared SVG paint (kept out of display:none so every scene can use it) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-sky-morning" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CCBFF"/><stop offset=".7" stop-color="#CFE8FF"/><stop offset="1" stop-color="#FFE2C4"/></linearGradient>
+    <linearGradient id="g-sky-afternoon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#47A6FF"/><stop offset="1" stop-color="#BEE4FF"/></linearGradient>
+    <linearGradient id="g-sky-evening" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E3A8E"/><stop offset=".55" stop-color="#9A5AA6"/><stop offset="1" stop-color="#FF9D6C"/></linearGradient>
+    <linearGradient id="g-sky-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1440"/><stop offset="1" stop-color="#2C347A"/></linearGradient>
+    <radialGradient id="g-glow"><stop offset="0" stop-color="#FFE08A" stop-opacity=".75"/><stop offset="1" stop-color="#FFE08A" stop-opacity="0"/></radialGradient>
+  </defs>
+</svg>
+
+<header class="topbar" id="topbar">
+  <nav class="nav" aria-label="Main">
+    <a href="#main" data-stage="home" aria-current="page" title="Back to your learning path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/></svg><svg class="nav-sprout" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8.5" fill="none" stroke="#2fae62" stroke-width="2.4" stroke-linecap="round"/><path d="M12 13.5C11.6 8.6 8.6 5.6 3.4 5.4c.1 5 3.3 8.1 8.6 8.1z" fill="#4cc874"/><path d="M12 11.6c.2-4.9 3.4-7.9 8.6-8 0 4.9-3.4 7.9-8.6 8z" fill="#2fae62"/></svg><span class="lbl" id="nav-lbl">Learning path</span></a>
+  </nav>
+</header>
+
+<div class="panel">
+  <div class="pagehead">
+    <div><p class="crumb" id="crumb">Communication Skills · Stage 4</p><h1 id="page-title">Key Words</h1></div>
+    <div class="title-tools">
+      <div class="timer" id="match-timer" role="timer" aria-label="Time left" hidden>
+        <div class="timer-inner"><div class="timer-swing">
+          <span class="timer-rod"></span>
+          <span class="timer-mount"></span>
+          <img class="timer-body" src="assets/timer/timer-body.svg" width="209" height="81" alt="">
+          <span class="timer-time">04:00</span>
+        </div></div>
+      </div>
+      <div class="timer" id="sprint-timer" role="timer" aria-label="Time left" hidden>
+        <div class="timer-inner"><div class="timer-swing">
+          <span class="timer-rod"></span>
+          <span class="timer-mount"></span>
+          <img class="timer-body" src="assets/timer/timer-body.svg" width="209" height="81" alt="">
+          <span class="timer-time">05:00</span>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+    <ol class="steps" id="steps" aria-label="Steps" hidden>
+      <li data-step="greetings"><span class="n">1</span><span class="lb">Greetings</span></li>
+      <li data-step="farewells"><span class="n">2</span><span class="lb">Farewells</span></li>
+      <li data-step="compare"><span class="n">3</span><span class="lb">Arrive or leave</span></li>
+      <li data-step="match"><span class="n">4</span><span class="lb">Word Match</span></li>
+      <li data-step="sprint"><span class="n">5</span><span class="lb">Scenario Sprint</span></li>
+    </ol>
+
+    <!-- Segments: a round menu of wedges, one per segment; click Segment 1 to open it (its stages are the learning path) -->
+    <section class="screen" data-screen="segments" hidden>
+      <div class="work seg-work">
+        <div class="seg">
+          <header class="seg-head">
+            <p class="seg-kicker">Communication Skills</p>
+            <h1 class="seg-title">Choose your segment</h1>
+          </header>
+          <div class="radial" id="radial">
+            <canvas class="orbit-canvas" id="orbit-canvas" aria-hidden="true"></canvas>
+            <div class="orbit-labels" id="orbit-labels" role="group" aria-label="Segments"></div>
+            <button type="button" class="rad-hub" id="rad-hub"></button>
+          </div>
+          <p class="seg-hint" id="seg-hint" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Welcome -->
+    <section class="screen" data-screen="welcome" hidden>
+      <div class="work dial-work">
+        <div class="dial-stage" id="path">
+          <header class="dial-head">
+            <p class="unit-kicker">Communication Skills · Segment 1</p>
+            <h1 class="unit-title">Your learning path</h1>
+            <div class="unit-prog"><span class="unit-bar" role="img" id="unit-bar"><i></i></span><span id="unit-n">0 of 3 done</span></div>
+          </header>
+          <div class="dial" id="dial">
+            <svg class="dial-arc" id="path-line" aria-hidden="true"><circle pathLength="1"/></svg>
+            <ol class="dial-rot" id="nodes" aria-label="Stages in Segment 1"></ol>
+          </div>
+          <section class="dial-info" id="upnext" aria-live="polite"></section>
+          <footer class="dial-foot" id="words-known"></footer>
+        </div>
+      </div>
+      <div class="actionbar"><div class="actionbar-in">
+        <button type="button" class="btn secondary back-btn map-back" data-go="segments" aria-label="Back to the segments"><i data-ui="back"></i></button>
+      </div></div>
+    </section>
+
+    <!-- Key Words start screen: shown until Stage 4 is done; then the learning path is home -->
+    <section class="screen" data-screen="intro" hidden>
+      <div class="work">
+        <section class="card home" aria-labelledby="home-title">
+          <div class="home-board">
+            <div class="pinned left"><span class="hword-slot" data-id="good-evening"></span></div>
+            <div class="pinned right"><span class="hword-slot" data-id="see-you"></span></div>
+          </div>
+          <div class="home-intro">
+            <p class="home-crumb">Communication Skills · Stage 4</p>
+            <h1 class="home-title" id="home-title">Key Words</h1>
+            <p class="home-lede">Learn what to say when you arrive and when you leave, at work and in daily life. <button type="button" class="read-btn" data-read="ins-welcome" data-text="Learn what to say when you arrive and when you leave, at work and in daily life." aria-label="Read this aloud"><i data-ui="speaker"></i></button></p>
+            <div class="home-cta">
+              <button type="button" class="start-btn" id="start">
+                <span class="start-go" aria-hidden="true">
+                  <span class="start-pulse"></span>
+                  <svg class="go-ring" viewBox="0 0 64 64" hidden><circle class="bg" cx="32" cy="32" r="30"/><circle class="fg" id="go-fg" cx="32" cy="32" r="30" stroke-dasharray="0 188.5"/></svg>
+                  <svg class="play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8Z" fill="currentColor"/></svg>
+                </span>
+                <span class="start-text"><b id="start-label">Start lesson</b><small id="start-sub">5 parts · about 10 min</small></span>
+              </button>
+              <button type="button" class="btn secondary" id="restart" hidden>Start over</button>
+            </div>
+            <p class="intro-more"><button type="button" class="link-btn" data-go="welcome">See your learning path</button></p>
+          </div>
+          <ol class="home-track" id="home-track" aria-label="The five parts">
+            <li data-step="greetings"><span class="ht-n sun">1</span><span class="ht-lb">Greetings</span><span class="ht-sub">3 words</span></li>
+            <li data-step="farewells"><span class="ht-n sky">2</span><span class="ht-lb">Farewells</span><span class="ht-sub">3 words</span></li>
+            <li data-step="compare"><span class="ht-n both">3</span><span class="ht-lb">Arrive or leave</span><span class="ht-sub">Short story</span></li>
+            <li data-step="match"><span class="ht-n">4</span><span class="ht-lb">Word Match</span><span class="ht-sub">Game</span></li>
+            <li data-step="sprint"><span class="ht-n">5</span><span class="ht-lb">Scenario Sprint</span><span class="ht-sub">Game</span></li>
+          </ol>
+        </section>
+      </div>
+    </section>
+
+    <!-- 4a Greetings -->
+    <section class="screen" data-screen="greetings" hidden>
+      <div class="work">
+        <div class="instr sun"><p>Say these when you arrive. Tap a card to hear it, then say it yourself.</p><button type="button" class="read-btn" data-read="ins-greetings" data-text="Say these when you arrive. Tap a card to hear it, then say it yourself." aria-label="Read the instructions aloud"><i data-ui="speaker"></i></button></div>
+        <div class="word-cards" data-set="greetings"></div>
+      </div>
+      <div class="actionbar"><div class="actionbar-in">
+        <span class="grow"><b class="heard-n">0</b> of 3 heard</span>
+        <button type="button" class="btn secondary back-btn" data-back aria-label="Back"><i data-ui="back"></i><span class="back-lb">Back</span></button>
+        <button type="button" class="btn primary" data-next disabled>Continue</button>
+      </div></div>
+    </section>
+
+    <!-- 4b Farewells -->
+    <section class="screen" data-screen="farewells" hidden>
+      <div class="work">
+        <div class="instr sky"><p>Say these when you leave. Tap a card to hear it, then say it yourself.</p><button type="button" class="read-btn" data-read="ins-farewells" data-text="Say these when you leave. Tap a card to hear it, then say it yourself." aria-label="Read the instructions aloud"><i data-ui="speaker"></i></button></div>
+        <div class="word-cards" data-set="farewells"></div>
+      </div>
+      <div class="actionbar"><div class="actionbar-in">
+        <span class="grow"><b class="heard-n">0</b> of 3 heard</span>
+        <button type="button" class="btn secondary back-btn" data-back aria-label="Back"><i data-ui="back"></i><span class="back-lb">Back</span></button>
+        <button type="button" class="btn primary" data-next disabled>Continue</button>
+      </div></div>
+    </section>
+
+    <!-- 4c Arrive vs leave: a two-step story, then the side-by-side recap -->
+    <section class="screen" data-screen="compare" hidden>
+      <div class="work">
+        <div class="story" id="story">
+          <figure class="stage sun" id="stage">
+            <div class="stage-art" id="stage-art">
+              <span class="stage-step" id="stage-step">1 of 2</span>
+              <div class="say-bubble" id="bubble-ananya" aria-hidden="true"></div>
+              <div class="say-bubble plain" id="bubble-teacher" aria-hidden="true"></div>
+            </div>
+          </figure>
+          <section class="qcard dc lilac">
+            <div class="dc-head"><span class="dc-ico"><i data-ui="moon"></i></span><span>Evening</span><span class="dc-meta" id="story-meta">Question 1 of 2</span></div>
+            <div class="dc-body">
+            <p class="eyebrow" id="compare-lede">Watch Ananya at the office. Pick what she says.</p>
+            <div class="q-row"><p class="question" id="story-q"></p><button type="button" class="read-btn" id="story-read" data-read="ins-story-1" data-text="" aria-label="Read the question aloud"><i data-ui="speaker"></i></button></div>
+            </div>
+            <p class="nudge" id="story-nudge" aria-live="polite"></p>
+            <div class="options" id="story-options" role="group" aria-labelledby="story-q"></div>
+          </section>
+        </div>
+
+        <div id="recap" hidden>
+          <div class="instr"><p>Same evening. Same office. Only the direction changes.</p><span class="chip-soft"><i data-ui="moon"></i>Evening in both pictures</span><button type="button" class="read-btn" data-read="ins-recap" data-text="Same evening. Same office. Only the direction changes. Even in the evening, say Goodbye or See you when you leave." aria-label="Read the instructions aloud"><i data-ui="speaker"></i></button></div>
+          <div class="compare">
+            <figure class="scene sun">
+              <div class="scene-art" id="scene-arrive"></div>
+              <div class="says">
+                <button type="button" class="say" data-id="good-evening" data-text="Good evening!"><i data-ui="speaker"></i>“Good evening!”</button>
+              </div>
+            </figure>
+            <figure class="scene sky">
+              <div class="scene-art" id="scene-leave"></div>
+              <div class="says">
+                <button type="button" class="say" data-id="see-you" data-text="See you!"><i data-ui="speaker"></i>“See you!”</button>
+                <button type="button" class="say" data-id="goodbye" data-text="Goodbye!"><i data-ui="speaker"></i>“Goodbye!”</button>
+              </div>
+            </figure>
+          </div>
+          <div class="tipbox">
+            <span class="tip-icon"><i data-ui="bulb"></i></span>
+            <p>Even in the evening, say “Goodbye” or “See you” when you leave.</p>
+          </div>
+          <div class="recap-actions"><button type="button" class="btn secondary" id="replay-compare"><i data-ui="replay"></i>Watch the story again</button></div>
+        </div>
+      </div>
+      <div class="actionbar"><div class="actionbar-in">
+        <span class="grow" id="compare-status">Answer both questions</span>
+        <button type="button" class="btn secondary back-btn" data-back aria-label="Back"><i data-ui="back"></i><span class="back-lb">Back</span></button>
+        <button type="button" class="btn primary" data-next disabled>I understand</button>
+      </div></div>
+    </section>
+
+    <!-- 4d Word Match -->
+    <section class="screen" data-screen="match" hidden>
+      <div class="work">
+        <div class="instr game-row">
+          <p><span id="match-text">Find each word and its picture.</span> <span class="limit-note">You have 4 minutes.</span></p>
+          <button type="button" class="read-btn" id="match-read" data-read="ins-match" data-text="Find each word and its picture." aria-label="Read the instructions aloud"><i data-ui="speaker"></i></button>
+          <div class="ctrls">
+            <div class="modes" role="group" aria-label="Show words or sounds" data-kind="show"><button type="button" data-value="words" aria-pressed="true">Words</button><button type="button" data-value="sounds" aria-pressed="false">Sounds</button></div>
+          </div>
+        </div>
+        <div class="mgrid" id="match-grid"></div>
+      </div>
+      <div class="actionbar"><div class="actionbar-in">
+        <span class="grow" id="tally">Matched <b id="tally-n">0</b> of 6</span>
+        <button type="button" class="btn secondary back-btn" data-back aria-label="Back"><i data-ui="back"></i><span class="back-lb">Back</span></button>
+        <button type="button" class="btn primary" data-next disabled>Continue</button>
+      </div></div>
+    </section>
+
+    <!-- 4e Scenario Sprint -->
+    <section class="screen" data-screen="sprint" hidden>
+      <div class="work">
+        <div class="instr game-row">
+          <p>Pick what you would say, or say it out loud. <span class="limit-note">You have 5 minutes.</span></p>
+          <button type="button" class="read-btn" data-read="ins-sprint" data-text="Pick what you would say, or say it out loud." aria-label="Read the instructions aloud"><i data-ui="speaker"></i></button>
+          <div class="score"><div class="pips" id="pips" role="img" aria-label="First-try score: 0 of 5"></div><span class="score-label">First-try score</span></div>
+        </div>
+        <div class="sprint" id="sprint-card"></div>
+        <section class="fb" id="feedback" hidden aria-live="polite">
+          <div class="fb-sheet">
+            <div class="fb-in">
+              <span class="fb-badge" aria-hidden="true"><i data-ui="checkBig"></i></span>
+              <div class="fb-text">
+                <div class="fb-head"><h2 class="fb-title" id="fb-title">Great job!</h2><span class="pill done" id="fb-first">First try</span></div>
+                <p id="fb-why"></p>
+                <p class="fb-note" id="fb-note">Right on the second try. Only first tries count toward your score.</p>
+              </div>
+              <div class="tipbox" id="fb-tip" hidden>
+              <span class="tip-icon"><i data-ui="bulb"></i></span>
+              <p>Tip: when you meet someone at night, say ‘Good evening.’ You’ll find out when to say ‘Good night’ later.</p>
+              <button type="button" class="read-btn" data-read="tip-night" data-text="Tip: when you meet someone at night, say Good evening. You’ll find out when to say Good night later." aria-label="Read the tip aloud"><i data-ui="speaker"></i></button>
+            </div>
+              <button type="button" class="btn go fb-next" id="fb-next">Continue</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="actionbar"><div class="actionbar-in">
+        <span class="grow" id="sprint-status">Situation 1 of 5</span>
+        <button type="button" class="btn secondary back-btn" data-back aria-label="Back"><i data-ui="back"></i><span class="back-lb">Back</span></button>
+        <button type="button" class="btn primary" id="sprint-next" disabled>Next situation</button>
+      </div></div>
+    </section>
+
+    <!-- End -->
+    <section class="screen" data-screen="end" hidden>
+      <div class="work">
+        <section class="card scorecard" id="scoreCard">
+          <div id="end-ring"></div>
+          <div>
+            <p class="lvl" id="end-level">Good</p>
+            <p id="end-title">You matched 0 out of 5!</p>
+            <p class="sub" id="end-note"></p>
+          </div>
+          <div class="stats" id="end-stats"></div>
+        </section>
+        <section class="dc fix" id="practise">
+          <div class="dc-head"><span class="dc-ico"><i data-ui="bulb"></i></span><h2 id="practise-title">What to practise</h2><span class="dc-meta" id="practise-meta"></span></div>
+          <div class="dc-body"><ul class="list" id="practise-list"></ul></div>
+        </section>
+        <div class="recap">
+          <section class="dc recap-col sun"><div class="dc-head"><span class="dc-ico"><i data-ui="doorIn"></i></span><span>Arriving</span><span class="dc-meta">Greetings</span></div><ul id="recap-sun"></ul></section>
+          <section class="dc recap-col sky"><div class="dc-head"><span class="dc-ico"><i data-ui="doorOut"></i></span><span>Leaving</span><span class="dc-meta">Farewells</span></div><ul id="recap-sky"></ul></section>
+        </div>
+      </div>
+      <div class="actionbar"><div class="actionbar-in">
+        <span class="grow" id="end-status">Score</span>
+        <button type="button" class="btn secondary" data-action="replay"><i data-ui="replay"></i>Play again</button>
+        <button type="button" class="btn primary" data-action="finish">Finish</button>
+      </div></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Dialog -->
+<div class="launch" id="launch" hidden aria-hidden="true">
+  <div class="launch-in">
+    <p class="launch-part" id="launch-part">Part 1 of 5</p>
+    <p class="launch-title" id="launch-title">Greetings</p>
+    <div class="launch-dots" id="launch-dots"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <div class="modal-icon" id="modal-icon"></div>
+    <h2 id="modal-title"></h2>
+    <p id="modal-text"></p>
+    <button type="button" class="btn primary" id="modal-btn"></button>
+  </div>
+</div>
+
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================
+   Helpers
+   ========================================================= */
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (RM) gsap.globalTimeline.timeScale(5);
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const shuffle = list => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const announce = msg => { const l = $('#live'); l.textContent = ''; requestAnimationFrame(() => { l.textContent = msg; }); };
+const shake = (els, amp = 7) => gsap.to(els, { keyframes: { x: [0, -amp, amp, -amp * .7, amp * .7, -amp * .3, 0] }, duration: .45, ease: 'none' });
+
+/* =========================================================
+   UI icons
+   ========================================================= */
+const STAR_PATH = 'M12 2.6l2.85 5.95 6.5.85-4.75 4.5 1.2 6.45L12 17.25 6.2 20.35l1.2-6.45L2.65 9.4l6.5-.85z';
+const UI = {
+  back: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  speaker: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+  checkBig: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+  star: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_PATH}" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+  clock: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  doorIn: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="13" y="3" width="8" height="18" rx="1.5"/><path d="M2 12h8M7 8.5l3.5 3.5L7 15.5"/></svg>',
+  doorOut: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="18" rx="1.5"/><path d="M13 12h9M18.5 8.5L22 12l-3.5 3.5"/></svg>',
+  bulb: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="#FFD55C"/><path d="M9.5 19h5M10.5 22h3"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" fill="#8B7CF6"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>',
+  replay: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4" stroke="#C98A00" stroke-width="2"/><path d="M8 4h8v5a4 4 0 0 1-8 0z" fill="#FFC21A" stroke="#C98A00" stroke-width="2"/><path d="M12 13v3" stroke="#C98A00" stroke-width="2"/><path d="M9 20h6l-1-4h-4z" fill="#FFC21A" stroke="#C98A00" stroke-width="2"/></svg>',
+  trophyBig: '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4" stroke="#C98A00" stroke-width="1.8"/><path d="M8 4h8v5a4 4 0 0 1-8 0z" fill="#FFC21A" stroke="#C98A00" stroke-width="1.8"/><path d="M12 13v3" stroke="#C98A00" stroke-width="1.8"/><path d="M9 20h6l-1-4h-4z" fill="#FFC21A" stroke="#C98A00" stroke-width="1.8"/></svg>',
+  hourglass: '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#B07A00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12"/><path d="M7.5 3v2.5c0 2.6 4.5 4 4.5 6.5s-4.5 3.9-4.5 6.5V21M16.5 3v2.5c0 2.6-4.5 4-4.5 6.5s4.5 3.9 4.5 6.5V21"/><path d="M9 20.2h6c-.4-1.8-1.6-2.8-3-3.4-1.4.6-2.6 1.6-3 3.4z" fill="#FFC21A" stroke="none"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9l-4.5 3.5V16.5H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M7.5 10h9M7.5 13h6" stroke-linecap="round"/></svg>',
+  checkCircle: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#14805A"/><path d="M8 12.3l2.7 2.7L16 9.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  done: '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#14805A"/><path d="M7.5 12.4l3 3L16.6 9.3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pad: '<svg viewBox="0 0 32 24" width="36" height="27" aria-hidden="true"><path d="M9 3h14a8 8 0 0 1 8 8v2a6 6 0 0 1-10.6 3.9L19 15h-6l-1.4 1.9A6 6 0 0 1 1 13v-2a8 8 0 0 1 8-8z" fill="#E8476F"/><path d="M9 8v6M6 11h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="9.5" r="1.9" fill="#fff"/><circle cx="25.6" cy="13" r="1.9" fill="#fff"/></svg>',
+  cardBack: '<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M8 3h32a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H22l-9 8v-8H8a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6z" fill="#fff"/><text x="24" y="26.5" text-anchor="middle" font-family="Roboto, system-ui, sans-serif" font-weight="700" font-size="20" fill="#1F2540">?</text></svg>'
+};
+
+/* =========================================================
+   Illustration kit (flat SVG, drawn in code)
+   ========================================================= */
+const r1 = n => Math.round(n * 10) / 10;
+const rays = (cx, cy, a, b, angles) => angles.map(d => { const t = d * Math.PI / 180; return `<path d="M${r1(cx + a * Math.cos(t))} ${r1(cy - a * Math.sin(t))}L${r1(cx + b * Math.cos(t))} ${r1(cy - b * Math.sin(t))}"/>`; }).join('');
+const sparkle = (cx, cy, s) => `M${cx} ${cy - s}Q${cx} ${cy} ${cx + s} ${cy}Q${cx} ${cy} ${cx} ${cy + s}Q${cx} ${cy} ${cx - s} ${cy}Q${cx} ${cy} ${cx} ${cy - s}Z`;
+const stars = (pts, r) => pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? r * .7 : r}" fill="#FFF6D0"/>`).join('');
+const CRESCENT = 'M51.4 28.3A34 34 0 1 0 87.5 74.8A30 30 0 0 1 51.4 28.3Z';
+
+/* Lighten (amt > 0) or darken (amt < 0) a #rrggbb colour */
+const shade = (hex, amt) => {
+  const n = parseInt(hex.slice(1), 16);
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255]
+    .map(c => Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt))
+    .map(c => c.toString(16).padStart(2, '0')).join('');
+};
+
+/* An adult, feet at (x,y), about 115 units tall (head ~1/7 of height), facing right when face = 1.
+   style:  short | bun | long | braid          outfit: shirt | blazer | polo | kurta
+   extras: lanyard (ID card), bag ('laptop' | 'tote' | 'pack'), wave, look (head turned back)
+   Animation hooks: .leg (x2), .arm-f / .arm-b (hanging arms), .arm-w (raised arm; data-origin, data-dir) */
+function person(o) {
+  const { x = 0, y = 0, s = 1, face = 1, skin = '#B9774F', top = '#DCE3EC', bottom = '#2B3245', hair = '#231A15',
+          style = 'short', outfit = 'shirt', jacket = '#334155', trim = null, wave = false, look = false,
+          bag = null, bagType = 'laptop', lanyard = null, stride = 0, shoe = '#1E1E24' } = o;
+  const ink = '#1B1B22';
+  const skinD = shade(skin, -.16), topD = shade(top, -.14), botD = shade(bottom, -.3), hairL = shade(hair, .35);
+  const sleeveCol = outfit === 'blazer' ? jacket : top;
+  const sleeveColD = shade(sleeveCol, -.16);
+  // where the sleeve ends on a hanging arm (y); full sleeves cover the forearm
+  const sleeveEnd = { shirt: -56, blazer: -56, polo: -74, kurta: -63 }[outfit] ?? -60;
+
+  const leg = (hx, deg, col) => `<g class="leg"${deg ? ` transform="rotate(${deg} ${hx} -54)"` : ''}><path d="M${hx} -54V-6.5" stroke="${col}" stroke-width="8.5" stroke-linecap="round"/><path d="M${hx - 4} -1Q${hx - 4} -6.8 ${hx + 1} -6.8Q${hx + 7.5} -6.8 ${hx + 8.5} -2.6V0H${hx - 4}Z" fill="${shoe}"/></g>`;
+  const armHang = (cls, sx, sk, sl) => {
+    const d = sx < 0 ? -1 : 1, wx = sx + 1.8 * d;
+    return `<g class="${cls}"><path d="M${sx} -84L${wx} -54" stroke="${sk}" stroke-width="5.6" stroke-linecap="round"/><path d="M${sx} -85L${sx + .9 * d} ${sleeveEnd}" stroke="${sl}" stroke-width="8" stroke-linecap="round"/><circle cx="${wx + .2 * d}" cy="-51.5" r="3.6" fill="${sk}"/></g>`;
+  };
+  const armUp = (side, sk, sl) => {
+    const m = v => v * side;
+    const sleeve = outfit === 'polo' ? `M${m(5)} -86L${m(10)} -88.5` : outfit === 'kurta' ? `M${m(5)} -86L${m(17)} -91L${m(18.5)} -96` : `M${m(5)} -86L${m(17)} -91L${m(20.3)} -102`;
+    return `<g class="arm-w" data-dir="${side}" data-origin="${side > 0 ? '0% 100%' : '100% 100%'}"><path d="M${m(5)} -85L${m(17)} -91L${m(21)} -104" stroke="${sk}" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${sleeve}" stroke="${sl}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="${m(21.6)}" cy="-107" rx="3.6" ry="4.3" fill="${sk}"/><ellipse cx="${m(18.6)}" cy="-105.4" rx="1.4" ry="2.4" transform="rotate(${-30 * side} ${m(18.6)} -105.4)" fill="${sk}"/></g>`;
+  };
+
+  /* Lower body: trousers block joining the legs */
+  const hips = `<path d="M-12 -56H12.5L12 -47H-11.5Z" fill="${bottom}"/><path d="M-12 -56H-3L-3.5 -47H-11.5Z" fill="${botD}"/>`;
+  /* Upper body */
+  const TORSO = 'M-9.5 -88C-13 -88 -14 -85.5 -14 -82L-12.5 -53H13L14.5 -82C14.5 -85.5 13.5 -88 9.5 -88Z';
+  const TORSO_SH = 'M-9.5 -88C-13 -88 -14 -85.5 -14 -82L-12.5 -53H-4.5L-3 -88Z';
+  let body;
+  if (outfit === 'kurta') {
+    const t = trim || shade(top, .35);
+    body = `<path d="M-9.5 -88C-13 -88 -14 -85.5 -14 -82L-15.5 -36H16L14.5 -82C14.5 -85.5 13.5 -88 9.5 -88Z" fill="${top}"/><path d="M-9.5 -88C-13 -88 -14 -85.5 -14 -82L-15.5 -36H-6L-3 -88Z" fill="${topD}"/><path d="M-1.5 -88L1.5 -80L4.5 -88" stroke="${t}" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M1.5 -80V-70" stroke="${t}" stroke-width="1.2"/><path d="M-15.3 -39H15.8" stroke="${t}" stroke-width="1.6"/><path d="M14.6 -46L15.4 -36" stroke="${topD}" stroke-width="1.2"/>`;
+  } else if (outfit === 'polo') {
+    body = `<path d="${TORSO}" fill="${top}"/><path d="${TORSO_SH}" fill="${topD}"/><path d="M-3 -88.5L1 -84L5 -88.5L3.5 -90H-1.5Z" fill="${shade(top, .25)}"/><path d="M1 -84V-78" stroke="${topD}" stroke-width="1.2"/><circle cx="1" cy="-80.5" r=".8" fill="${topD}"/><path d="M-12.6 -55H13.1" stroke="${botD}" stroke-width="2.4"/>`;
+  } else {
+    // shirt (and the shirt under a blazer)
+    body = `<path d="${TORSO}" fill="${top}"/><path d="${TORSO_SH}" fill="${topD}"/><path d="M-2.5 -89L1 -83L4.5 -89" fill="${shade(top, .3)}" stroke="${topD}" stroke-width="1"/><path d="M1 -83V-56" stroke="${topD}" stroke-width=".9"/><path d="M-12.6 -55H13.1" stroke="${shade(bottom, -.45)}" stroke-width="2.4"/>`;
+    if (outfit === 'blazer') {
+      const jD = shade(jacket, -.2);
+      body += `<path d="M-9.5 -88C-13 -88 -14.2 -85.5 -14.2 -82L-13.4 -50H-1L1 -76L-2.5 -88Z" fill="${jacket}"/><path d="M-9.5 -88C-13 -88 -14.2 -85.5 -14.2 -82L-13.4 -50H-5.5L-4.5 -88Z" fill="${jD}"/><path d="M4.5 -88L14.5 -82L13.6 -50H6L4 -76Z" fill="${jacket}"/><path d="M-2.5 -88L1 -76L-1 -72M4.5 -88L4 -76L6 -72" stroke="${jD}" stroke-width="1" fill="none"/>`;
+    }
+  }
+  const lany = lanyard ? `<path d="M-3 -88L1.5 -74L6 -88" stroke="${lanyard}" stroke-width="1.5" fill="none"/><rect x="-1.4" y="-74.5" width="6.4" height="8.4" rx="1" fill="#FFFFFF" stroke="${shade(lanyard, -.2)}" stroke-width=".6"/><rect x="-1.4" y="-74.5" width="6.4" height="2.4" rx="1" fill="${lanyard}"/>` : '';
+
+  /* Bags */
+  const bagD = bag ? shade(bag, -.25) : '';
+  let bagBehind = '', bagFront = '';
+  if (bag && bagType === 'pack') {
+    bagBehind = `<rect x="-22" y="-86" width="10.5" height="24" rx="4.5" fill="${bag}"/><rect x="-21" y="-74" width="7.5" height="8.5" rx="2.5" fill="${bagD}"/>`;
+    bagFront = `<path d="M-6 -88C2 -90 7 -85 6.5 -73" stroke="${bagD}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  } else if (bag && bagType === 'tote') {
+    bagFront = `<path d="M-3 -88C-9 -78 -12 -68 -12.5 -62M-3 -88C-5 -78 -6 -68 -6 -62" stroke="${bagD}" stroke-width="1.8" fill="none"/><path d="M-17 -63H-2L-3.5 -45H-15.5Z" fill="${bag}"/><path d="M-17 -63H-2L-2.4 -59H-16.6Z" fill="${bagD}"/>`;
+  } else if (bag) {  // laptop messenger bag
+    bagFront = `<path d="M7 -88L-11 -56" stroke="${bagD}" stroke-width="2.2" stroke-linecap="round"/><rect x="-22" y="-60" width="17" height="12.5" rx="2.2" fill="${bag}"/><path d="M-22 -55.5H-5" stroke="${bagD}" stroke-width="1.4"/>`;
+  }
+
+  /* Head (facing right) */
+  const capShort = 'M-7.6 -97C-9.8 -104 -7 -113.6 2 -113.6C8.6 -113.6 11.8 -109.4 10.6 -104.8C8.6 -107.4 5.6 -108 2.6 -107C1.4 -104 -.6 -101.4 -2.8 -99.6C-4.2 -98.2 -5.8 -96.6 -7.6 -97Z';
+  const capLong = 'M-8 -97C-10.4 -105 -7 -114 2 -114C9.2 -114 12 -109 10.8 -103.6C8.6 -107.4 5.2 -108.6 2.8 -108.2C1.4 -104.6 -.8 -101.4 -3.2 -99C-4.6 -97.6 -6.4 -96.4 -8 -97Z';
+  const hairBack = style === 'bun' ? `<circle cx="-7.8" cy="-98.6" r="4.6" fill="${hair}"/>`
+    : style === 'long' ? `<path d="M-9 -102C-12 -94 -11.5 -86 -8.5 -82L-1.5 -84C-3.5 -88 -4.5 -94 -4 -100Z" fill="${hair}"/>`
+    : '';
+  const braid = style === 'braid'
+    ? [[-8.6, -91.5], [-9.6, -85], [-10.4, -78.6]].map(([bx, by], i) => `<ellipse cx="${bx}" cy="${by}" rx="2.6" ry="3.6" fill="${i % 2 ? shade(hair, .15) : hair}"/>`).join('') + `<path d="M-12 -75.6L-12.6 -71.4L-10.4 -72.8L-8.6 -71.4L-8.8 -75.6Z" fill="${hair}"/>`
+    : '';
+  const head = `<g${look ? ' transform="scale(-1 1)"' : ''}>${hairBack}<ellipse cx="1.5" cy="-103" rx="8.3" ry="9.3" fill="${skin}"/>`
+    + `<path d="${style === 'short' ? capShort : capLong}" fill="${hair}"/>`
+    + `<path d="M-3 -111.2Q2 -113 7 -111" stroke="${hairL}" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".55"/>`
+    + `<ellipse cx="-1.6" cy="-101.6" rx="1.9" ry="2.7" fill="${skinD}"/>`
+    + `<path d="M4.3 -106.6Q6.2 -107.5 8.1 -106.7" stroke="${shade(hair, -.1)}" stroke-width="1" fill="none" stroke-linecap="round"/>`
+    + `<ellipse cx="6.3" cy="-103.4" rx=".95" ry="1.25" fill="${ink}"/>`
+    + `<path d="M9.7 -103Q11.1 -100.6 9.5 -99.8" stroke="${shade(skin, -.3)}" stroke-width=".9" fill="none" stroke-linecap="round"/>`
+    + `<path d="M5.4 -97.6Q7 -96.9 8.4 -97.8" stroke="#5E2C22" stroke-width=".95" fill="none" stroke-linecap="round"/>`
+    + '</g>';
+
+  const raisedBack = wave && look, raisedFront = wave && !look;
+  return `<g class="person" transform="translate(${x} ${y}) scale(${face * s} ${s})">`
+    + `<ellipse cx="1" cy=".4" rx="13" ry="2.4" fill="#0B0E24" opacity=".16"/>`
+    + (raisedBack ? '' : armHang('arm-b', -5, skinD, sleeveColD))
+    + bagBehind
+    + leg(-3.5, stride, botD) + leg(4, -stride, bottom)
+    + hips
+    + `<rect x="-2.6" y="-96" width="6.2" height="9" rx="2" fill="${skinD}"/>`
+    + body + braid + lany + bagFront + head
+    + (raisedBack ? armUp(-1, skinD, sleeveColD) : '')
+    + (raisedFront ? armUp(1, skin, sleeveCol) : armHang('arm-f', 5, skin, sleeveCol))
+    + '</g>';
+}
+
+/* Direction arrow (polygon so GSAP can nudge it with x) */
+function arrow(x, y, dir, len = 36, fill = '#FFFFFF') {
+  const h = 16, sw = 5.5, hw = 12;
+  const pts = [[0, -sw], [len - h, -sw], [len - h, -hw], [len, 0], [len - h, hw], [len - h, sw], [0, sw]]
+    .map(([px, py]) => `${x + dir * px},${y + py}`).join(' ');
+  return `<polygon class="dir-arrow" data-dir="${dir}" points="${pts}" fill="${fill}" stroke="#1E2240" stroke-width="3" stroke-linejoin="round"/>`;
+}
+
+/* ---- Word icons (120 x 120) ---- */
+const HAND_SHAPES = '<rect x="38" y="30" width="12" height="44" rx="6"/><rect x="51" y="22" width="12" height="50" rx="6"/><rect x="64" y="26" width="12" height="46" rx="6"/><rect x="77" y="36" width="11" height="38" rx="5.5"/><rect x="38" y="54" width="50" height="44" rx="18"/><rect x="22" y="58" width="13" height="32" rx="6.5" transform="rotate(-40 28.5 74)"/>';
+const ICON = {
+  sunrise: () => `<img class="ico scene scene-morning" src="assets/times/morning.jpg" alt="" width="600" height="600" draggable="false" decoding="async">`,
+  sun: () => `<img class="ico scene scene-afternoon" src="assets/times/afternoon.jpg" alt="" width="600" height="600" draggable="false" decoding="async">`,
+  moon: () => `<img class="ico scene scene-evening" src="assets/times/evening.jpg" alt="" width="600" height="600" draggable="false" decoding="async">`,
+  walker: () => `<svg class="ico" viewBox="0 0 120 120" aria-hidden="true"><g stroke="#9DC3FF" stroke-width="4" stroke-linecap="round"><path d="M12 66h12"/><path d="M8 80h14"/></g><g class="i-fig">${person({ x: 50, y: 110, s: .84, face: 1, top: '#4F7FD6', bottom: '#1E2240', skin: '#C98B5E', wave: true, look: true, stride: 16 })}</g><g class="i-arrow" fill="none" stroke="#1F66D6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M80 70h24"/><path d="M95 61l9 9-9 9"/></g></svg>`,
+  hand: () => `<svg class="ico" viewBox="0 0 120 120" aria-hidden="true"><g class="i-waves" stroke="#3B8CFF" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M14 26Q6 38 12 50"/><path d="M24 20Q16 32 21 44"/><path d="M100 26Q108 38 102 50"/></g><g class="i-hand"><g transform="rotate(-12 62 70)"><g fill="#E39A55" stroke="#E39A55" stroke-width="6" stroke-linejoin="round">${HAND_SHAPES}</g><g fill="#FFCB91">${HAND_SHAPES}</g><path d="M50 84Q62 91 76 84" stroke="#E39A55" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></g></g></svg>`,
+  calendar: () => {
+    let cells = '';
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+      const today = r === 0 && c === 0, next = r === 0 && c === 1;
+      cells += `<rect${next ? ' class="i-next"' : ''} x="${30 + c * 18}" y="${57 + r * 18}" width="14" height="13" rx="3.5" fill="${today ? '#B9C6DD' : next ? '#3B8CFF' : '#DCE8FF'}"/>`;
+    }
+    return `<svg class="ico" viewBox="0 0 120 120" aria-hidden="true"><rect x="18" y="26" width="76" height="72" rx="13" fill="#fff" stroke="#3B8CFF" stroke-width="5"/><path d="M18 39a13 13 0 0 1 13-13h50a13 13 0 0 1 13 13v9H18z" fill="#3B8CFF"/><rect x="35" y="16" width="8" height="20" rx="4" fill="#1E2240"/><rect x="69" y="16" width="8" height="20" rx="4" fill="#1E2240"/>${cells}<g class="i-badge"><circle cx="90" cy="88" r="19" fill="#1F66D6" stroke="#fff" stroke-width="4"/><path d="M81 88h17M92 82l6 6-6 6" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>`;
+  }
+};
+
+/* Small reaction for each icon when its card is tapped / matched */
+/* Note: the origin goes in BOTH from- and to-vars. If only the to-vars carry it,
+   GSAP's smoothOrigin compensates for the change and the part ends up shifted. */
+const WIGGLE = {
+  sunrise: s => { if (!s) return; const full = s.closest('.has-scene'); gsap.fromTo(s, full ? { scale: 1.08 } : { scale: .9, rotation: -3 }, { scale: 1, rotation: 0, duration: .6, ease: full ? 'power2.out' : 'back.out(2.2)', clearProps: 'transform' }); },
+  sun: s => { if (!s) return; const full = s.closest('.has-scene'); gsap.fromTo(s, full ? { scale: 1.08 } : { scale: .9, rotation: -3 }, { scale: 1, rotation: 0, duration: .6, ease: full ? 'power2.out' : 'back.out(2.2)', clearProps: 'transform' }); },
+  moon: s => { if (!s) return; const full = s.closest('.has-scene'); gsap.fromTo(s, full ? { scale: 1.08 } : { scale: .9, rotation: -3 }, { scale: 1, rotation: 0, duration: .6, ease: full ? 'power2.out' : 'back.out(2.2)', clearProps: 'transform' }); },
+  walker: s => { gsap.fromTo($('.i-fig', s), { x: -10 }, { x: 0, duration: .6, ease: 'power2.out' }); const arm = $('.arm-w', s); if (arm) { const o = arm.dataset.origin, d = Number(arm.dataset.dir); gsap.fromTo(arm, { rotation: 0, transformOrigin: o }, { rotation: 18 * d, duration: .18, repeat: 5, yoyo: true, ease: 'sine.inOut', transformOrigin: o }); } gsap.fromTo($('.i-arrow', s), { x: -8, opacity: .3 }, { x: 0, opacity: 1, duration: .5, ease: 'power2.out' }); },
+  hand: s => { gsap.fromTo($('.i-hand', s), { rotation: 0, svgOrigin: '62 100' }, { keyframes: { rotation: [0, 18, -12, 14, -6, 0] }, duration: 1, ease: 'sine.inOut', svgOrigin: '62 100' }); gsap.fromTo($$('.i-waves path', s), { opacity: 0, scale: .6, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: .4, stagger: .08, transformOrigin: '50% 50%' }); },
+  calendar: s => { gsap.fromTo($('.i-badge', s), { scale: .3, rotation: -60, svgOrigin: '90 88' }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(2.5)', svgOrigin: '90 88' }); gsap.fromTo($('.i-next', s), { scale: .4, transformOrigin: '50% 50%' }, { scale: 1, duration: .6, ease: 'elastic.out(1,.4)', transformOrigin: '50% 50%' }); }
+};
+
+/* ---- Scenario scenes (320 x 200) ---- */
+const cloud = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".92"><ellipse cx="0" cy="0" rx="16" ry="11"/><ellipse cx="16" cy="-6" rx="15" ry="13"/><ellipse cx="32" cy="1" rx="13" ry="10"/><rect x="-8" y="0" width="48" height="10" rx="5"/></g>`;
+function sky(t) {
+  let s = `<rect width="320" height="200" fill="url(#g-sky-${t})"/>`;
+  if (t === 'morning') s += `<circle cx="64" cy="152" r="44" fill="#FFD34D" opacity=".28"/><circle cx="64" cy="152" r="30" fill="#FFD34D"/>${cloud(118, 34)}${cloud(22, 54, .7)}`;
+  if (t === 'afternoon') s += `<circle cx="300" cy="28" r="30" fill="#FFE27A" opacity=".35"/><circle cx="300" cy="28" r="18" fill="#FFD34D"/>${cloud(58, 40)}${cloud(150, 24, .8)}`;
+  if (t === 'evening') s += `<circle cx="48" cy="156" r="42" fill="#FFB36B" opacity=".3"/><circle cx="48" cy="156" r="28" fill="#FFB36B"/>${stars([[120, 24], [196, 16], [262, 34], [88, 50]], 1.5)}`;
+  if (t === 'night') s += `<g transform="translate(262 44) scale(.55) translate(-62 -55)"><path d="${CRESCENT}" fill="#F4EBC1"/></g>${stars([[40, 30], [90, 18], [140, 40], [190, 22], [222, 66], [300, 22], [70, 64], [116, 80]], 1.8)}`;
+  return s;
+}
+function ground(t) {
+  const c = { morning: '#8FD17E', afternoon: '#7CC86B', evening: '#4E4880', night: '#232A57' }[t];
+  const p = { morning: '#C9EBB9', afternoon: '#BFE6AE', evening: '#665E9A', night: '#343C70' }[t];
+  return `<rect y="164" width="320" height="36" fill="${c}"/><rect y="174" width="320" height="14" fill="${p}" opacity=".75"/>`;
+}
+function office(x, y, { lit = false, label = 'OFFICE' } = {}) {
+  let wins = '';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) wins += `<rect x="${10 + c * 27}" y="${12 + r * 20}" width="20" height="13" rx="1" fill="${lit && (r + c) % 3 ? '#FFD98A' : lit ? '#6B7393' : '#A9C3E3'}"/>`;
+  return `<g transform="translate(${x} ${y})"><rect x="34" y="-17" width="56" height="12" rx="2" fill="#334155"/><text x="62" y="-8.4" text-anchor="middle" font-family="Roboto, system-ui, sans-serif" font-weight="600" font-size="${label.length > 6 ? 7 : 8}" letter-spacing="1.4" fill="#fff">${label}</text><rect x="-3" y="-5" width="130" height="7" fill="#C2CAD6"/><rect x="0" y="0" width="124" height="104" fill="${lit ? '#C9CFDC' : '#E4E8EF'}"/>${wins}<rect x="40" y="74" width="44" height="5" fill="#475569"/><rect x="45" y="79" width="34" height="25" fill="${lit ? '#E9C77A' : '#5D7690'}"/><path d="M62 79V104" stroke="${lit ? '#C9CFDC' : '#E4E8EF'}" stroke-width="1.6"/></g>`;
+}
+function stall(x, y) {
+  let stripes = '', scallops = '';
+  for (let i = 0; i < 6; i++) {
+    const col = i % 2 ? '#FFFFFF' : '#FF6B6B';
+    stripes += `<rect x="${-4 + i * 22}" y="6" width="22" height="20" fill="${col}"/>`;
+    scallops += `<circle cx="${7 + i * 22}" cy="26" r="11" fill="${col}"/>`;
+  }
+  return `<g transform="translate(${x} ${y})"><rect x="6" y="20" width="6" height="68" fill="#7A4E2D"/><rect x="112" y="20" width="6" height="68" fill="#7A4E2D"/><path d="M48 72Q48 56 62 56Q76 56 76 72Z" fill="#7C5CFF"/><circle cx="62" cy="48" r="9" fill="#A86A45"/><path d="M53 47Q53 38 62 38Q71 38 71 46Q66 42 60 43Q56 44 53 47Z" fill="#1E1B2E"/><rect x="0" y="60" width="124" height="28" rx="4" fill="#B5713F"/><rect x="0" y="60" width="124" height="6" fill="#9A5C30"/><g fill="#FF9E3D"><circle cx="16" cy="56" r="6.5"/><circle cx="29" cy="56" r="6.5"/><circle cx="22" cy="47" r="6.5"/></g><g fill="#5CC46B"><circle cx="95" cy="56" r="6.5"/><circle cx="108" cy="56" r="6.5"/><circle cx="101" cy="47" r="6.5"/></g>${scallops}${stripes}<rect x="-6" y="2" width="136" height="6" rx="3" fill="#D9474F"/></g>`;
+}
+function house(x, y, lit = true) {
+  const win = lit ? '#FFD66B' : '#BFD9F2', glow = lit ? '<circle cx="23" cy="60" r="22" fill="url(#g-glow)"/><circle cx="89" cy="60" r="22" fill="url(#g-glow)"/>' : '';
+  return `<g transform="translate(${x} ${y})"><rect x="82" y="6" width="12" height="26" fill="#9C4B3C"/>${glow}<rect x="0" y="36" width="112" height="56" rx="2" fill="#F6E4CC"/><path d="M-10 40L56 2L122 40Z" fill="#C65D4A"/><rect x="44" y="56" width="24" height="36" rx="3" fill="#7A4E2D"/><circle cx="63" cy="75" r="1.8" fill="#FFD66B"/><rect x="12" y="50" width="22" height="20" rx="3" fill="${win}"/><rect x="78" y="50" width="22" height="20" rx="3" fill="${win}"/><path d="M23 50V70M12 60H34M89 50V70M78 60H100" stroke="${lit ? '#E9B949' : '#fff'}" stroke-width="2"/></g>`;
+}
+function lamp(x, g) {
+  return `<g><ellipse cx="${x}" cy="${g + 12}" rx="74" ry="11" fill="#FFE08A" opacity=".16"/><circle cx="${x}" cy="${g - 84}" r="46" fill="url(#g-glow)"/><rect x="${x - 2.5}" y="${g - 90}" width="5" height="102" fill="#555B85"/><path d="M${x - 11} ${g - 90}h22l-4 -7h-14z" fill="#555B85"/><circle cx="${x}" cy="${g - 84}" r="6" fill="#FFE08A"/></g>`;
+}
+const YOU = { style: 'short', outfit: 'shirt', top: '#D9E2EC', bottom: '#2B3245', skin: '#C98B5E' };
+const FRIEND = { style: 'long', outfit: 'kurta', top: '#9F1239', trim: '#F5D0C5', bottom: '#1F2937', skin: '#9C6644', hair: '#2B1D14' };
+const STAFF = { style: 'short', outfit: 'polo', top: '#5B6B7F', bottom: '#2B3245', skin: '#8D5A3B' };
+const STUDENT = { style: 'short', outfit: 'polo', top: '#4F7FD6', bottom: '#2B3245', skin: '#C98B5E', bag: '#475569', bagType: 'pack' };
+const svg320 = (label, inner) => `<svg viewBox="0 0 320 200" role="img" aria-label="${label}">${inner}</svg>`;
+const ART = {
+  office: () => svg320('An office building in the morning. A person walks toward the door.', sky('morning') + ground('morning') + office(180, 62) + person({ x: 112, y: 182, s: .74, face: 1, stride: 14, bag: '#7C4A2D', ...YOU }) + arrow(134, 128, 1)),
+  market: () => svg320('A market stall in the evening. A person walks away and waves.', sky('evening') + ground('evening') + stall(182, 84) + person({ x: 130, y: 182, s: .74, face: -1, stride: 14, wave: true, look: true, ...YOU }) + arrow(104, 128, -1)),
+  friend: () => svg320('A street at night. Two friends meet and wave.', sky('night') + ground('night') + lamp(160, 166) + person({ x: 122, y: 182, s: .74, face: 1, wave: true, ...YOU }) + person({ x: 200, y: 182, s: .74, face: -1, wave: true, ...FRIEND })),
+  work:   () => svg320('An office building in the afternoon. A person walks away and waves.', sky('afternoon') + ground('afternoon') + office(180, 62) + person({ x: 130, y: 182, s: .74, face: -1, stride: 14, wave: true, look: true, bag: '#7C4A2D', ...YOU }) + arrow(104, 128, -1)),
+  home:   () => svg320('A house in the evening. A person walks toward the door.', sky('evening') + ground('evening') + house(186, 80) + person({ x: 116, y: 182, s: .74, face: 1, stride: 14, ...YOU }) + arrow(138, 128, 1)),
+  client: () => svg320("A client's office in the afternoon. A person walks toward the door.", sky('afternoon') + ground('afternoon') + office(180, 62) + person({ x: 112, y: 182, s: .74, face: 1, stride: 14, bag: '#7C4A2D', ...YOU }) + arrow(134, 128, 1)),
+  'shop-morning': () => svg320('A shop in the morning. A person walks away and waves.', sky('morning') + ground('morning') + stall(182, 84) + person({ x: 130, y: 182, s: .74, face: -1, stride: 14, wave: true, look: true, ...STAFF }) + arrow(104, 128, -1)),
+  'market-morning': () => svg320('A market stall in the morning. A person walks toward it.', sky('morning') + ground('morning') + stall(182, 84) + person({ x: 112, y: 182, s: .74, face: 1, stride: 14, ...STAFF }) + arrow(134, 128, 1)),
+  'friend-home': () => svg320("A friend's home at night. A person walks away and waves.", sky('night') + ground('night') + house(186, 80, true) + person({ x: 130, y: 182, s: .74, face: -1, stride: 14, wave: true, look: true, ...YOU }) + arrow(104, 128, -1)),
+  college: () => svg320('A college building in the afternoon. A student walks toward the door.', sky('afternoon') + ground('afternoon') + office(180, 62, { label: 'COLLEGE' }) + person({ x: 112, y: 182, s: .74, face: 1, stride: 14, ...STUDENT }) + arrow(134, 128, 1)),
+  'office-evening': () => svg320('An office building in the evening. A person walks away and waves.', sky('evening') + ground('evening') + office(180, 62, { lit: true }) + person({ x: 130, y: 182, s: .74, face: -1, stride: 14, wave: true, look: true, bag: '#7C4A2D', ...YOU }) + arrow(104, 128, -1)),
+  'manager-morning': () => svg320('The office gate in the morning. You meet your manager and wave.', sky('morning') + ground('morning') + office(180, 62) + person({ x: 120, y: 182, s: .74, face: 1, wave: true, bag: '#7C4A2D', ...YOU }) + person({ x: 196, y: 182, s: .78, face: -1, ...MANAGER }))
+};
+
+/* ---- 4c: Ananya at the office entrance ----
+   gateBackdrop(w) draws the evening sky, the office entrance and her manager; the entrance sits at the
+   right edge, so a wider w just gives Ananya more pavement to walk on. */
+const ANANYA = { style: 'braid', outfit: 'kurta', top: '#0F766E', bottom: '#1F2937', bag: '#A16207', bagType: 'tote', lanyard: '#3A8FC4' };
+const MANAGER = { style: 'short', outfit: 'blazer', top: '#E5E7EB', jacket: '#334155', bottom: '#1F2937', skin: '#A86A45', hair: '#6B7280' };
+const ananyaPose = (x, leaving) => person({ x, y: 302, s: 1.18, face: leaving ? -1 : 1, wave: leaving, look: leaving, ...ANANYA });
+
+function gateBackdrop(w = 300) {
+  const ox = w - 300;
+  const lit = [1, 0, 1, 1, 1, 1, 0, 1];
+  let wins = '';
+  [92, 118].forEach((wy, r) => [182, 210, 238, 266].forEach((wx, c) => { wins += `<rect x="${wx}" y="${wy}" width="20" height="18" rx="1.5" fill="${lit[r * 4 + c] ? '#FFD98A' : '#5B5F92'}"/>`; }));
+  const manager = person({ x: 214, y: 276, s: 1.08, face: -1, ...MANAGER });
+  const wide = ox > 0 ? stars([[200, 26], [262, 58], [318, 16], [372, 40]], 1.6) + '<path d="M130 252V232h28v-12h22v18h26v-22h30v36z" fill="#6E4C93" opacity=".55"/>' : '';
+  return `<rect width="${w}" height="340" fill="url(#g-sky-evening)"/>
+    ${stars([[26, 30], [96, 18], [140, 52], [60, 74], [124, 96]], 1.7)}${wide}
+    <circle cx="56" cy="244" r="50" fill="#FFB36B" opacity=".22"/><circle cx="56" cy="244" r="32" fill="#FFB36B"/>
+    <path d="M0 252V226h20v-14h22v22h24v-16h24v24h30v12z" fill="#6E4C93" opacity=".55"/>
+    <rect y="252" width="${w}" height="24" fill="#3A3263"/>
+    <g transform="translate(${ox} 0)">
+      <rect x="198" y="72" width="3" height="10" fill="#C9CEDD"/><rect x="263" y="72" width="3" height="10" fill="#C9CEDD"/>
+      <rect x="188" y="50" width="88" height="23" rx="3" fill="#E8EAF2"/>
+      <text x="232" y="66.5" text-anchor="middle" font-family="Roboto, system-ui, sans-serif" font-weight="600" font-size="12" letter-spacing="3" fill="#1E2240">OFFICE</text>
+      <rect x="168" y="80" width="132" height="196" fill="#3B3D6B"/><rect x="164" y="80" width="136" height="6" fill="#4A4D82"/>
+      ${wins}
+      <rect x="176" y="146" width="104" height="12" rx="2" fill="#C9CEDD"/>
+      <rect x="186" y="158" width="84" height="118" fill="#262848"/>
+      <rect x="191" y="164" width="36" height="112" fill="#FFE2A3" opacity=".22"/><rect x="229" y="164" width="36" height="112" fill="#FFE2A3" opacity=".22"/>
+      <rect x="191" y="164" width="36" height="112" fill="none" stroke="#9AA6C8" stroke-width="2"/><rect x="229" y="164" width="36" height="112" fill="none" stroke="#9AA6C8" stroke-width="2"/>
+      <rect x="221.5" y="214" width="2.5" height="18" rx="1" fill="#E2E8F0"/><rect x="232" y="214" width="2.5" height="18" rx="1" fill="#E2E8F0"/>
+      <rect x="276" y="258" width="14" height="18" rx="2" fill="#7A5C48"/><ellipse cx="283" cy="250" rx="9" ry="12" fill="#2F6B4F"/><ellipse cx="279" cy="245" rx="5" ry="8" fill="#3C8A63"/>
+    </g>
+    <rect y="274" width="${w}" height="66" fill="#3A3263"/><rect y="274" width="${w}" height="32" fill="#4C437A"/>
+    <g transform="translate(${ox} 0)">${manager}</g>`;
+}
+
+/* Recap panels (300 x 340): identical background, only Ananya's direction changes */
+function gateScene(mode) {
+  const arrive = mode === 'arrive';
+  const label = arrive ? 'Evening at the office entrance. Ananya walks in toward her manager.' : 'Evening at the office entrance. Ananya walks away and waves goodbye to her manager.';
+  return `<svg viewBox="0 0 300 340" role="img" aria-label="${label}">${gateBackdrop(300)}<g class="walker">${ananyaPose(arrive ? 106 : 48, !arrive)}</g>${arrive ? arrow(40, 324, 1, 112, '#E2A53A') : arrow(160, 324, -1, 112, '#3A8FC4')}</svg>`;
+}
+
+/* Story stage (440 x 340): Ananya's pose is swapped in by code */
+function storyScene() {
+  return `<svg id="story-svg" viewBox="0 0 440 340" role="img" aria-label="Evening at the office entrance. Ananya and her manager.">${gateBackdrop(440)}<g class="walker" id="story-walker"><g class="pose"></g></g><g data-for="in">${arrow(60, 324, 1, 150, '#E2A53A')}</g><g data-for="out" opacity="0">${arrow(210, 324, -1, 150, '#3A8FC4')}</g></svg>`;
+}
+
+/* =========================================================
+   Content
+   ========================================================= */
+const WORDS = {
+  'good-morning':     { text: 'Good morning',     kind: 'sun', icon: 'sunrise',  alt: 'Picture: the sun coming up' },
+  'good-afternoon':   { text: 'Good afternoon',   kind: 'sun', icon: 'sun',      alt: 'Picture: the sun high in the sky' },
+  'good-evening':     { text: 'Good evening',     kind: 'sun', icon: 'moon',     alt: 'Picture: a moon and stars' },
+  'goodbye':          { text: 'Goodbye',          kind: 'sky', icon: 'walker',   alt: 'Picture: a person walking away and waving' },
+  'see-you':          { text: 'See you',          kind: 'sky', icon: 'hand',     alt: 'Picture: a waving hand' },
+  'see-you-tomorrow': { text: 'See you tomorrow', kind: 'sky', icon: 'calendar', alt: 'Picture: a calendar with an arrow to the next day' }
+};
+const GREETINGS = ['good-morning', 'good-afternoon', 'good-evening'];
+const FAREWELLS = ['goodbye', 'see-you', 'see-you-tomorrow'];
+
+/* Scenario Sprint situations. The first play uses the spec's five (FIRST_ROUND); replays draw five from the pool:
+   the night meeting (it carries the decided tip) plus two arriving or meeting and two leaving situations.
+   kind: arrive | meet | leave · time: morning | afternoon | evening | night (used to explain mistakes).
+   No situation offers both "See you" and "See you tomorrow": the listener could stop early on "See you". */
+const POOL = {
+  office:            { text: 'You are arriving at the office in the morning.', kind: 'arrive', time: 'morning', options: ['good-morning', 'good-afternoon', 'good-evening', 'goodbye'], correct: ['good-morning'], why: 'You are arriving, and it is morning.' },
+  market:            { text: 'You are leaving the market in the evening.', kind: 'leave', time: 'evening', options: ['good-evening', 'goodbye', 'good-afternoon', 'see-you'], correct: ['goodbye', 'see-you'], why: 'You are leaving, so you say goodbye, even in the evening. “Goodbye” and “See you” are both right.' },
+  friend:            { text: 'You are meeting a friend at night.', kind: 'meet', time: 'night', options: ['good-evening', 'good-morning', 'see-you-tomorrow', 'goodbye'], correct: ['good-evening'], why: 'You are meeting your friend, so you greet them.', tip: true },
+  work:              { text: 'You are leaving work in the afternoon.', kind: 'leave', time: 'afternoon', options: ['good-afternoon', 'see-you-tomorrow', 'good-morning', 'goodbye'], correct: ['see-you-tomorrow', 'goodbye'], why: 'You are leaving, and you will come back tomorrow. “See you tomorrow” and “Goodbye” are both right.' },
+  home:              { text: 'You are arriving home in the evening.', kind: 'arrive', time: 'evening', options: ['good-evening', 'see-you', 'good-afternoon', 'goodbye'], correct: ['good-evening'], why: 'You are arriving, and it is evening.' },
+  client:            { text: 'You are arriving at a client’s office in the afternoon.', kind: 'arrive', time: 'afternoon', options: ['good-afternoon', 'good-morning', 'see-you', 'goodbye'], correct: ['good-afternoon'], why: 'You are arriving, and it is afternoon.' },
+  'shop-morning':    { text: 'You are leaving a shop in the morning.', kind: 'leave', time: 'morning', options: ['good-morning', 'goodbye', 'see-you', 'good-evening'], correct: ['goodbye', 'see-you'], why: 'You are leaving, so you say goodbye, even in the morning. “Goodbye” and “See you” are both right.' },
+  'market-morning':  { text: 'You are arriving at the market in the morning.', kind: 'arrive', time: 'morning', options: ['good-morning', 'goodbye', 'good-evening', 'see-you'], correct: ['good-morning'], why: 'You are arriving, and it is morning.' },
+  'friend-home':     { text: 'You are leaving a friend’s home at night.', kind: 'leave', time: 'night', options: ['good-evening', 'goodbye', 'see-you', 'good-morning'], correct: ['goodbye', 'see-you'], why: 'You are leaving, so you say goodbye, even at night. “Goodbye” and “See you” are both right.' },
+  college:           { text: 'You are arriving at college in the afternoon.', kind: 'arrive', time: 'afternoon', options: ['good-afternoon', 'good-evening', 'see-you-tomorrow', 'good-morning'], correct: ['good-afternoon'], why: 'You are arriving, and it is afternoon.' },
+  'office-evening':  { text: 'You are leaving the office in the evening. You will come back tomorrow.', kind: 'leave', time: 'evening', options: ['good-evening', 'see-you-tomorrow', 'goodbye', 'good-afternoon'], correct: ['see-you-tomorrow', 'goodbye'], why: 'You are leaving, and you will come back tomorrow. “See you tomorrow” and “Goodbye” are both right.' },
+  'manager-morning': { text: 'You meet your manager at the office gate in the morning.', kind: 'meet', time: 'morning', options: ['good-morning', 'goodbye', 'good-evening', 'see-you-tomorrow'], correct: ['good-morning'], why: 'You are meeting your manager, so you greet them. It is morning.' }
+};
+const FIRST_ROUND = ['office', 'market', 'friend', 'work', 'home'];
+Object.entries(POOL).forEach(([id, sc]) => { if (sc.options.includes('see-you') && sc.options.includes('see-you-tomorrow')) console.warn(`[Key Words] ${id}: avoid offering both "See you" and "See you tomorrow"`); });
+
+/* =========================================================
+   Sound: recorded ElevenLabs clips in audio/<id>.mp3, made by tools/generate-audio.mjs
+   (so no API key ever ships with the page). Falls back to the browser voice for any missing clip.
+   ========================================================= */
+const Voice = {
+  missing: new Set(), voice: null, clip: null, clips: {},
+  clipFor(id) {
+    if (!this.clips[id]) {
+      const a = new Audio();
+      a.preload = 'auto';
+      a.addEventListener('error', () => this.missing.add(id), { once: true });
+      a.src = `audio/${id}.mp3`;
+      this.clips[id] = a;
+    }
+    return this.clips[id];
+  },
+  /* Load the word clips up front so the first tap plays instantly; the rest load when first used */
+  preload(ids) { ids.forEach(id => this.clipFor(id)); },
+  init() {
+    this.preload(Object.keys(WORDS));
+    if (!('speechSynthesis' in window)) return;
+    const pick = () => {
+      const vs = speechSynthesis.getVoices();
+      this.voice = vs.find(v => /en[-_]IN/i.test(v.lang)) || vs.find(v => /en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+    };
+    pick();
+    speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', pick);
+  },
+  play(id, text, onEnd) {
+    this.stop();
+    const a = id && !this.missing.has(id) ? this.clipFor(id) : null;
+    if (a) {
+      this.clip = a;
+      a.onended = () => { if (onEnd) onEnd(); };
+      a.currentTime = 0;
+      a.play().catch(err => {
+        // A blocked autoplay is not a missing file; only remember real load failures
+        if (err && err.name !== 'NotAllowedError' && err.name !== 'AbortError') this.missing.add(id);
+        if (this.clip === a) this.say(text, onEnd);
+      });
+      return;
+    }
+    this.say(text, onEnd);
+  },
+  say(text, onEnd) {
+    if (!('speechSynthesis' in window) || !text) { if (onEnd) onEnd(); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    if (this.voice) { u.voice = this.voice; u.lang = this.voice.lang; } else u.lang = 'en-IN';
+    u.rate = .85;
+    if (onEnd) u.onend = onEnd;
+    speechSynthesis.speak(u);
+  },
+  stop() {
+    if (this.clip) { this.clip.onended = null; this.clip.pause(); this.clip.currentTime = 0; this.clip = null; }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    $$('.read-btn.is-playing, .listen-btn.is-playing, .qc-play.is-playing').forEach(b => b.classList.remove('is-playing'));
+  }
+};
+
+const SFX = (() => {
+  let ctx = null;
+  const ensure = () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ctx) ctx = new AC();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  };
+  const note = (f, at, dur, type = 'sine', vol = .07) => {
+    const c = ensure(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .05);
+  };
+  return {
+    good() { note(784, 0, .16); note(1175, .08, .3); },
+    bad()  { note(240, 0, .14, 'triangle', .05); note(200, .07, .2, 'triangle', .045); },
+    flip() { note(560, 0, .07, 'triangle', .025); },
+    star() { note(988, 0, .12, 'sine', .06); note(1319, .07, .16, 'sine', .06); note(1568, .14, .26, 'sine', .05); },
+    win()  { [659, 784, 988, 1319].forEach((f, i) => note(f, i * .09, .3, 'sine', .06)); }
+  };
+})();
+
+/* =========================================================
+   Overlays
+   ========================================================= */
+const Modal = {
+  onClose: null,
+  open({ icon = '', title, text, button, onClose }) {
+    const m = $('#modal');
+    $('#modal-icon').innerHTML = icon; $('#modal-title').textContent = title; $('#modal-text').textContent = text;
+    $('#modal-btn').textContent = button;
+    this.onClose = onClose;
+    m.hidden = false;
+    gsap.fromTo(m, { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 });
+    gsap.fromTo('#modal .modal-card', { scale: .85, y: 24 }, { scale: 1, y: 0, duration: .45, ease: 'back.out(1.8)' });
+    setTimeout(() => $('#modal-btn').focus(), 60);
+  },
+  close() {
+    const m = $('#modal');
+    gsap.to(m, { autoAlpha: 0, duration: .18, onComplete: () => { m.hidden = true; const f = this.onClose; this.onClose = null; if (f) f(); } });
+  }
+};
+
+/* Scenario Sprint result: a card under the question (#feedback, which motion.js animates in)
+   and "Next situation" in the action bar */
+/* Scenario Sprint result: a green sheet slides up from the bottom (like Duolingo) with why and Continue.
+   The top-right button does the same as Continue. */
+const PRAISE = ['Great job!', 'Nicely done!', 'Spot on!', 'Well done!', 'You got it!'];
+const Sheet = {
+  show({ first, why, tip, last }) {
+    $('#fb-title').textContent = first ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'Correct';
+    $('#fb-first').hidden = !first;
+    $('#fb-note').hidden = first;
+    $('#fb-why').textContent = why;
+    $('#fb-tip').hidden = !tip;
+    const fb = $('#feedback'), next = $('#sprint-next'), go = $('#fb-next');
+    next.disabled = false;
+    next.textContent = last ? 'See my score' : 'Next situation';
+    go.textContent = last ? 'See my score' : 'Continue';
+    fb.hidden = false;
+    document.body.style.setProperty('--kw-sheet', `${fb.offsetHeight}px`);
+    document.body.classList.add('kw-sheet');
+    // keep the right answer in view, just above the sheet
+    const right = $('#sprint-card .opt.is-right');
+    if (right) {
+      const over = right.getBoundingClientRect().bottom + 16 - (innerHeight - fb.offsetHeight);
+      if (over > 0) (right.closest('.work') || window).scrollBy({ top: over, behavior: RM ? 'auto' : 'smooth' });
+    }
+    if (!RM) {
+      gsap.fromTo(fb, { yPercent: 100 }, { yPercent: 0, duration: .45, ease: 'back.out(1.1)', clearProps: 'transform' });
+      gsap.fromTo($('.fb-badge', fb), { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: .55, ease: 'back.out(2.6)', delay: .18 });
+      gsap.fromTo(next, { scale: .92 }, { scale: 1, duration: .5, ease: 'back.out(2)', clearProps: 'transform' });
+    }
+    if (first && window.Motion) setTimeout(() => Motion.confetti($('.fb-badge', fb), 30), 380);
+    setTimeout(() => go.focus({ preventScroll: true }), 160);
+  },
+  hide() {
+    $('#feedback').hidden = true;
+    document.body.classList.remove('kw-sheet');
+    const next = $('#sprint-next');
+    next.disabled = true;
+    next.textContent = 'Next situation';
+  }
+};
+/* One feedback note inside a question card: what happened, and what to check next */
+function feedbackNote(el, tone, title, text) {
+  el.innerHTML = `<div class="fbx ${tone}"><span class="fbx-ico" aria-hidden="true">${tone === 'good' ? UI.check : UI.replay}</span><div><b>${title}</b><p>${text}</p></div></div>`;
+  if (RM) return;
+  gsap.fromTo(el.firstElementChild, { y: -6, autoAlpha: 0, scale: .98 }, { y: 0, autoAlpha: 1, scale: 1, duration: .32, ease: 'back.out(2)' });
+  gsap.fromTo($('.fbx-ico', el), { rotation: tone === 'good' ? -30 : -90, scale: .6 }, { rotation: 0, scale: 1, duration: .5, ease: 'back.out(2.5)' });
+}
+/* What a wrong pick in Scenario Sprint says about the learner's thinking (never gives the answer away) */
+function wrongHint(sc, picked) {
+  const p = WORDS[picked];
+  if (sc.kind === 'leave') return p.kind === 'sun' ? 'You are leaving. That one is a greeting, for when you arrive.' : 'Say “See you tomorrow” only when you will meet again tomorrow.';
+  if (p.kind === 'sky') return sc.kind === 'meet' ? 'You are meeting someone. That one is for leaving, so greet them instead.' : 'You are arriving. That one is for leaving, so greet people instead.';
+  return `Right kind of word, wrong time of day. It is ${sc.time} now.`;
+}
+const buzz = () => { try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) { /* no vibration */ } };
+
+/* =========================================================
+   Saved progress (this device only; the page works the same if storage is blocked)
+   ========================================================= */
+const Store = {
+  KEY: 'kw-stage4-progress-v1',
+  get() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
+  set(patch) { try { localStorage.setItem(this.KEY, JSON.stringify({ ...this.get(), ...patch, updated: Date.now() })); } catch (e) { /* storage blocked */ } },
+  clear() { const d = this.get(), keep = {}; ['mode', 'show', 'best', 'stages', 'celebrated', 'results'].forEach(k => { if (d[k] !== undefined) keep[k] = d[k]; }); try { localStorage.setItem(this.KEY, JSON.stringify(keep)); } catch (e) { /* storage blocked */ } }
+};
+
+/* Practice / Test (both games) and Words / Sounds (Word Match) */
+let MODE = 'test';   // the timed version (the Practice / Test switch was removed)
+let SHOW = Store.get().show === 'sounds' ? 'sounds' : 'words';
+function syncChoices() {
+  $$('.modes[data-kind="mode"] button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === MODE)));
+  $$('.modes[data-kind="show"] button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === SHOW)));
+  $$('.limit-note').forEach(n => { n.hidden = MODE !== 'test'; });
+}
+function setChoice(kind, value) {
+  if (kind === 'mode') { if (MODE === value) return; MODE = value; Store.set({ mode: MODE }); }
+  else { if (SHOW === value) return; SHOW = value; Store.set({ show: SHOW }); }
+  syncChoices();
+  updateTimers(cur);
+  if (cur === 'match') Match.start();
+  if (cur === 'sprint' && kind === 'mode') Sprint.start(false);
+  announce(kind === 'mode' ? `${MODE === 'test' ? 'Test' : 'Practice'} mode.` : `Word Match shows ${SHOW}.`);
+}
+function updateTimers(name) {
+  $('#match-timer').hidden = !(name === 'match' && MODE === 'test');
+  $('#sprint-timer').hidden = !(name === 'sprint' && MODE === 'test');
+}
+
+/* =========================================================
+   Session log: what each learner picked, how long each part took, time-outs and speaking tries.
+   Sent to a parent page (postMessage) when embedded, and shown as a report for testers on the end screen.
+   ========================================================= */
+const mmss = ms => { const t = Math.round(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+/* First tries for the Segment 1 result page (result.html): one record per item, kept in the saved progress.
+   The first try sets the score; a later right answer only marks the item solved. */
+const STORY_RES = {
+  'question-1': { q: 'Ananya arrives at the office in the evening. What does she say?', correct: 'Good evening', tip: 'Arriving in the evening: say Good evening.' },
+  'question-2': { q: 'Later that evening, Ananya leaves. What does she say now?', correct: 'Goodbye or See you', tip: 'Leaving, even in the evening: say Goodbye or See you.' }
+};
+function recordResult(a) {
+  if (a.part !== 'story' && a.part !== 'sprint') return;
+  const d = Store.get(), res = d.results || {}, list = (res[a.part] || []).slice();
+  const id = a.part === 'story' ? `story-${a.item.replace(/\D/g, '')}` : `sprint-${a.item}`;
+  const at = list.findIndex(r => r.id === id);
+  if (at >= 0) {
+    if (a.correct && !list[at].solved) { list[at] = { ...list[at], solved: true }; Store.set({ results: { ...res, [a.part]: list } }); }
+    return;
+  }
+  let rec;
+  if (a.part === 'story') {
+    const s = STORY_RES[a.item];
+    if (!s) return;
+    rec = { id, question: s.q, source: 'Arrive or leave', skill: 'Arriving vs. leaving', correct: s.correct, tip: s.tip };
+  } else {
+    const sc = POOL[a.item];
+    if (!sc) return;
+    // leaving situations, or a farewell picked when arriving, count towards Arriving vs. leaving; the rest are about the time of day
+    const direction = sc.kind === 'leave' || (WORDS[a.picked] && WORDS[a.picked].kind === 'sky');
+    rec = { id, question: sc.text, source: 'Scenario Sprint', skill: direction ? 'Arriving vs. leaving' : 'Time-of-day greetings',
+      correct: sc.correct.map(c => WORDS[c].text).join(' or '), tip: sc.why };
+  }
+  Object.assign(rec, { first: WORDS[a.picked] ? WORDS[a.picked].text : a.picked, firstRight: !!a.correct, solved: !!a.correct });
+  list.push(rec);
+  Store.set({ results: { ...res, [a.part]: list } });
+}
+const Log = {
+  s: null, at: 0, part: null,
+  begin() { this.s = { started: new Date(), parts: {}, answers: [], speaking: [], timeouts: {}, match: [] }; },
+  ensure() { if (!this.s) this.begin(); return this.s; },
+  enter(name) { this.ensure(); this.part = name; this.at = performance.now(); },
+  leave(name) { if (!this.s || this.part !== name || !this.at) return; this.s.parts[name] = (this.s.parts[name] || 0) + (performance.now() - this.at); this.at = 0; },
+  answer(a) { this.ensure().answers.push({ ...a, mode: MODE }); this.emit('answer', { ...a, mode: MODE }); recordResult(a); },
+  speak(a) { this.ensure().speaking.push(a); this.emit('speak', a); },
+  timeout(game) { const s = this.ensure(); s.timeouts[game] = (s.timeouts[game] || 0) + 1; this.emit('timeout', { game }); },
+  matchDone(m) { this.ensure().match.push(m); this.emit('match', m); },
+  emit(type, detail) { try { if (window.parent !== window) window.parent.postMessage({ type: `kw-${type}`, stage: 4, detail }, '*'); } catch (e) { /* not embedded */ } },
+  /* The mistakes that matter, one of each kind: a greeting when leaving, a farewell when arriving, the wrong time of day */
+  confusions() {
+    const seen = new Map();
+    this.ensure().answers.filter(a => !a.correct).forEach(a => {
+      const picked = WORDS[a.picked];
+      const key = a.kind === 'leave' ? (picked.kind === 'sun' ? 'greet-when-leaving' : 'farewell') : (picked.kind === 'sky' ? 'bye-when-arriving' : 'time');
+      if (!seen.has(key)) seen.set(key, a);
+    });
+    return [...seen.entries()];
+  },
+  report() {
+    const s = this.ensure(), name = { greetings: 'Greetings', farewells: 'Farewells', compare: 'Arriving or leaving', match: 'Word Match', sprint: 'Scenario Sprint' };
+    const total = Object.values(s.parts).reduce((t, v) => t + v, 0);
+    const lines = ['Key Words (Stage 4): session report', `Started: ${s.started.toLocaleString()}`, `Mode at the end: ${MODE === 'test' ? 'Test' : 'Practice'}`, '', 'Time per part:'];
+    Object.keys(name).forEach(k => { if (s.parts[k]) lines.push(`  ${name[k]}: ${mmss(s.parts[k])}`); });
+    lines.push(`  Total: ${mmss(total)}`, '', `Scenario Sprint first-try score: ${Sprint.stars} of ${Sprint.list ? Sprint.list.length : 5}`, '', 'Answers:');
+    s.answers.forEach(a => lines.push(`  ${a.part} ${a.item} (${a.kind}, ${a.time}): ${WORDS[a.picked].text}, ${a.correct ? 'right' : 'wrong'}${a.correct && a.first ? ', first try' : ''}, ${a.via === 'voice' ? 'said' : 'tapped'}, ${a.mode}`));
+    if (!s.answers.length) lines.push('  none');
+    s.match.forEach(m => lines.push('', `Word Match: ${m.misses} misses, ${mmss(m.ms)}, ${m.show}, ${m.mode}`));
+    const outs = Object.entries(s.timeouts).map(([g, n]) => `${g === 'match' ? 'Word Match' : 'Scenario Sprint'} ${n}`);
+    lines.push('', `Time-outs: ${outs.length ? outs.join(', ') : 'none'}`);
+    const tries = s.speaking.filter(x => !x.error), ok = tries.filter(x => x.ok).length, other = tries.filter(x => !x.ok && x.matched).length;
+    lines.push(`Speaking: ${tries.length} tries, ${ok} said the right phrase, ${other} another phrase, ${tries.length - ok - other} not heard${s.speaking.some(x => x.error) ? `, ${s.speaking.filter(x => x.error).length} could not start` : ''}`);
+    return lines.join('\n');
+  }
+};
+
+/* =========================================================
+   Speaking (CommKit, the course's offline speech checker). It only listens for the given phrases.
+   Needs the page to be served over http(s); a second tap stops listening.
+   ========================================================= */
+const Speak = {
+  busy: false,
+  VARIANTS: { goodbye: ['goodbye', 'good bye'] },
+  served: () => /^https?:$/.test(location.protocol),
+  phrases(ids) {
+    return ids.flatMap(id => (this.VARIANTS[id] || [WORDS[id].text.toLowerCase()]).map(say => ({ id, say })))
+      .sort((a, b) => b.say.length - a.say.length);   // longer phrases first, so "see you tomorrow" wins over "see you"
+  },
+  msg(el, text, tone = '') { if (!el) return; el.textContent = text; el.className = `speak-msg${tone ? ` ${tone}` : ''}`; },
+  warm() { if (window.CommKit && this.served()) CommKit.ready(); },
+  stop() { if (this.busy && window.CommKit) CommKit.stop(); },
+  async listen(btn, ids, msgEl) {
+    if (this.busy) { this.stop(); return null; }
+    if (!window.CommKit) { this.msg(msgEl, 'Speaking practice is not available on this page.', 'fix'); return null; }
+    if (!this.served()) { this.msg(msgEl, 'Speaking works when this page is opened from a web address (http or https), not as a file.', 'fix'); return null; }
+    Voice.stop();
+    const list = this.phrases(ids), label = $('span', btn), was = label ? label.textContent : '';
+    this.busy = true;
+    btn.classList.add('recording');
+    btn.setAttribute('aria-pressed', 'true');
+    if (label) label.textContent = 'Listening…';
+    try {
+      if (!CommKit.isReady) {
+        this.msg(msgEl, 'Getting the listener ready…');
+        if (!(await CommKit.ready())) throw Object.assign(new Error('load'), { code: 'load' });
+      }
+      this.msg(msgEl, 'Listening… say it now.');
+      const r = await CommKit.hear(list.map(x => x.say), { timeout: 6000, onLevel: v => btn.style.setProperty('--level', v.toFixed(2)) });
+      const hit = r.word ? list.find(x => x.say === r.word) : null;
+      return { id: hit ? hit.id : null, heard: r.heard, confidence: r.confidence };
+    } catch (e) {
+      this.msg(msgEl, e.code === 'mic-blocked' ? 'The microphone is blocked. Allow microphone access for this page, then tap again.' : 'The listener could not start. Check your connection, then tap again.', 'fix');
+      Log.speak({ part: cur, error: e.code || 'error' });
+      return null;
+    } finally {
+      this.busy = false;
+      btn.classList.remove('recording');
+      btn.removeAttribute('aria-pressed');
+      btn.style.removeProperty('--level');
+      if (label) label.textContent = was;
+    }
+  }
+};
+/* "Say it" under a sticky note: listen for all six phrases (except a shorter phrase the target starts with) */
+async function sayWord(btn) {
+  const id = btn.dataset.id, w = WORDS[id], msg = $('.speak-msg', btn.parentElement);
+  const ids = Object.keys(WORDS).filter(k => k === id || !w.text.toLowerCase().startsWith(`${WORDS[k].text.toLowerCase()} `));
+  const r = await Speak.listen(btn, ids, msg);
+  if (!r) return;
+  Log.speak({ part: cur, target: id, heard: r.heard, matched: r.id, ok: r.id === id });
+  if (r.id === id) { Speak.msg(msg, 'Well said.', 'ok'); SFX.good(); btn.parentElement.classList.add('is-said'); }
+  else if (r.id) { Speak.msg(msg, `We heard “${WORDS[r.id].text}”. Try “${w.text}”.`, 'fix'); SFX.bad(); }
+  else Speak.msg(msg, 'I could not hear it clearly. Tap Say it and try again.');
+}
+/* Say an answer instead of tapping it: listen for the options on screen, then answer with the matching one */
+async function sayAnswer(btn, optSel, msgSel, answer) {
+  const opts = $$(optSel), msg = $(msgSel);
+  const r = await Speak.listen(btn, opts.map(b => b.dataset.id), msg);
+  if (!r) return;
+  Log.speak({ part: cur, heard: r.heard, matched: r.id, ok: !!r.id });
+  if (!r.id) return Speak.msg(msg, 'I could not hear it clearly. Tap Say it and try again.');
+  const b = opts.find(o => o.dataset.id === r.id);
+  if (!b || b.disabled) return Speak.msg(msg, `We heard “${WORDS[r.id].text}” again. Try a different answer.`, 'fix');
+  Speak.msg(msg, `We heard “${WORDS[r.id].text}”.`);
+  answer(b);
+}
+function readAloud(btn) {
+  const playing = btn.classList.contains('is-playing');
+  Voice.stop();
+  if (playing) return;
+  let ended = false;   // Voice.play() first stops other audio (which clears every playing button), so mark this one after it
+  Voice.play(btn.dataset.read, btn.dataset.text, () => { ended = true; btn.classList.remove('is-playing'); });
+  if (!ended) btn.classList.add('is-playing');
+}
+
+/* =========================================================
+   Navigation
+   ========================================================= */
+const ORDER = ['intro', 'greetings', 'farewells', 'compare', 'match', 'sprint', 'end'];
+const STEP = { intro: 0, welcome: 0, greetings: 1, farewells: 2, compare: 3, match: 4, sprint: 5, end: 5 };
+const screenEl = n => $(`[data-screen="${n}"]`);
+let cur = 'segments', busy = false;
+
+const TITLES = { read: 'Reading', readq: 'Reading', readdone: 'Reading', check: 'Quick Check', checkdone: 'Quick Check', segments: 'Segments', welcome: 'Key Words', greetings: 'Greetings', farewells: 'Farewells', compare: 'Arriving or leaving?', match: 'Word Match', sprint: 'Scenario Sprint', end: 'Your result' };
+function setTop(name) {
+  const step = STEP[name];
+  document.body.dataset.view = name;
+  $('#page-title').textContent = TITLES[name];
+  const stage = STAGE_OF(name);
+  $('#crumb').textContent = stage === 's5' ? 'Communication Skills · Stage 5' : stage === 's8' ? 'Communication Skills · Stage 8'
+    : name === 'welcome' ? 'Communication Skills · Stage 4' : 'Communication Skills · Key Words';
+  $('#steps').hidden = name === 'welcome' || name === 'intro' || name === 'segments' || stage !== 's4';
+  $('#nav-lbl').textContent = { seg: 'Segments', map: 'Learning path', s4: 'Key Words', s5: 'Reading Card', s8: 'Quick Check' }[stage];
+  $$('#steps li').forEach((li, i) => {
+    const n = i + 1, on = n === step && name !== 'end';
+    li.classList.toggle('past', n < step || name === 'end');
+    li.classList.toggle('on', on);   // motion.js pops the number when a step turns on
+    if (on) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  });
+  updateTimers(name);
+}
+
+/* Cinematic change between the five Key Words parts (Greetings, Farewells, Arrive or leave, Word Match, Scenario Sprint):
+   the outgoing screen slides sideways, turns away in 3D, shrinks and fades; the incoming one slides in from the other
+   side, turns back to face you and grows to full size. Going back mirrors it. Only the screen's content moves; its
+   Back / Continue buttons fade out and drop in on the top bar. Other screen changes keep the quick fade. */
+const CINE = ['greetings', 'farewells', 'compare', 'match', 'sprint'];
+function cineShow(from, to, name, dir) {
+  const main = $('#main'), mr = main.getBoundingClientRect(), fr = from.getBoundingClientRect();
+  const fw = $(':scope > .work', from), tw = $(':scope > .work', to);
+  const fBar = $(':scope > .actionbar', from), tBar = $(':scope > .actionbar', to);
+  // the outgoing screen floats where it is, so the incoming one can take its place underneath at the same time
+  main.classList.add('kw-cine');
+  Object.assign(from.style, { position: 'absolute', top: `${fr.top - mr.top}px`, left: `${fr.left - mr.left}px`, width: `${fr.width}px`, height: `${fr.height}px`, zIndex: 1, pointerEvents: 'none' });
+  gsap.set(to, { position: 'relative', zIndex: 2 });
+  gsap.set(tw, { xPercent: dir * 22, rotationY: -dir * 18, scale: .86, autoAlpha: 0, transformPerspective: 1400, transformOrigin: dir > 0 ? '100% 50%' : '0% 50%' });
+  if (tBar) gsap.set(tBar, { y: -14, autoAlpha: 0 });
+  to.hidden = false;
+  window.scrollTo(0, 0);
+  $$(':scope > .work', to).forEach(w => { w.scrollTop = 0; });
+  enter(name);
+  gsap.timeline({
+    onComplete() {
+      from.hidden = true;
+      from.removeAttribute('style');
+      gsap.set([fw, tw, fBar, to].filter(Boolean), { clearProps: 'all' });
+      main.classList.remove('kw-cine');
+      busy = false;
+    }
+  })
+    .to(fBar, { autoAlpha: 0, duration: .18, ease: 'power1.out' }, 0)
+    .to(fw, { xPercent: -dir * 20, rotationY: dir * 18, scale: .84, autoAlpha: 0, transformPerspective: 1400, transformOrigin: dir > 0 ? '0% 50%' : '100% 50%', duration: .62, ease: 'power3.inOut' }, 0)
+    .to(tw, { xPercent: 0, rotationY: 0, scale: 1, autoAlpha: 1, duration: .85, ease: 'power3.out' }, .26)
+    .fromTo('#page-title', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power3.out', clearProps: 'transform,opacity' }, .3)
+    .to(tBar, { y: 0, autoAlpha: 1, duration: .45, ease: 'power3.out', clearProps: 'transform,opacity,visibility' }, .6);
+}
+function show(name, dir = 1) {
+  if (busy || name === cur) return;
+  busy = true;
+  const from = screenEl(cur), to = screenEl(name);
+  const cine = !RM && CINE.includes(cur) && CINE.includes(name);
+  leave(cur);
+  cur = name;
+  setTop(name);
+  if (cine) return cineShow(from, to, name, dir);
+  gsap.to(from, {
+    autoAlpha: 0, duration: .15, ease: 'power1.in',
+    onComplete() {
+      from.hidden = true;
+      gsap.set(from, { clearProps: 'all' });
+      to.hidden = false;
+      window.scrollTo(0, 0);
+      $$(':scope > .work', to).forEach(w => { w.scrollTop = 0; });
+      if (!RM) {
+        gsap.fromTo('#page-title', { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: 'power3.out', clearProps: 'transform,opacity' });
+        gsap.fromTo($$(':scope > .work > *', to), { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: .55, ease: 'power3.out', stagger: .06, clearProps: 'transform,opacity' });
+        const bar = $(':scope > .actionbar', to);
+        if (bar) gsap.fromTo(bar, { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'power3.out', clearProps: 'transform,opacity' });
+      }
+      enter(name);
+      gsap.delayedCall(.3, () => { busy = false; });
+    }
+  });
+}
+const goNext = () => show(ORDER[ORDER.indexOf(cur) + 1], 1);
+const goBack = () => { const i = ORDER.indexOf(cur); if (i > 0) show(ORDER[i - 1], -1); };
+
+function enter(name) {
+  Log.enter(name);
+  if (name !== 'end' && name !== 'welcome' && STEP[name]) Store.set({ screen: name });
+  if (name === 'segments') Seg.enter(false);
+  if (name === 'welcome') Home.enter(false);
+  if (name === 'intro') Intro.enter(false);
+  if (name === 'greetings' || name === 'farewells') {
+    dealCards(screenEl(name));
+  }
+  if (name === 'compare') Story.start();
+  if (name === 'match') Match.start();
+  if (name === 'sprint') Sprint.start();
+  if (name === 'end') End.render();
+}
+function leave(name) {
+  Log.leave(name);
+  lastLeft = name;
+  Voice.stop();
+  Speak.stop();
+  if (name === 'welcome') Home.stop();
+  if (name === 'intro') Intro.stop();
+  if (name === 'compare') { Story.stop(); Compare.stop(); }
+  if (name === 'match') Match.stop();
+  if (name === 'sprint') { Sprint.stop(); Sheet.hide(); }
+}
+
+/* =========================================================
+   Home: the learning path. The segment's stages as stops on a winding path, like Duolingo.
+   Stages open in order; finishing one turns it green, fills the path and opens the next.
+   Add ?review to the address to open every stage (for content reviewers and testers).
+   ========================================================= */
+const REVIEW = /[?&]review\b/.test(location.search);
+const PART_NAME = { greetings: 'Greetings', farewells: 'Farewells', compare: 'Arrive or leave', match: 'Word Match', sprint: 'Scenario Sprint' };
+const STAGES = [
+  { id: 's4', n: 4, name: 'Key Words', icon: 'chat', go: 'greetings', time: 'about 10 min', meta: '5 parts · about 10 min', items: [['grid', '5 parts'], ['clock', 'about 10 min']],
+    about: 'What to say when you arrive and when you leave, at work and in daily life.' },
+  { id: 's5', n: 5, name: 'Reading Card', icon: 'book', go: 'reading.html', time: '12 min', meta: '1 short read · 3 questions · 12 min', items: [['book', '1 short read'], ['list', '3 questions'], ['clock', '12 min']], needs: 's4',
+    about: 'A short read: greetings are actions as well as words, and even a handshake differs between cultures.' },
+  { id: 's6', n: 6, soon: true },
+  { id: 's7', n: 7, soon: true },
+  { id: 's8', n: 8, name: 'Quick Check', icon: 'clip', go: 'quick-check.html', time: '10 min', meta: '4 questions · 10 min · not graded', items: [['list', '4 questions'], ['clock', '10 min']], needs: 's5',
+    about: 'A short self-check before you move on. Nothing new, and it is not graded.' }
+];
+const BUILT = STAGES.filter(st => !st.soon);
+/* Home is the Key Words start screen until Stage 4 is done; after that it is the learning path */
+const homeScreen = () => (REVIEW || (Store.get().stages || {}).s4 ? 'welcome' : 'intro');
+const stagesDone = () => Store.get().stages || {};
+function markStage(id) { const d = Store.get(); Store.set({ stages: { ...(d.stages || {}), [id]: true } }); }
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const CLIP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="m9 13.5 2 2 4-4.5"/></svg>';
+const MAPI = {
+  flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/></svg>',
+  plane: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 12c0-.8.6-1.4 1.4-1.4H19c1.4 0 2.5.6 2.5 1.4s-1.1 1.4-2.5 1.4H3.9c-.8 0-1.4-.6-1.4-1.4z"/><path d="M9.6 10.7 6.9 3.5h2.4l5.2 7.2zM9.6 13.3l-2.7 7.2h2.4l5.2-7.2zM3.7 10.8 2.5 7.5h1.8l2.6 3.3zM3.7 13.2l-1.2 3.3h1.8l2.6-3.3z"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6" fill="currentColor"/><circle cx="4.5" cy="12" r=".6" fill="currentColor"/><circle cx="4.5" cy="18" r=".6" fill="currentColor"/></svg>',
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.4 0-1.8L8.6 3.9C7.9 3.5 7 4 7 4.8z" fill="currentColor"/></svg>',
+  target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><path d="M11 13l9-9M16.5 4H20v3.5"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9-4.4-4.1 6-.8z"/></svg>'
+};
+/* The learning path as a dial: the stages sit on a large arc at the left; the one in focus is a big number at the
+   arc's right edge, with its name, what it is and its button beside it. Tapping another number turns the dial to it.
+   When a stage is finished, it shows there with a tick, then the dial turns smoothly to the next stage. */
+const Home = {
+  justDone: null, note: null, sel: 0, home: 0, p: 0, tw: null, geo: { step: 21, small: .34 },
+  /* where Continue goes in Key Words: the saved part, if the learner has started */
+  resumeTo() { const s = Store.get().screen; return s && s !== 'welcome' && s !== 'end' && STEP[s] ? s : null; },
+  state(st) {
+    if (st.soon) return 'soon';
+    const done = stagesDone();
+    if (done[st.id]) return 'done';
+    return REVIEW || !st.needs || done[st.needs] ? 'open' : 'locked';
+  },
+  list() { return [...STAGES, { id: 'end', end: true, name: 'Finish line' }]; },
+  build() {
+    $('#nodes').innerHTML = this.list().map((st, i) => `<li class="dstop${st.end ? ' end' : ''}" data-stage="${st.id}" data-i="${i}" style="--i:${i}">
+        <button type="button" class="dnode"><span class="d-dot" aria-hidden="true">${st.end ? '' : `<span class="d-tick">${UI.check}</span>`}</span><span class="d-num" aria-hidden="true">${st.end ? UI.trophy : String(st.n).padStart(2, '0')}</span></button>
+      </li>`).join('');
+    new ResizeObserver(() => { this.layout(); this.setP(this.p); }).observe($('#path'));
+    // arrow keys turn the dial from stop to stop
+    $('#nodes').addEventListener('keydown', e => {
+      const d = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const i = Math.max(0, Math.min(this.list().length - 1, this.sel + d));
+      $$('#nodes .dnode')[i].focus({ preventScroll: true });
+      this.pop($$('#nodes .dstop')[i]);
+    });
+  },
+  render() {
+    const done = stagesDone(), list = this.list();
+    let current = -1;
+    $$('#nodes .dstop').forEach((li, i) => {
+      const st = list[i], b = $('.dnode', li);
+      if (st.end) {
+        li.className = `dstop end${BUILT.every(x => done[x.id]) ? ' is-done' : ''}`;
+        b.setAttribute('aria-label', 'Finish line');
+        return;
+      }
+      const state = this.state(st), isCur = state === 'open' && current < 0;
+      if (isCur) current = i;
+      li.className = `dstop is-${state}${isCur ? ' is-current' : ''}`;
+      b.setAttribute('aria-label', st.soon ? `Stage ${st.n}: coming soon` : `Stage ${st.n}, ${st.name}: ${{ done: 'done', open: 'open', locked: 'locked' }[state]}`);
+      if (isCur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    this.home = current >= 0 ? current : list.length - 1;           // in focus: the next stage, or the finish line
+    const n = BUILT.filter(b => done[b.id]).length;
+    $('#unit-n').textContent = `${n} of ${BUILT.length} done`;
+    $('#unit-bar').setAttribute('aria-label', `${n} of ${BUILT.length} stages done`);
+    $('#unit-bar i').style.width = `${(100 * n / BUILT.length).toFixed(1)}%`;
+    const chip = id => `<button type="button" class="wk ${WORDS[id].kind}" data-id="${id}" aria-label="Hear ${WORDS[id].text}">${WORDS[id].text}${UI.speaker}</button>`;
+    $('#words-known').innerHTML = `<span class="wf-label">Words you know</span><span class="wf-line" aria-hidden="true"></span>`
+      + (done.s4 ? `<div class="wk-chips">${[...GREETINGS, ...FAREWELLS].map(chip).join('')}</div>` : '<span class="wk-note">Finish Key Words to collect your first six words.</span>');
+  },
+  /* size the dial to the screen: the arc's right edge sits at about a third of the width */
+  layout() {
+    const box = $('#path'), W = box.clientWidth, H = box.clientHeight;
+    if (!W || !H) return;
+    const phone = W < 600;
+    const R = Math.round(phone ? Math.min(Math.max(H * .44, 230), 330) : Math.min(Math.max(H * .62, 300), 560));
+    const cx = Math.round(W * (phone ? .28 : .3) - R), cy = Math.round(H * (phone ? .4 : .5));
+    const dial = $('#dial'), svg = $('#path-line'), c = $('circle', svg);
+    Object.assign(dial.style, { left: `${cx}px`, top: `${cy}px` });
+    dial.style.setProperty('--R', `${R}px`);
+    Object.assign(svg.style, { left: `${-R - 2}px`, top: `${-R - 2}px`, width: `${2 * R + 4}px`, height: `${2 * R + 4}px` });
+    svg.setAttribute('viewBox', `0 0 ${2 * R + 4} ${2 * R + 4}`);
+    c.setAttribute('cx', R + 2); c.setAttribute('cy', R + 2); c.setAttribute('r', R);
+    this.geo = { phone, R, step: phone ? 25 : 21, small: phone ? .42 : .34 };
+    // the details sit beside the big number (under it on phones)
+    const num = $('#nodes .dstop:not(.end) .d-num'), nw = num ? num.offsetWidth : 140, nh = num ? num.offsetHeight : 110;
+    const info = $('#upnext'), gap = parseFloat(getComputedStyle(num || document.body).left) || 30;
+    const left = cx + R + gap + (phone ? 4 : nw + 30);
+    info.style.left = `${left}px`;
+    info.style.width = `${Math.max(190, Math.min(phone ? 600 : 440, W - left - 20))}px`;
+    info.style.top = phone ? `${cy + nh / 2 + 6}px` : `${cy}px`;
+    info.classList.toggle('below', phone);
+  },
+  /* p = which stop is in focus (fractional while turning): the dial turns, the focused number grows */
+  setP(p) {
+    this.p = p;
+    const { step, small } = this.geo;
+    $('#nodes').style.transform = `rotate(${(-p * step).toFixed(3)}deg)`;
+    $$('#nodes .dstop').forEach((li, i) => {
+      const d = Math.abs(i - p), k = Math.min(1, d);
+      li.style.transform = `rotate(${i * step}deg)`;
+      const num = $('.d-num', li);
+      num.style.transform = `translateY(-50%) scale(${(1 - (1 - small) * k).toFixed(4)})`;
+      num.style.opacity = (d <= 1 ? 1 - .7 * d : Math.max(.07, .3 - (d - 1) * .08)).toFixed(3);
+      li.classList.toggle('is-sel', d < .5);
+    });
+  },
+  /* the details of the stop in focus */
+  info(animate) {
+    const st = this.list()[this.sel], el = $('#upnext'), done = stagesDone();
+    if (!st) return;
+    let kicker, tone = '', title, about, extra = '', act = '';
+    if (st.end) {
+      const all = BUILT.every(b => done[b.id]);
+      kicker = 'Segment 1'; tone = all ? 'done' : 'lock';
+      title = all ? 'Segment 1 complete' : 'Finish line';
+      about = all ? 'You finished every stage. Turn the dial to practise any stage again.' : 'Finish every stage to see your result.';
+      if (all) act = '<div class="di-acts"><a class="btn primary di-go" href="result.html">See your result</a></div>';
+    } else if (st.soon) {
+      kicker = `Stage ${st.n}`; tone = 'lock'; title = 'Coming soon'; about = 'This stage is on its way.';
+    } else {
+      const state = this.state(st), resume = st.id === 's4' && state !== 'locked' && this.resumeTo(), step = resume ? STEP[resume] : 0;
+      kicker = state === 'done' ? `Done · Stage ${st.n}` : state === 'locked' ? `Locked · Stage ${st.n}` : `Up next · Stage ${st.n}`;
+      tone = state === 'done' ? 'done' : state === 'locked' ? 'lock' : '';
+      title = st.name; about = st.about;
+      const items = step ? [['grid', `Part ${step} of 5: ${PART_NAME[resume]}`]] : st.items;
+      extra = `<ul class="un-meta">${items.map(([i, t]) => `<li>${MAPI[i] || UI[i]}<span>${t}</span></li>`).join('')}</ul>`;
+      if (state === 'locked') act = `<p class="pop-lock">${LOCK}Finish ${STAGES.find(x => x.id === st.needs).name} to open this stage.</p>`;
+      else act = `<div class="di-acts"><button type="button" class="btn primary di-go" data-act="stage-go" data-stage="${st.id}">${MAPI.play}${state === 'done' ? 'Practise again' : step ? 'Continue' : 'Start'}</button>`
+        + `${resume ? '<button type="button" class="link-btn" data-act="stage-restart" data-stage="s4">Start over</button>' : ''}</div>`;
+    }
+    el.innerHTML = `<div class="di-in">${this.note ? `<p class="un-done">${UI.check}${this.note}</p>` : ''}<p class="un-kicker${tone ? ` ${tone}` : ''}">${kicker}</p><h2 class="un-title">${title}</h2><p class="un-about">${about}</p>${extra}${act}</div>`;
+    if (animate && !RM) gsap.fromTo($('.di-in', el), { autoAlpha: 0, x: 18 }, { autoAlpha: 1, x: 0, duration: .5, ease: 'power3.out', clearProps: 'opacity,visibility,transform' });
+  },
+  /* turn the dial to stop i; the details change halfway through the turn */
+  goTo(i, { duration = .9, delay = 0 } = {}) {
+    if (this.tw) this.tw.kill();
+    const from = this.p, dist = Math.abs(i - from);
+    this.sel = i;
+    if (RM || dist < .001) { this.setP(i); this.info(false); return; }
+    const o = { p: from };
+    let swapped = false;
+    const inner = $('#upnext .di-in');
+    if (inner) gsap.to(inner, { autoAlpha: 0, x: -14, duration: .22, delay, ease: 'power1.in' });
+    this.tw = gsap.to(o, {
+      p: i, duration: duration * Math.min(2, Math.max(1, dist * .6)), ease: 'power3.inOut', delay,
+      onUpdate: () => { this.setP(o.p); if (!swapped && Math.abs(o.p - from) >= dist * .5) { swapped = true; this.info(true); } },
+      onComplete: () => { this.tw = null; this.setP(i); if (!swapped) this.info(true); }
+    });
+  },
+  /* a stage was just finished: it is shown with a tick and confetti, then the dial turns to the next one */
+  celebrate(st) {
+    const list = this.list(), from = list.findIndex(x => x.id === st.id), next = list[this.home];
+    this.note = `${st.name} complete${st.id === 's4' ? ' · 6 new words' : ''}`;
+    announce(`${st.name} done.${next && !next.end ? ` ${next.name} is open.` : ' Segment 1 complete.'}`);
+    this.sel = from;
+    this.setP(from);
+    this.info(true);
+    if (RM) return this.goTo(this.home);
+    const li = $$('#nodes .dstop')[from];
+    gsap.fromTo($('.d-dot', li), { scale: .2 }, { scale: 1, duration: .8, ease: 'elastic.out(1,.45)', delay: .15 });
+    setTimeout(() => window.Motion && Motion.confetti($('.d-dot', li), 44), 320);
+    if (st.id === 's4') gsap.fromTo('#words-known .wk', { scale: .3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: .45, ease: 'back.out(2.6)', stagger: .07, delay: .6, clearProps: 'transform,opacity,visibility' });
+    this.goTo(this.home, { duration: 1.15, delay: 1.5 });
+  },
+  enter(first) {
+    const d = Store.get(), done = d.stages || {}, seen = d.celebrated || {};
+    const fresh = BUILT.filter(b => done[b.id] && !seen[b.id]);
+    this.justDone = fresh.length ? fresh[fresh.length - 1] : null;
+    this.note = null;
+    this.render();
+    this.layout();
+    if (fresh.length) {
+      Store.set({ celebrated: { ...seen, ...Object.fromEntries(fresh.map(b => [b.id, true])) } });
+      this.setP(this.list().findIndex(x => x.id === this.justDone.id));
+      setTimeout(() => this.celebrate(this.justDone), first ? 300 : 120);
+      return;
+    }
+    if (RM) { this.sel = this.home; this.setP(this.home); this.info(false); return; }
+    // arriving: the arc draws in and the dial turns into place
+    gsap.fromTo('#path-line circle', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.out' });
+    gsap.fromTo('.dial-head > *, .dial-foot', { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .5, ease: 'power3.out', stagger: .06, clearProps: 'transform,opacity,visibility' });
+    this.setP(this.home - 1.3);
+    $('#upnext').innerHTML = '';
+    this.goTo(this.home, { duration: .85, delay: .1 });
+  },
+  /* tap a number: the dial turns to it */
+  pop(li) {
+    const i = Number(li.dataset.i);
+    if (i === this.sel && !this.tw) return;
+    this.note = null;
+    this.goTo(i, { duration: .75 });
+  },
+  closePop() {},
+  stop() { if (this.tw) { this.tw.kill(); this.tw = null; } },
+  /* Start, Continue, Practise again or Start over */
+  go(btn) {
+    const st = STAGES.find(x => x.id === btn.dataset.stage), restart = btn.dataset.act === 'stage-restart';
+    if (!st) return;
+    if (st.id === 's4') {
+      const resume = !restart && this.resumeTo();
+      if (!resume) { Store.clear(); buildWordCards(); Story.done = false; }
+      const to = resume || 'greetings', step = STEP[to];
+      Log.begin();
+      Speak.warm();
+      return Launch.go(btn, to, { kicker: `Part ${step} of 5`, title: PART_NAME[to], dots: [1, 2, 3, 4, 5].map(k => (k < step ? 'done' : k === step ? 'on' : '')) });
+    }
+    const done = stagesDone();
+    Launch.go(btn, st.go, { kicker: `Stage ${st.n}`, title: st.name, dots: BUILT.map(b => (b.id === st.id ? 'on' : done[b.id] ? 'done' : '')) });
+  }
+};
+/* Segments: a round menu in the centre of the screen. The circle is cut into equal wedges, one per segment, each
+   with its number; the chosen wedge is lighter with a green edge, and the circle in the middle names it.
+   Click Segment 1 (its wedge or the middle): the black grows from the middle into the segment's learning path.
+   The other segments are not open yet: clicking one shows "Coming soon" in the middle. */
+const SEGMENTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => n === 5 ? { n, name: 'Reading Signs', open: true } : { n, name: `Segment ${n}`, open: false });
+const OPEN_SEG = 5;   // this build: Segment 5 · Reading Signs (segment/index.html)
+/* Segment 1 finished (its last stop, Introduce someone, was saved): Segment 1 turns green, and Segment 2 is the one
+   shown next, grey and not open yet. Coming straight from finishing it, confetti pops from Segment 1. */
+const SEG1_DONE = (() => { try { return localStorage.getItem('cs-seg5-done') === '1'; } catch (e) { return false; } })();   // Segment 5 finished
+if (SEG1_DONE) SEGMENTS[OPEN_SEG - 1].done = true;
+/* The Segments screen is a small solar system drawn with three.js (lib/three.min.js): the ten segments are planets on
+   one tilted orbit, slowly going round; the title and Start sit in the middle. Each planet has a number button over it
+   (placed every frame from the planet's position), so segments work with the mouse, touch and the keyboard.
+   Opening Segment 1: the orbit makes one quick turn while a big "01" appears in the middle, then the black grows. */
+const Seg = {
+  sel: 1, ringT: SEG1_DONE ? 1 : 0, greenOn: SEG1_DONE, rot: 0, t3: null, raf: 0, last: 0, opening: false,
+  PALE: [0xfcf1d2, 0xe2f2fb, 0xf7e4f9, 0xdcf5e5], TINT: [0xfde8b0, 0xd3eefa, 0xf3d3f6, 0xc6f1d5],   // butter, sky, lilac, mint
+  /* seen from above: five round orbits, two planets on each; every planet has its own ring, size, start and colour */
+  RINGS: [3.9, 4.85, 5.8, 6.75, 7.7],
+  ORB: [[2, .92], [0, .64], [3, .8], [1, .58], [4, .82], [0, .56], [3, .64], [1, .72], [4, .6], [2, .66]],   // [ring, size] for each segment
+  angle(i) { return i * 2.4 + .6 + this.rot * (1.25 - this.ORB[i][0] * .14); },
+  place(i) { const a = this.angle(i), r = this.RINGS[this.ORB[i][0]]; return [Math.sin(a) * r, Math.cos(a) * r]; },
+  time: 0, hover: 0, sc: [], mx: 0, my: 0,
+  build() {
+    $('#orbit-labels').innerHTML = SEGMENTS.map(sg => `<button type="button" class="rad-w${sg.open ? ' open' : ''}${sg.done ? ' done' : ''}${SEG1_DONE && sg.n === OPEN_SEG + 1 ? ' next' : ''}" data-seg="${sg.n}" ${SEG1_DONE && sg.n === OPEN_SEG + 1 ? 'disabled aria-disabled="true"' : ''} aria-label="Segment ${sg.n}${sg.done ? `, ${sg.name}, completed` : sg.open ? `, ${sg.name}` : ': coming soon'}">${String(sg.n).padStart(2, '0')}</button>`).join('');
+    $('#orbit-labels').addEventListener('click', e => {
+      const g = e.target.closest('.rad-w');
+      if (!g || this.opening || g.disabled) return;
+      this.autoStop();
+      const n = Number(g.dataset.seg), sg = SEGMENTS.find(x => x.n === n);
+      this.sel = n;
+      this.render(true);
+      if (sg.open) return this.open();
+      if (!RM) gsap.to(this, { rot: this.rot + .35, duration: .6, ease: 'back.out(2.5)' });      // a locked planet: the orbit gives a little push
+    });
+    $('#rad-hub').addEventListener('click', () => { this.autoStop(); if (SEGMENTS.find(x => x.n === this.sel).open){ try { window.GameSFX && GameSFX.play('whoosh'); } catch (e) {} this.open(); } });
+    document.addEventListener('pointerdown', e => { if (this.autoTw && !e.target.closest('#rad-hub, .rad-w.open')) this.autoStop(); });   // a tap anywhere else on the page cancels auto start
+    document.addEventListener('keydown', e => { if (this.autoTw && e.key === 'Escape') this.autoStop(); });
+    this.init3();
+    new ResizeObserver(() => this.resize()).observe($('#radial'));
+  },
+  init3() {
+    if (!window.THREE) return;
+    const T = THREE, scene = new T.Scene(), camera = new T.PerspectiveCamera(35, 1.22, .1, 100);
+    camera.fov = 37;
+    camera.position.set(0, 20.6, 12.3);          // looking down at an angle, so the orbits read as tilted discs
+    camera.up.set(0, 0, -1);
+    camera.lookAt(0, 0, 0);
+    scene.add(new T.AmbientLight(0xffffff, .93));                // nearly flat: only a hint of shading
+    const sun = new T.DirectionalLight(0xffffff, .12); sun.position.set(-5, 10, -5); scene.add(sun);
+    const ring = (r, color, opacity) => {
+      const pts = Array.from({ length: 129 }, (_, k) => new T.Vector3(Math.cos(k / 128 * Math.PI * 2) * r, 0, Math.sin(k / 128 * Math.PI * 2) * r));
+      return new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color, transparent: true, opacity }));
+    };
+    this.RINGS.forEach((r, k) => scene.add(ring(r, k === this.ORB[0][0] ? 0x9aa0ab : 0xcfd3da, 1)));       // Segment 1's orbit is a little darker
+    // faint stars far below the orbits: they shift against the planets as the view moves
+    const sp = new Float32Array(240 * 3);
+    for (let k = 0; k < 240; k++) { sp[k * 3] = (Math.random() - .5) * 34; sp[k * 3 + 1] = -3 - Math.random() * 7; sp[k * 3 + 2] = (Math.random() - .5) * 34; }
+    const sg0 = new T.BufferGeometry(); sg0.setAttribute('position', new T.BufferAttribute(sp, 3));
+    const stars = new T.Points(sg0, new T.PointsMaterial({ color: 0xb3b8c2, size: .1, transparent: true, opacity: .75 }));
+    scene.add(stars);
+    // a trail behind each planet, fading into the page colour
+    const TR = 22, bg = new T.Color(0xf3f4f6);
+    const trails = SEGMENTS.map(sg => {
+      const g = new T.BufferGeometry(), col = new Float32Array(TR * 3), c0 = new T.Color(sg.open ? 0x2fae62 : 0x9aa0ab), c = new T.Color();
+      for (let k = 0; k < TR; k++) { c.copy(c0).lerp(bg, k / (TR - 1)); col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b; }
+      g.setAttribute('position', new T.BufferAttribute(new Float32Array(TR * 3), 3));
+      g.setAttribute('color', new T.BufferAttribute(col, 3));
+      const line = new T.Line(g, new T.LineBasicMaterial({ vertexColors: true }));
+      scene.add(line);
+      return line;
+    });
+    const geo = new T.SphereGeometry(1, 40, 28);
+    const planets = SEGMENTS.map(sg => {
+      const m = new T.Mesh(geo, new T.MeshLambertMaterial({ color: 0xffffff }));
+      scene.add(m);
+      return m;
+    });
+    /* the ring (with a small moon riding it) marks the segment you are on: Segment 1 at first. When Segment 1 is done
+       it leaves Segment 1 after the confetti and travels to Segment 2, turning grey because Segment 2 isn't open yet. */
+    const halo = new T.Group(), ringMat = new T.MeshBasicMaterial({ color: 0x2fae62 });
+    const torus = new T.Mesh(new T.TorusGeometry(1.42, .05, 10, 72), ringMat); torus.rotation.x = Math.PI / 2; halo.add(torus);
+    const moon = new T.Mesh(new T.SphereGeometry(.15, 20, 14), ringMat); halo.add(moon);
+    scene.add(halo);
+    let renderer = null;
+    try { renderer = new T.WebGLRenderer({ canvas: $('#orbit-canvas'), antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); } catch (e) { /* no WebGL: the numbers still go round */ }
+    this.t3 = { T, scene, camera, renderer, planets, trails, stars, TR, v: new T.Vector3(), halo, moon, ringMat, cA: new T.Color(0x2fae62), cB: new T.Color(0x9aa0ab) };
+    // the view leans a little towards the pointer
+    $('#radial').addEventListener('pointermove', e => { const r = e.currentTarget.getBoundingClientRect(); this.mx = (e.clientX - r.left) / r.width * 2 - 1; this.my = (e.clientY - r.top) / r.height * 2 - 1; });
+    $('#radial').addEventListener('pointerleave', () => { this.mx = 0; this.my = 0; });
+    $('#orbit-labels').addEventListener('pointerover', e => { const g = e.target.closest('.rad-w'); this.hover = g ? Number(g.dataset.seg) : 0; });
+    $('#orbit-labels').addEventListener('pointerout', () => { this.hover = 0; });
+  },
+  resize() {
+    const box = $('#radial'), w = box.clientWidth, h = box.clientHeight;
+    if (!this.t3 || !w || !h) return;
+    this.t3.camera.aspect = w / h;
+    this.t3.camera.updateProjectionMatrix();
+    if (this.t3.renderer) this.t3.renderer.setSize(w, h, false);
+    this.frame(0);
+  },
+  /* place the planets and their number buttons, and draw */
+  frame(dt) {
+    if (!RM && !this.opening) this.rot += dt * .05;              // a slow drift
+    this.time += dt;
+    if (this.t3) {
+      const cam = this.t3.camera, ease = RM ? 1 : Math.min(1, dt * 3 + (dt ? 0 : 1));
+      cam.position.x += ((RM ? 0 : this.mx * 1.5) - cam.position.x) * ease;
+      cam.position.z += ((RM ? 12.3 : 12.3 + this.my * 1.5) - cam.position.z) * ease;
+      cam.lookAt(0, 0, .5);
+      this.t3.stars.rotation.y = this.time * .012;
+    }
+    const box = $('#radial'), w = box.clientWidth, h = box.clientHeight, labels = $$('#orbit-labels .rad-w'), N = SEGMENTS.length, t3 = this.t3;
+    SEGMENTS.forEach((sg, i) => {
+      const [x, z] = this.place(i), size = this.ORB[i][1], want = sg.n === this.sel && !sg.open ? 1.22 : sg.n === this.hover ? 1.1 : 1;
+      const big = this.sc[i] = (this.sc[i] || 1) + (want - (this.sc[i] || 1)) * (dt ? Math.min(1, dt * 10) : 1);      // sizes change smoothly
+      let sx, sy, k = 1;
+      if (t3) {
+        const m = t3.planets[i];
+        m.position.set(x, 0, z);
+        m.scale.setScalar(size * big);
+        m.material.color.setHex(sg.done && this.greenOn ? 0x22a35a : sg.done ? 0x1d1f25 : sg.open ? 0x1d1f25 : SEG1_DONE && sg.n === OPEN_SEG + 1 ? 0xc3c7cf : (sg.n === this.sel ? this.TINT : this.PALE)[i % 4]);   // done: green; Segment 2 after Segment 1: grey   // Segment 1: black; the rest pale colours (not open yet), fuller when chosen
+        const pos = t3.trails[i].geometry.attributes.position, a0 = this.angle(i), r = this.RINGS[this.ORB[i][0]];
+        for (let k = 0; k < t3.TR; k++) { const a = a0 - k * (.62 / (t3.TR - 1)); pos.setXYZ(k, Math.sin(a) * r, .02, Math.cos(a) * r); }
+        pos.needsUpdate = true;
+        t3.v.set(x, 0, z).project(t3.camera);
+        sx = (t3.v.x + 1) / 2 * w; sy = (1 - t3.v.y) / 2 * h; k = .55 + size * .85;
+      } else { sx = w / 2 + x / 8.57 * w / 2; sy = h / 2 + z / 8.57 * h / 2; }
+      labels[i].style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-50%) scale(${(k * big).toFixed(3)})`;
+      labels[i].style.zIndex = Math.round(z * 10) + 100;
+    });
+    if (t3) {                                                     // the ring: on Segment 1 (ringT 0) → on Segment 2 (ringT 1)
+      const a = t3.planets[0], b = t3.planets[1], k = this.ringT, e = k * k * (3 - 2 * k);
+      t3.halo.position.set(a.position.x + (b.position.x - a.position.x) * e, Math.sin(Math.PI * k) * 1.6, a.position.z + (b.position.z - a.position.z) * e);
+      t3.halo.scale.setScalar(a.scale.x + (b.scale.x - a.scale.x) * e);
+      t3.ringMat.color.copy(t3.cA).lerp(t3.cB, e);
+      t3.moon.position.set(Math.cos(this.time * 1.1) * 1.42, 0, Math.sin(this.time * 1.1) * 1.42);
+    }
+    if (t3 && t3.renderer) t3.renderer.render(t3.scene, t3.camera);
+  },
+  loop(now) {
+    if (cur !== 'segments') { this.raf = 0; return; }
+    const dt = Math.min(.05, (now - (this.last || now)) / 1000);
+    this.last = now;
+    this.frame(dt);
+    this.raf = requestAnimationFrame(t => this.loop(t));
+  },
+  /* Auto start: when the page first opens, Segment 1 starts by itself after a short countdown (the Start button fills
+     with green and the line below counts down). Tapping anywhere else, or choosing another planet, cancels it. */
+  AUTO: 3, autoTw: null,
+  autoStart() {
+    this.autoStop();
+    const o = { p: 0 }, hint = $('#seg-hint'), hub = $('#rad-hub');
+    hub.classList.add('auto');
+    this.autoTw = gsap.to(o, { p: 1, duration: this.AUTO, ease: 'none',
+      onUpdate: () => {
+        if (cur !== 'segments') return this.autoStop();
+        hub.style.setProperty('--p', `${(o.p * 100).toFixed(1)}%`);
+        hint.textContent = `Segment 1 starts in ${Math.max(1, Math.ceil(this.AUTO * (1 - o.p)))} s. Tap anywhere to stay here.`;
+      },
+      onComplete: () => { this.autoTw = null; hint.textContent = ''; if (cur === 'segments') { this.sel = 1; this.open(); } } });
+  },
+  /* confetti popping out of Segment 1's planet */
+  confetti() {
+    const g = $(`#orbit-labels .rad-w[data-seg="${OPEN_SEG}"]`); if (!g) return;
+    const r = g.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    g.classList.add('pop'); setTimeout(() => g.classList.remove('pop'), 900);
+    this.greenOn = true;
+    const COLS = ['#22a35a', '#4ade80', '#facc15', '#fb7185', '#60a5fa', '#c084fc', '#f97316'];
+    const box = document.createElement('div'); box.className = 'cf-box'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box);
+    const burst = (n, delay) => { for (let k = 0; k < n; k++) {
+      const p = document.createElement('i'), a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.5, d = 110 + Math.random() * 230;
+      const dx = Math.cos(a) * d, dy = Math.sin(a) * d, fall = 160 + Math.random() * 220, rot = (Math.random() - .5) * 900;
+      p.style.cssText = `left:${x}px;top:${y}px;background:${COLS[k % COLS.length]};width:${6 + Math.random() * 6}px;height:${8 + Math.random() * 8}px;border-radius:${Math.random() < .35 ? '50%' : '2px'}`;
+      box.appendChild(p);
+      if (!p.animate) continue;
+      p.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 },
+                 { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rot / 2}deg) scale(1)`, opacity: 1, offset: .45 },
+                 { transform: `translate(calc(-50% + ${dx * 1.25}px), calc(-50% + ${dy + fall}px)) rotate(${rot}deg) scale(.9)`, opacity: 0 }],
+        { duration: 1500 + Math.random() * 900, delay, easing: 'cubic-bezier(.15,.7,.35,1)', fill: 'forwards' });
+    } };
+    burst(70, 0); burst(45, 450);
+    setTimeout(() => box.remove(), 3600);
+    announce(`Segment ${OPEN_SEG} complete. Well done!`);
+  },
+  autoStop() {
+    if (this.autoTw) { this.autoTw.kill(); this.autoTw = null; $('#seg-hint').textContent = ''; }
+    const hub = $('#rad-hub'); hub.classList.remove('auto'); hub.style.removeProperty('--p');
+  },
+  render(animate) {
+    const sg = SEGMENTS.find(x => x.n === this.sel), done = stagesDone(), n = BUILT.filter(b => done[b.id]).length, all = n === BUILT.length;
+    $$('#orbit-labels .rad-w').forEach(g => g.classList.toggle('is-sel', Number(g.dataset.seg) === this.sel));
+    const hub = $('#rad-hub');
+    hub.classList.toggle('locked', !sg.open);
+    hub.disabled = !sg.open;
+    const upNext = SEG1_DONE && sg.n === OPEN_SEG + 1;
+    hub.classList.toggle('next-grey', upNext);
+    hub.classList.toggle('is-done', !!sg.done);
+    hub.innerHTML = sg.open
+      ? `<span class="hub-k">Segment ${sg.n}</span><span class="hub-t">${sg.name}</span><span class="hub-go">${sg.done ? 'Play again' : 'Start'}</span>${sg.done ? '<span class="hub-p">✓ Completed</span>' : ''}`
+      : upNext ? `<span class="hub-k">Up next · Segment ${OPEN_SEG + 1}</span><span class="hub-t">Not open yet</span><span class="hub-lock">${LOCK}</span>`
+      : `<span class="hub-k">Segment ${sg.n}</span><span class="hub-t">Coming soon</span><span class="hub-lock">${LOCK}</span>`;
+    $('#seg-hint').textContent = upNext ? `Segment ${OPEN_SEG} complete! Segment ${OPEN_SEG + 1} opens soon.` : sg.open ? '' : `Segment ${sg.n} is not open yet.${SEG1_DONE ? '' : ` Choose Segment ${OPEN_SEG}.`}`;
+    if (animate && !RM) gsap.fromTo(hub.children, { y: 8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .3, stagger: .04, ease: 'power2.out', clearProps: 'transform,opacity,visibility' });
+  },
+  enter(first) {
+    this.sel = OPEN_SEG;   // always the open segment, so Start works (after finishing it says Play again)
+    this.opening = false;
+    this.autoStop();
+    gsap.killTweensOf(this);
+    this.rot = 0;
+    this.render(false);
+    this.resize();
+    this.last = 0;
+    if (!this.raf) this.raf = requestAnimationFrame(t => this.loop(t));
+    /* no auto start: the learner presses the Start pill in the middle of the orbit */          // only when the page opens here, not when coming back from the learning path (and not once Segment 1 is done)
+    let party = false; try { party = sessionStorage.getItem('cs-seg5-celebrate') === '1'; sessionStorage.removeItem('cs-seg5-celebrate'); } catch (e) {}
+    if (party && SEG1_DONE) {
+      this.ringT = 0; this.greenOn = false;               // Segment 1 turns green with the confetti
+      setTimeout(() => { if (RM) this.ringT = 1; else gsap.to(this, { ringT: 1, duration: 1.8, ease: 'power1.inOut' }); }, RM ? 400 : 3300);
+      if (RM) setTimeout(() => this.confetti(), 200);
+      else {
+        const cv = document.createElement('div'); cv.className = 'sc-arrive'; cv.setAttribute('aria-hidden', 'true');
+        cv.innerHTML = '<div class="sc-in"><p class="sc-k">Segment 1 · Complete</p><p class="sc-t">Well done!</p></div>';
+        document.body.appendChild(cv);
+        setTimeout(() => { cv.classList.add('lift'); setTimeout(() => cv.remove(), 1000); }, 500);
+        setTimeout(() => this.confetti(), 1500);
+      }
+    }
+    if (RM) return;
+    gsap.fromTo('.seg-head > *', { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .5, ease: 'power3.out', stagger: .06, clearProps: 'transform,opacity,visibility' });
+    gsap.fromTo('#radial', { scale: .9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: .6, ease: 'power3.out', clearProps: 'transform,opacity,visibility' });
+    gsap.from(this, { rot: -2.4, duration: 1.8, ease: 'power3.out' });      // the planets swing into place
+  },
+  open() {
+    if (busy || this.opening) return;
+    this.autoStop();
+    const sg = SEGMENTS.find(x => x.n === this.sel), done = stagesDone(), hub = $('#rad-hub');
+    const go = () => { Launch.go(hub, 'segment/index.html', { kicker: `Segment ${sg.n}`, title: sg.name, dots: ['', '', '', ''] }); };   // Segment 5: open the segment page (4 stops)
+    if (RM) return go();
+    this.opening = true;
+    gsap.timeline()
+      .to(hub.children, { autoAlpha: 0, y: -8, duration: .18, stagger: .02, ease: 'power1.in' })
+      .add(() => { hub.innerHTML = `<span class="hub-big">${String(sg.n).padStart(2, '0')}</span>`; })
+      .fromTo(hub, { scale: 1 }, { scale: 1.06, duration: .45, ease: 'back.out(2.4)' }, '>')
+      .to(this, { rot: this.rot + 4.2, duration: .9, ease: 'power2.inOut' }, '<')
+      .fromTo('#rad-hub .hub-big', { scale: .4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: .45, ease: 'back.out(2.2)' }, '<')
+      .add(go, '>+.4')
+      .set(hub, { clearProps: 'transform' }, '>+.9');
+  }
+};
+/* Start / Continue: press, the black grows from the button to fill the screen, the part or stage is named,
+   the screen changes underneath, then the black lifts into the top bar. Reduced motion: a plain change. */
+const Launch = {
+  running: false,
+  go(btn, to, { kicker, title, dots }) {
+    if (this.running) return;
+    announce(`${kicker}: ${title}`);
+    Home.closePop();
+    Intro.stop();
+    if (RM) { if (/\.html$/.test(to)) location.href = to; else show(to); return; }
+    this.running = true;
+    const el = $('#launch'), r = btn.getBoundingClientRect();
+    const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+    const far = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 24;
+    $('#launch-part').textContent = kicker;
+    $('#launch-title').textContent = title;
+    $('#launch-dots').innerHTML = dots.map(c => `<i class="${c}"></i>`).join('');
+    const parts = $$('.launch-in > *');
+    gsap.set(el, { clipPath: `circle(${Math.round(r.height / 2)}px at ${x}px ${y}px)` });
+    gsap.set(parts, { y: 26, autoAlpha: 0 });
+    el.hidden = false;
+    const tl = gsap.timeline({ onComplete: () => { el.hidden = true; gsap.set(el, { clearProps: 'clipPath' }); this.running = false; } });
+    tl.to(btn, { scale: .96, duration: .1, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 0)
+      .to(el, { clipPath: `circle(${far}px at ${x}px ${y}px)`, duration: .55, ease: 'power3.in' }, .08)
+      .to(parts, { y: 0, autoAlpha: 1, duration: .45, stagger: .07, ease: 'power3.out' }, .45)
+      .add(() => {
+        gsap.set(btn, { clearProps: 'transform' });
+        if (!/\.html$/.test(to)) return show(to);
+        // another page (Stage 5 or 8): it lifts the cover when it has loaded
+        try { sessionStorage.setItem('kw-launch', JSON.stringify({ kicker, title, dots })); } catch (e) { /* storage blocked */ }
+        tl.addPause(1.1);   // hold once the title and dots are fully in (pausing earlier froze them half faded)
+        setTimeout(() => { location.href = to; }, 1700);   // Module 1 showcase: hold the black "Segment 1 · Meeting Someone New" screen a little longer
+      }, .64)
+      .set(el, { clipPath: 'inset(0px 0px 0px 0px)' }, .66)
+      .to('#launch-dots i.on', { width: 40, duration: .35, ease: 'power2.out' }, .75)
+      .to(parts, { y: -28, autoAlpha: 0, duration: .3, stagger: .04, ease: 'power2.in' }, 1.12)
+      .to(el, { clipPath: () => `inset(0px 0px ${innerHeight - $('#topbar').offsetHeight}px 0px)`, duration: .6, ease: 'power3.inOut' }, 1.18);
+  }
+};
+/* The Key Words start screen (first visit, until Stage 4 is done) */
+const Intro = {
+  pulse: null,
+  build() {
+    $$('.home-board .hword-slot').forEach(slot => {
+      const id = slot.dataset.id, w = WORDS[id], arrive = w.kind === 'sun';
+      const scene = ['sunrise', 'sun', 'moon'].includes(w.icon);
+      slot.outerHTML = `<button type="button" class="dc hword home-note photo ${w.kind}${scene ? ' has-scene' : ''}" data-id="${id}" aria-label="Hear ${w.text}">
+        <span class="hw-pic">${ICON[w.icon]()}</span>
+        <span class="hw-blur" aria-hidden="true"></span>
+        <span class="hw-sound" aria-hidden="true">${UI.speaker}</span>
+        <span class="hw-info">
+          <span class="hw-row"><span class="hw-text">${w.text}</span><span class="hw-time">${UI.clock}6:30 pm</span></span>
+          <span class="hw-desc">${arrive ? 'What to say when you arrive in the evening.' : 'What to say when you leave for the day.'}</span>
+          <span class="hw-chips"><span class="hw-chip">${arrive ? 'Evening' : 'Any time'}</span><span class="hw-chip">${arrive ? 'Polite' : 'Friendly'}</span></span>
+        </span>
+      </button>`;
+    });
+  },
+  /* Start or Continue, the restart link and the five parts, from the saved progress */
+  render() {
+    const to = Home.resumeTo(), step = to ? STEP[to] : 1, done = step - 1;
+    $('#start-label').textContent = to ? 'Continue lesson' : 'Start lesson';
+    $('#start-sub').textContent = to ? `Part ${step} of 5: ${PART_NAME[to]}` : '5 parts · about 10 min';
+    $('#start').setAttribute('aria-label', to ? `Continue lesson, part ${step} of 5` : 'Start lesson');
+    $('#restart').hidden = !to;
+    $('.go-ring').toggleAttribute('hidden', !to);
+    $('#go-fg').setAttribute('stroke-dasharray', `${(188.5 * done / 5).toFixed(1)} 188.5`);
+    $$('#home-track li').forEach((li, i) => {
+      const n = i + 1, num = $('.ht-n', li);
+      li.classList.toggle('past', n < step);
+      li.classList.toggle('on', n === step);
+      if (n === step) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      num.innerHTML = n < step ? UI.check : String(n);
+      if (n < step) num.setAttribute('aria-label', 'Done'); else num.removeAttribute('aria-label');
+    });
+  },
+  /* one soft pulse on the play disc every few seconds, to show where to begin */
+  startPulse() {
+    if (RM || this.pulse) return;
+    this.pulse = gsap.timeline({ repeat: -1, repeatDelay: 2.4, delay: 1.6 })
+      .fromTo('.start-pulse', { scale: 1, opacity: .55 }, { scale: 1.7, opacity: 0, duration: 1.1, ease: 'power2.out' });
+  },
+  stop() { if (this.pulse) { this.pulse.kill(); this.pulse = null; gsap.set('.start-pulse', { opacity: 0 }); } },
+  enter(first) {
+    this.render();
+    dealCards(screenEl('intro'));
+    this.startPulse();
+    if (!first || RM) return;
+    gsap.timeline({ delay: .1 })
+      .fromTo('.home-intro > *', { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .55, ease: 'power3.out', stagger: .07, clearProps: 'transform,opacity,visibility' }, 0)
+      .fromTo('.start-go', { scale: .4 }, { scale: 1, duration: .6, ease: 'back.out(2.4)', clearProps: 'transform' }, .45)
+      .fromTo('.home-track li', { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .4, ease: 'power2.out', stagger: .06, clearProps: 'transform,opacity,visibility' }, .5);
+  },
+  /* Start lesson / Continue lesson / Start over */
+  go(btn) {
+    const restart = btn.id === 'restart', resume = !restart && Home.resumeTo();
+    if (!resume) { Store.clear(); buildWordCards(); Story.done = false; }
+    const to = resume || 'greetings', step = STEP[to];
+    Log.begin();
+    Speak.warm();
+    Launch.go(btn, to, { kicker: `Part ${step} of 5`, title: PART_NAME[to], dots: [1, 2, 3, 4, 5].map(k => (k < step ? 'done' : k === step ? 'on' : '')) });
+  }
+};
+function playWelcome() { if (cur === 'segments') Seg.enter(true); else if (cur === 'intro') Intro.enter(true); else Home.enter(true); }
+
+/* =========================================================
+   4a / 4b: tap-to-hear cards
+   ========================================================= */
+/* Cards are dealt onto the screen: they rise from a slight tilt and settle */
+function dealCards(scr) {
+  const cards = $$('.wword, .hword', scr);
+  cards.forEach(c => c.classList.remove('is-active'));
+  if (RM || !cards.length) return;
+  gsap.killTweensOf(cards);
+  gsap.fromTo(cards, { y: 36, rotation: i => (i % 2 ? 5 : -5), autoAlpha: 0 },
+    { y: 0, rotation: 0, autoAlpha: 1, duration: .55, ease: 'back.out(1.5)', stagger: .1, delay: .08, clearProps: 'transform,opacity,visibility' });
+}
+/* Tapped: the card lifts and drops back */
+function bumpCard(el) {
+  if (RM) return;
+  gsap.fromTo(el, { y: 0 }, { y: -7, duration: .16, yoyo: true, repeat: 1, ease: 'power2.out', clearProps: 'transform' });
+}
+/* time of day shown in each word card's head */
+const WTONE = { 'good-morning': 'peach', 'good-afternoon': 'sky', 'good-evening': 'lilac', 'goodbye': 'sky', 'see-you': 'sky', 'see-you-tomorrow': 'sky' };
+const WDESC = { 'good-morning': 'What to say when you arrive in the morning.', 'good-afternoon': 'What to say when you arrive in the afternoon.', 'good-evening': 'What to say when you arrive in the evening.',
+  'goodbye': 'What to say when you leave, at any time of day.', 'see-you': 'A friendly way to say goodbye when you leave.', 'see-you-tomorrow': 'Say it only when you will meet again tomorrow.' };
+const WREG = { 'good-morning': 'Polite', 'good-afternoon': 'Polite', 'good-evening': 'Polite', 'goodbye': 'Polite', 'see-you': 'Friendly', 'see-you-tomorrow': 'Friendly' };
+const WMETA = { 'good-morning': 'Morning', 'good-afternoon': 'Afternoon', 'good-evening': 'Evening', 'goodbye': 'Any time', 'see-you': 'Any time', 'see-you-tomorrow': 'Tomorrow' };
+
+const splitChars = text => text.split(' ').map(w => `<span class="wd">${[...w].map(c => `<span class="ch">${c}</span>`).join('')}</span>`).join(' ');
+/* Greetings: each card starts blank, filled with moving liquid; tapping drains it to reveal the picture, then the words */
+const WAVE = '<path d="M0 10Q12.5 0 25 10T50 10T75 10T100 10T125 10T150 10T175 10T200 10V20H0Z"/>';
+const LIQUID = (n) => `<span class="wc-liquid" aria-hidden="true"><span class="wl-body"><svg class="wl-wave back" viewBox="0 0 200 20" preserveAspectRatio="none">${WAVE}</svg><svg class="wl-wave front" viewBox="0 0 200 20" preserveAspectRatio="none">${WAVE}</svg><span class="wl-fill"></span></span><span class="wl-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle class="wl-ring" cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Tap to reveal</span></span>`;
+function revealCard(card) {
+  const box = card.closest('.wword'), cover = $('.wc-liquid', card);
+  box.classList.remove('is-blank');
+  if (!cover) return;
+  if (RM) { cover.remove(); return; }
+  const body = $('.wl-body', cover), info = $('.hw-info', card), img = $('.hw-pic .ico', card);
+  gsap.set(info, { autoAlpha: 0, y: 36 });
+  gsap.set([$('.hw-sound', card)], { scale: 0 });
+  gsap.timeline({ onComplete: () => cover.remove() })
+    .to($('.wl-hint', cover), { autoAlpha: 0, scale: .8, duration: .18 }, 0)
+    .to(body, { y: -14, duration: .2, ease: 'power1.out' }, 0)                                   // the liquid lifts a little...
+    .to(cover, { backgroundColor: 'rgba(255,255,255,0)', duration: .35, ease: 'power1.out' }, .12)
+    .to(body, { y: () => cover.clientHeight + 40, duration: 1, ease: 'power2.in' }, .2)        // ...then drains away
+    .fromTo(img, { scale: 1.14 }, { scale: 1, duration: 1.3, ease: 'power2.out', clearProps: 'transform' }, .2)
+    .to(info, { autoAlpha: 1, y: 0, duration: .55, ease: 'back.out(1.6)', clearProps: 'transform,opacity,visibility' }, 1.0)
+    .fromTo(info.children, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .4, stagger: .07, ease: 'power2.out', clearProps: 'transform,opacity,visibility' }, 1.1)
+    .to($('.hw-sound', card), { scale: 1, duration: .45, ease: 'back.out(2.6)', clearProps: 'transform' }, 1.2);
+}
+function buildWordCards() {
+  [['greetings', GREETINGS], ['farewells', FAREWELLS]].forEach(([set, ids]) => {
+    $(`[data-set="${set}"]`).innerHTML = ids.map(id => {
+      const w = WORDS[id], arrive = w.kind === 'sun';
+      const scene = ['sunrise', 'sun', 'moon'].includes(w.icon), tone = WTONE[id] || (arrive ? 'peach' : 'sky');
+      const blank = set === 'greetings';
+      return `<div class="dc wword photo ${w.kind} t-${tone}${blank ? ' is-blank' : ''}" data-id="${id}">
+        <button type="button" class="wcard" data-id="${id}" aria-label="${blank ? `Hidden greeting ${ids.indexOf(id) + 1} of 3. Tap to reveal and hear it.` : `Hear ${w.text}. ${w.alt}.`}">
+          ${blank ? LIQUID() : ''}
+          <span class="hw-pic${scene ? ' has-scene' : ''}">${ICON[w.icon]()}</span>
+          <span class="hw-blur" aria-hidden="true"></span>
+          <span class="hw-shade" aria-hidden="true"></span>
+          <span class="hw-sound" aria-hidden="true">${UI.speaker}</span>
+          <span class="wcard-check" aria-hidden="true">${UI.check}</span>
+          <span class="hw-info">
+            <span class="hw-row"><span class="hw-text">${w.text}</span><span class="hw-time">${WMETA[id]}</span></span>
+            <span class="hw-desc">${WDESC[id]}</span>
+            <span class="hw-chips"><span class="hw-chip">${arrive ? 'Greeting' : 'Farewell'}</span><span class="hw-chip">${WREG[id]}</span></span>
+          </span>
+        </button>
+      </div>`;
+    }).join('');
+    const scr = screenEl(set);
+    $('.heard-n', scr).textContent = '0';
+    $('[data-next]', scr).disabled = true;
+  });
+}
+function tapWord(card) {
+  const id = card.dataset.id, w = WORDS[id];
+  const set = card.closest('.word-cards'), scr = card.closest('.screen'), box = card.closest('.wword');
+  $$('.wword.is-active', set).forEach(c => { if (c !== box) c.classList.remove('is-active'); });
+  box.classList.add('is-active');
+  const blank = !!$('.wc-liquid', card);
+  if (blank) revealCard(card);
+  else {
+    bumpCard(box);
+    WIGGLE[w.icon]($('.ico', card));
+    gsap.fromTo($('.hw-sound', card), { scale: 1 }, { scale: 1.15, duration: .16, repeat: 5, yoyo: true, ease: 'sine.inOut' });
+  }
+  Voice.play(id, w.text);
+  if (card.classList.contains('is-heard')) return;
+  card.classList.add('is-heard');
+  card.setAttribute('aria-label', `${w.text}. Heard. Tap to hear again.`);
+  gsap.fromTo($('.wcard-check', card), { scale: 0 }, { scale: 1, duration: .45, ease: 'back.out(3)', delay: blank && !RM ? 1.35 : .2 });
+  saveHeard();
+  const n = $$('.wcard.is-heard', set).length;
+  const nEl = $('.heard-n', scr);
+  nEl.textContent = n;
+  gsap.fromTo(nEl, { scale: 1.5 }, { scale: 1, duration: .45, ease: 'back.out(3)' });
+  if (n === 3) {
+    const btn = $('[data-next]', scr);
+    btn.disabled = false;
+    gsap.fromTo(btn, { scale: .92 }, { scale: 1, duration: .6, ease: 'elastic.out(1,.4)', clearProps: 'transform' });
+    announce('All three heard. You can continue.');
+  }
+}
+
+function saveHeard() {
+  const heard = {};
+  ['greetings', 'farewells'].forEach(set => { heard[set] = $$(`[data-set="${set}"] .wcard.is-heard`).map(c => c.dataset.id); });
+  Store.set({ heard });
+}
+/* Put back cards heard in an earlier visit (no animation) */
+function restoreHeard(heard) {
+  ['greetings', 'farewells'].forEach(set => {
+    (heard[set] || []).forEach(id => {
+      const card = $(`[data-set="${set}"] .wcard[data-id="${id}"]`);
+      if (!card) return;
+      card.classList.add('is-heard');
+      card.setAttribute('aria-label', `${WORDS[id].text}. Heard. Tap to hear again.`);
+      $('.wc-liquid', card)?.remove();
+      card.closest('.wword').classList.remove('is-blank');
+      gsap.set($('.wcard-check', card), { scale: 1 });
+    });
+    const scr = screenEl(set), n = $$(`[data-set="${set}"] .wcard.is-heard`).length;
+    $('.heard-n', scr).textContent = n;
+    $('[data-next]', scr).disabled = n < 3;
+  });
+}
+
+/* =========================================================
+   4c: arriving vs leaving
+   ========================================================= */
+/* Adds a walk cycle (legs, arms, bob) for walker group w to timeline tl */
+function walkSteps(tl, w, dur, at = 0) {
+  const n = Math.max(2, Math.round(dur / .28)), step = dur / n;
+  const legs = $$('.leg', w);
+  legs.forEach((leg, i) => tl.fromTo(leg, { rotation: i ? -20 : 20, transformOrigin: '50% 0%' }, { rotation: i ? 20 : -20, duration: step, repeat: n - 1, yoyo: true, ease: 'sine.inOut', transformOrigin: '50% 0%' }, at));
+  tl.to(legs, { rotation: 0, duration: .2, ease: 'power2.out' }, at + dur);
+  $$('.arm-f, .arm-b', w).forEach((arm, i) => {
+    tl.fromTo(arm, { rotation: i ? -16 : 16, transformOrigin: '50% 0%' }, { rotation: i ? 16 : -16, duration: step, repeat: n - 1, yoyo: true, ease: 'sine.inOut', transformOrigin: '50% 0%' }, at);
+    tl.to(arm, { rotation: 0, duration: .2 }, at + dur);
+  });
+  tl.fromTo(w, { y: 0 }, { y: -3, duration: step / 2, repeat: n * 2 - 1, yoyo: true, ease: 'sine.inOut' }, at);
+  return tl;
+}
+const waveLoop = arm => {
+  const o = arm.dataset.origin, d = Number(arm.dataset.dir);
+  return gsap.fromTo(arm, { rotation: -6 * d, transformOrigin: o }, { rotation: 14 * d, duration: .32, repeat: -1, yoyo: true, ease: 'sine.inOut', transformOrigin: o });
+};
+
+/* Recap: the two matching scenes side by side */
+const Compare = {
+  tl: null, loops: [],
+  build() {
+    $('#scene-arrive').insertAdjacentHTML('beforeend', gateScene('arrive'));
+    $('#scene-leave').insertAdjacentHTML('beforeend', gateScene('leave'));
+  },
+  play(quiet) {
+    this.stop();
+    const box = $('#recap');
+    const [inW, outW] = $$('.walker', box);
+    const says = $$('.say', box);
+    const tl = gsap.timeline({ delay: .25 });
+    tl.fromTo(inW, { x: -64 }, { x: 0, duration: 1.6, ease: 'power1.inOut' }, 0);
+    walkSteps(tl, inW, 1.6, 0);
+    tl.fromTo(outW, { x: 102 }, { x: 0, duration: 1.8, ease: 'power1.inOut' }, 0);
+    walkSteps(tl, outW, 1.8, 0);
+    tl.fromTo(says, { scale: .6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: .45, stagger: .14, ease: 'back.out(2.2)' }, 1.5);
+    if (!quiet) {
+      tl.call(() => Voice.play('good-evening', 'Good evening!'), null, 1.7);
+      tl.call(() => Voice.play('see-you', 'See you!'), null, 3.0);
+    }
+    this.tl = tl;
+    if (!RM) {
+      const wave = $('.arm-w', outW);
+      if (wave) this.loops.push(waveLoop(wave));
+      $$('.dir-arrow', box).forEach(a => this.loops.push(gsap.to(a, { x: 6 * Number(a.dataset.dir), duration: .6, repeat: -1, yoyo: true, ease: 'sine.inOut' })));
+    }
+  },
+  stop() {
+    if (this.tl) { this.tl.kill(); this.tl = null; }
+    this.loops.forEach(t => t.kill());
+    this.loops = [];
+  }
+};
+
+/* Story: Ananya arrives (question 1), then leaves (question 2), then the recap */
+const Story = {
+  W: 440, STOP_IN: 175, STOP_OUT: 80,
+  step: 0, locked: true, done: false, tl: null, loops: [], calls: [],
+  build() { $('#stage-art').insertAdjacentHTML('afterbegin', storyScene()); },
+  later(sec, fn) { this.calls.push(gsap.delayedCall(sec, fn)); },
+  stop() {
+    if (this.tl) { this.tl.kill(); this.tl = null; }
+    this.loops.forEach(t => t.kill()); this.loops = [];
+    this.calls.forEach(c => c.kill()); this.calls = [];
+  },
+  setLook(step) {
+    const leaving = step === 2, stage = $('#stage');
+    stage.classList.toggle('sun', !leaving);
+    stage.classList.toggle('sky', leaving);
+    $('#stage-step').textContent = `${step} of 2`;
+    $('#compare-status').textContent = `Question ${step} of 2`;
+  },
+  setPose(leaving) { $('#story-walker .pose').innerHTML = ananyaPose(0, leaving); },
+  setQuestion(step) {
+    const q = step === 1 ? 'Ananya arrives at the office in the evening. What does she say?' : 'Later that evening, Ananya leaves. What does she say now?';
+    $('#story-q').textContent = q;
+    $('#story-meta').textContent = `Question ${step} of 2`;
+    Object.assign($('#story-read').dataset, { read: `ins-story-${step}`, text: q });
+    this.wrongNow = false;
+    $('#story-nudge').textContent = '';
+    $('#story-options').innerHTML = shuffle(['good-evening', 'see-you', 'goodbye'])
+      .map(id => `<button class="opt" data-id="${id}" disabled><span>${WORDS[id].text}</span></button>`).join('');
+    gsap.set('#story-options', { autoAlpha: 1 });
+    gsap.set('#story-options .opt', { autoAlpha: 0 });
+  },
+  enableOptions() {
+    const opts = $$('#story-options .opt');
+    opts.forEach(b => { b.disabled = false; });
+    gsap.fromTo(opts, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .35, stagger: .07, ease: 'back.out(2)' });
+    this.locked = false;
+    const q = $('#story .qcard');
+    if (q.getBoundingClientRect().bottom > innerHeight - 16) q.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'end' });
+  },
+  arrows(step) {
+    const inA = $('#story-svg [data-for="in"]'), outA = $('#story-svg [data-for="out"]');
+    gsap.to(inA, { opacity: step === 1 ? 1 : 0, duration: .3 });
+    gsap.to(outA, { opacity: step === 2 ? 1 : 0, duration: .3 });
+    if (!RM) {
+      const poly = $('.dir-arrow', step === 1 ? inA : outA);
+      this.loops.push(gsap.fromTo(poly, { x: 0 }, { x: 6 * Number(poly.dataset.dir), duration: .6, repeat: -1, yoyo: true, ease: 'sine.inOut' }));
+    }
+  },
+  hideBubbles(instant) {
+    const bs = [$('#bubble-ananya'), $('#bubble-teacher')];
+    gsap.killTweensOf(bs);
+    if (instant) gsap.set(bs, { autoAlpha: 0 });
+    else gsap.to(bs, { autoAlpha: 0, scale: .8, duration: .2 });
+  },
+  /* Pop a speech bubble above a head. svgX / svgTop are scene coordinates; align = where the tail sits (0..1). */
+  say(el, text, kind, svgX, svgTop, align) {
+    const art = $('#stage-art'), cw = art.clientWidth, ch = art.clientHeight;
+    el.textContent = text;
+    el.className = `say-bubble ${kind}`;
+    gsap.killTweensOf(el);
+    gsap.set(el, { autoAlpha: 0, scale: 1, y: 0 });
+    const bw = el.offsetWidth, ax = svgX / this.W * cw;
+    const left = Math.max(8, Math.min(cw - bw - 8, ax - bw * align));
+    el.style.left = `${left}px`;
+    el.style.bottom = `${(340 - svgTop) / 340 * ch}px`;
+    const tail = Math.max(16, Math.min(bw - 16, ax - left));
+    el.style.setProperty('--tail', `${tail}px`);
+    if (el.id === 'bubble-teacher') {            // keep clear of Ananya's bubble
+      const a = $('#bubble-ananya'), cs = getComputedStyle(a);
+      if (cs.visibility !== 'hidden' && Number(cs.opacity) > 0) {
+        const r1 = a.getBoundingClientRect(), r2 = el.getBoundingClientRect();
+        if (r1.right + 6 > r2.left && r2.right > r1.left && r1.bottom > r2.top && r2.bottom > r1.top) {
+          el.style.bottom = `${parseFloat(el.style.bottom) + (r2.bottom - r1.top) + 6}px`;
+        }
+      }
+    }
+    gsap.fromTo(el, { autoAlpha: 0, scale: .4, y: 10 }, { autoAlpha: 1, scale: 1, y: 0, duration: .45, ease: 'back.out(2.4)', transformOrigin: `${tail}px 100%` });
+  },
+  start() {
+    this.stop();
+    $('#recap').hidden = true;
+    $('#story').hidden = false;
+    $('#compare-lede').textContent = 'Watch Ananya at the office. Pick what she says.';
+    $('[data-next]', screenEl('compare')).disabled = !this.done;
+    this.step = 1; this.locked = true;
+    this.setLook(1);
+    this.setPose(false);
+    this.setQuestion(1);
+    this.hideBubbles(true);
+    this.arrows(1);
+    const w = $('#story-walker');
+    gsap.set($('.pose', w), { clearProps: 'transform' });
+    const tl = gsap.timeline({ delay: .3, onComplete: () => this.enableOptions() });
+    tl.fromTo(w, { x: -40 }, { x: this.STOP_IN, duration: 2.2, ease: 'power1.inOut' }, 0);
+    walkSteps(tl, w, 2.2, 0);
+    this.tl = tl;
+  },
+  answer(btn, via = 'tap') {
+    if (btn.disabled || this.locked) return;
+    const id = btn.dataset.id;
+    const ok = this.step === 1 ? id === 'good-evening' : id !== 'good-evening';
+    Log.answer({ part: 'story', item: `question-${this.step}`, kind: this.step === 1 ? 'arrive' : 'leave', time: 'evening', picked: id, correct: ok, first: !this.wrongNow, via });
+    if (!ok) {
+      this.wrongNow = true;
+      btn.classList.add('is-wrong');
+      btn.disabled = true;
+      SFX.bad();
+      shake(btn, 8);
+      buzz();
+      feedbackNote($('#story-nudge'), 'fix', 'Not quite. Try again.', (this.step === 1
+        ? 'She is arriving, so she greets her manager.'
+        : 'It is still evening, but she is leaving now.') + (MODE === 'practice' ? ' Listen to the right answer.' : ''));
+      if (MODE === 'practice') {
+        const right = $$('#story-options .opt').find(b => !b.disabled && (this.step === 1 ? b.dataset.id === 'good-evening' : b.dataset.id !== 'good-evening'));
+        if (right) { right.classList.add('is-hint'); setTimeout(() => Voice.play(right.dataset.id, WORDS[right.dataset.id].text), 450); }
+      }
+      return;
+    }
+    this.locked = true;
+    btn.classList.add('is-right');
+    if ($('#stage').getBoundingClientRect().top < $('#topbar').offsetHeight) $('#stage').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+    btn.insertAdjacentHTML('afterbegin', `<span class="ok" aria-hidden="true">${UI.check}</span>`);
+    $$('#story-options .opt').forEach(b => { b.disabled = true; });
+    gsap.fromTo(btn, { scale: 1 }, { scale: 1.06, duration: .15, yoyo: true, repeat: 1 });
+    feedbackNote($('#story-nudge'), 'good', this.wrongNow ? 'Correct' : PRAISE[Math.floor(Math.random() * PRAISE.length)],
+      this.step === 1 ? 'She is arriving in the evening, so she greets her manager: Good evening.' : `She is leaving, so she says ${WORDS[id].text}.`);
+    if (!this.wrongNow && window.Motion) Motion.confetti(btn, 18);
+    SFX.good();
+    const line = `${WORDS[id].text}!`;
+    Voice.play(id, line);
+    const x = this.step === 1 ? this.STOP_IN + 2 : this.STOP_OUT;
+    this.say($('#bubble-ananya'), line, this.step === 1 ? 'sun' : 'sky', x, 153, .5);
+    announce(`Ananya says: ${line}`);
+    const reply = this.step === 1 ? 'Good evening!' : 'See you tomorrow!';
+    this.later(1.1, () => {
+      this.say($('#bubble-teacher'), reply, 'plain', 354, 137, .5);
+      Voice.play(this.step === 1 ? 'mgr-good-evening' : 'mgr-see-you-tomorrow', reply);   // the manager's own voice
+      announce(`Her manager says: ${reply}`);
+    });
+    this.later(2.9, () => (this.step === 1 ? this.toLeave() : this.toRecap()));
+  },
+  toLeave() {
+    this.step = 2; this.locked = true;
+    this.hideBubbles();
+    const w = $('#story-walker'), pose = $('.pose', w);
+    const tl = gsap.timeline({ onComplete: () => this.enableOptions() });
+    tl.to(['#story-q', '#story-options'], { autoAlpha: 0, duration: .2 }, 0)
+      .call(() => this.setQuestion(2), null, .22)
+      .to('#story-q', { autoAlpha: 1, duration: .3 }, .25)
+      .call(() => { this.setLook(2); this.arrows(2); }, null, .3)
+      // Ananya turns around...
+      .to(pose, { scaleX: 0, duration: .16, ease: 'power2.in', transformOrigin: '50% 50%' }, .35)
+      .call(() => { this.setPose(true); const arm = $('.arm-w', w); if (arm && !RM) this.loops.push(waveLoop(arm)); }, null, .51)
+      .to(pose, { scaleX: 1, duration: .18, ease: 'power2.out', transformOrigin: '50% 50%' }, .52)
+      // ...and walks away, waving back at her manager
+      .fromTo(w, { x: this.STOP_IN }, { x: this.STOP_OUT, duration: 1.9, ease: 'power1.inOut' }, .8)
+      .call(() => this.loops.push(walkSteps(gsap.timeline(), w, 1.9, 0)), null, .8);
+    this.tl = tl;
+  },
+  toRecap() {
+    this.locked = true;
+    this.done = true;
+    const story = $('#story'), recap = $('#recap');
+    gsap.to(story, {
+      autoAlpha: 0, y: -10, duration: .3, ease: 'power2.in',
+      onComplete: () => {
+        this.stop();
+        story.hidden = true;
+        gsap.set(story, { clearProps: 'all' });
+        recap.hidden = false;
+        $('#compare-lede').textContent = 'Same evening. Same office. Only the direction changes.';
+        $('#compare-status').textContent = 'Both answered';
+        Store.set({ storyDone: true });
+        gsap.fromTo(recap, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .4, ease: 'power3.out', clearProps: 'transform' });
+        Compare.play(true);
+        const btn = $('[data-next]', screenEl('compare'));
+        btn.disabled = false;
+        gsap.fromTo(btn, { scale: .92 }, { scale: 1, duration: .6, ease: 'elastic.out(1,.4)', delay: .6, clearProps: 'transform' });
+        announce('Both right. Compare the two pictures, then tap I understand.');
+      }
+    });
+  }
+};
+
+/* =========================================================
+   Hanging game timer (counts down; the game's own setTimeout ends the game at 00:00)
+   ========================================================= */
+function makeClock(el, seconds) {
+  const digits = $('.timer-time', el), swing = $('.timer-swing', el);
+  let t0 = 0, iv = null, last = -1;
+  const fmt = n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+  const sway = (amp, dur) => gsap.fromTo(swing, { rotation: 0, transformOrigin: '50% 0%' }, { keyframes: { rotation: [0, amp, -amp * .7, amp * .4, -amp * .15, 0], easeEach: 'sine.inOut' }, duration: dur, ease: 'none', transformOrigin: '50% 0%' });
+  const show = n => {
+    if (n === last) return;
+    last = n;
+    digits.textContent = fmt(n);
+    el.setAttribute('aria-label', `Time left ${Math.floor(n / 60)} minutes ${n % 60} seconds`);
+    el.classList.toggle('is-low', n > 0 && n <= 30);
+    if (!iv) return;
+    if (n === 60) announce('One minute left.');
+    if (n === 30) { announce('30 seconds left.'); sway(6, 1.2); }
+    if (n > 0 && n <= 10) gsap.fromTo(digits, { scale: 1.12 }, { scale: 1, duration: .35, ease: 'power2.out' });
+  };
+  return {
+    start() {
+      this.stop();
+      el.classList.remove('is-done', 'is-up');
+      last = -1;
+      show(seconds);
+      t0 = Date.now();
+      iv = setInterval(() => show(Math.max(0, Math.ceil(seconds - (Date.now() - t0) / 1000))), 200);
+      // Drops in and swings on its rod
+      gsap.fromTo(swing, { y: -40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .45, ease: 'back.out(1.6)' });
+      gsap.delayedCall(.3, () => sway(10, 1.4));
+    },
+    stop(state) {
+      clearInterval(iv);
+      iv = null;
+      if (state === 'is-up') { show(0); el.classList.add('is-up'); sway(14, 1.3); }
+      if (state === 'is-done') { el.classList.add('is-done'); sway(5, 1); }
+    }
+  };
+}
+let matchClock, sprintClock;
+
+/* =========================================================
+   4d: Word Match (max 4 minutes, no visible countdown)
+   ========================================================= */
+const Match = {
+  LIMIT: 4 * 60 * 1000,
+  open: [], lock: false, n: 0, timer: null,
+  start() {
+    this.stop();
+    this.open = []; this.lock = false; this.n = 0; this.misses = 0; this.t0 = performance.now();
+    const sounds = SHOW === 'sounds', text = sounds ? 'Listen to each card and find its picture.' : 'Find each word and its picture.';
+    $('#match-text').textContent = text;
+    Object.assign($('#match-read').dataset, { read: sounds ? 'ins-match-sounds' : 'ins-match', text });
+    this.tally(false);
+    $('[data-next]', screenEl('match')).disabled = true;
+    const deck = shuffle(Object.keys(WORDS).flatMap(id => [{ id, face: 'icon' }, { id, face: 'word' }]));
+    const grid = $('#match-grid');
+    grid.innerHTML = deck.map((c, i) => {
+      const w = WORDS[c.id];
+      const front = c.face === 'icon' ? ICON[w.icon]() : sounds ? `<span class="sound-face">${UI.speaker}<span>Listen</span></span>` : `<span class="mword">${w.text}</span>`;
+      return `<button class="mcard" data-id="${c.id}" data-face="${c.face}" aria-label="Card ${i + 1}, face down">
+        <span class="mcard-inner">
+          <span class="mcard-face mcard-back" aria-hidden="true">${UI.cardBack}</span>
+          <span class="mcard-face mcard-front ${w.kind}" aria-hidden="true">${front}<span class="mcard-check">${UI.check}</span></span>
+        </span>
+      </button>`;
+    }).join('');
+    gsap.fromTo(grid.children, { scale: .7, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: .4, ease: 'back.out(1.8)', stagger: { each: .035, from: 'random' } });
+    if (MODE === 'test') { this.timer = setTimeout(() => this.timeUp(), this.LIMIT); matchClock.start(); }
+  },
+  stop() {
+    clearTimeout(this.timer); this.timer = null;
+    matchClock.stop();
+    const grid = $('#match-grid');
+    gsap.killTweensOf($$('.mcard, .mcard-inner', grid));
+  },
+  tap(card) {
+    const sound = SHOW === 'sounds' && card.dataset.face === 'word', w = WORDS[card.dataset.id];
+    if (card.classList.contains('is-up')) { if (sound) Voice.play(card.dataset.id, w.text); return; }   // hear a sound card again
+    if (this.lock) return;
+    this.flip(card, true);
+    if (sound) Voice.play(card.dataset.id, w.text);
+    this.open.push(card);
+    if (this.open.length < 2) return;
+    this.lock = true;
+    const [a, b] = this.open;
+    if (a.dataset.id === b.dataset.id) setTimeout(() => this.hit(a, b), 420);
+    else setTimeout(() => this.miss(a, b), 700);
+  },
+  flip(card, up) {
+    card.classList.toggle('is-up', up);
+    gsap.to($('.mcard-inner', card), { rotationY: up ? 180 : 0, duration: up ? .5 : .42, ease: 'power2.inOut' });
+    if (up) {
+      SFX.flip();
+      gsap.fromTo(card, { y: 0 }, { y: -5, duration: .22, yoyo: true, repeat: 1, ease: 'power1.out' });
+      const w = WORDS[card.dataset.id];
+      card.setAttribute('aria-label', card.dataset.face === 'icon' ? w.alt : SHOW === 'sounds' ? 'Sound card. Tap to hear it again.' : `Word: ${w.text}`);
+    } else {
+      card.setAttribute('aria-label', 'Card, face down');
+    }
+  },
+  hit(a, b) {
+    const w = WORDS[a.dataset.id];
+    [a, b].forEach(c => { c.classList.add('is-matched'); c.setAttribute('aria-disabled', 'true'); });
+    SFX.good();
+    Voice.play(a.dataset.id, w.text);
+    gsap.fromTo([a, b], { scale: 1 }, { scale: 1.08, duration: .18, yoyo: true, repeat: 1, ease: 'power2.out' });
+    gsap.fromTo([a, b].map(c => $('.mcard-check', c)), { scale: 0 }, { scale: 1, duration: .45, ease: 'back.out(3)', delay: .15 });
+    const iconCard = a.dataset.face === 'icon' ? a : b;
+    WIGGLE[w.icon]($('.ico', iconCard));
+    this.open = []; this.lock = false;
+    this.n++;
+    this.tally(true);
+    announce(`Match: ${w.text}. Matched ${this.n} of 6.`);
+    if (this.n === 6) this.win();
+  },
+  miss(a, b) {
+    this.misses++;
+    SFX.bad();
+    announce('Not a pair. Try again.');
+    shake([a, b]).eventCallback('onComplete', () => {
+      this.flip(a, false); this.flip(b, false);
+      setTimeout(() => { this.open = []; this.lock = false; }, 300);
+    });
+  },
+  tally(bump) {
+    $('#tally-n').textContent = this.n;
+    if (bump) gsap.fromTo('#tally', { scale: 1.14 }, { scale: 1, duration: .55, ease: 'elastic.out(1,.4)' });
+  },
+  win() {
+    clearTimeout(this.timer); this.timer = null;
+    matchClock.stop('is-done');
+    Log.matchDone({ misses: this.misses, ms: performance.now() - this.t0, show: SHOW, mode: MODE });
+    setTimeout(() => SFX.win(), 350);
+    gsap.to($$('#match-grid .mcard'), { y: -10, duration: .2, yoyo: true, repeat: 1, ease: 'power2.out', stagger: .05, delay: .5 });
+    const btn = $('[data-next]', screenEl('match'));
+    btn.disabled = false;
+    gsap.fromTo(btn, { scale: .92 }, { scale: 1, duration: .6, ease: 'elastic.out(1,.4)', delay: .9, clearProps: 'transform' });
+    announce('All 6 matched. You can continue.');
+  },
+  timeUp() {
+    this.lock = true;
+    matchClock.stop('is-up');
+    Log.timeout('match');
+    Voice.stop();
+    Modal.open({ icon: UI.hourglass, title: 'Time’s up', text: 'Word Match starts again from the beginning. You have 4 minutes.', button: 'Play again', onClose: () => this.start() });
+  }
+};
+
+/* =========================================================
+   4e: Scenario Sprint (max 5 minutes; only first tries count toward the score)
+   ========================================================= */
+const Sprint = {
+  LIMIT: 5 * 60 * 1000,
+  i: 0, stars: 0, wrong: false, answered: false, timer: null, loops: [], list: null, rounds: 0,
+  /* First play: the spec's five. Replays: the night meeting plus two arriving or meeting and two leaving situations. */
+  pick() {
+    const ids = this.rounds++ === 0 ? FIRST_ROUND : (() => {
+      const rest = Object.keys(POOL).filter(id => id !== 'friend');
+      return shuffle(['friend', ...shuffle(rest.filter(id => POOL[id].kind !== 'leave')).slice(0, 2), ...shuffle(rest.filter(id => POOL[id].kind === 'leave')).slice(0, 2)]);
+    })();
+    return ids.map(id => ({ id, ...POOL[id] }));
+  },
+  start(fresh = true) {
+    this.stop();
+    if (fresh || !this.list) this.list = this.pick();
+    this.i = 0; this.stars = 0;
+    $('#pips').innerHTML = Array.from({ length: 5 }, () => `<span class="pip">${UI.check}</span>`).join('');
+    this.label();
+    this.render(true);
+    if (MODE === 'test') { this.timer = setTimeout(() => this.timeUp(), this.LIMIT); sprintClock.start(); }
+  },
+  stop() {
+    clearTimeout(this.timer); this.timer = null;
+    sprintClock.stop();
+    Sheet.hide(true);
+    this.loops.forEach(t => t.kill()); this.loops = [];
+  },
+  label() { $('#pips').setAttribute('aria-label', `First-try score: ${this.stars} of 5`); },
+  render(first) {
+    const sc = this.list[this.i];
+    this.wrong = false; this.answered = false;
+    this.loops.forEach(t => t.kill()); this.loops = [];
+    const wrap = $('#sprint-card');
+    const build = () => {
+      wrap.innerHTML = `
+        <div class="sprint-art">${ART[sc.id]()}<span class="sprint-count">${this.i + 1} of 5</span></div>
+        <section class="qcard dc lilac">
+          <div class="dc-head"><span class="dc-ico">${UI.chat}</span><span>Situation</span><span class="dc-meta">${this.i + 1} of 5</span></div>
+          <div class="dc-body"><div class="q-row"><p class="question" id="sprint-q">${sc.text}</p><button type="button" class="read-btn" data-read="sit-${sc.id}" data-text="${sc.text}" aria-label="Read the situation aloud">${UI.speaker}</button></div></div>
+          <p class="nudge" id="nudge" aria-live="polite"></p>
+          <div class="options" role="group" aria-labelledby="sprint-q">
+            ${shuffle(sc.options).map(id => `<button type="button" class="opt" data-id="${id}"><span>${WORDS[id].text}</span></button>`).join('')}
+          </div>
+          <div class="speak-row">
+            <button type="button" class="mic mic-pill" id="sprint-mic">${UI.mic}<span>Say it</span></button>
+            <p class="speak-msg" id="sprint-say-msg" aria-live="polite">Or say your answer out loud.</p>
+          </div>
+        </section>`;
+      $('#sprint-status').textContent = `Situation ${this.i + 1} of 5`;
+      if (!RM) $$('.dir-arrow', wrap).forEach(a => this.loops.push(gsap.to(a, { x: 5 * Number(a.dataset.dir), duration: .6, repeat: -1, yoyo: true, ease: 'sine.inOut' })));
+    };
+    if (first) {
+      build();
+      gsap.fromTo($$('.sprint-art, .qcard', wrap), { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .38, stagger: .05, ease: 'power2.out' });
+    } else {
+      gsap.to(wrap, {
+        x: -30, autoAlpha: 0, duration: .2, ease: 'power2.in',
+        onComplete: () => { build(); gsap.fromTo(wrap, { x: 30, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: .32, ease: 'power3.out', clearProps: 'transform' }); }
+      });
+    }
+  },
+  answer(btn, via = 'tap') {
+    if (btn.disabled || this.answered) return;
+    const sc = this.list[this.i], id = btn.dataset.id, w = WORDS[id];
+    Log.answer({ part: 'sprint', item: sc.id, kind: sc.kind, time: sc.time, picked: id, correct: sc.correct.includes(id), first: !this.wrong, via });
+    if (sc.correct.includes(id)) {
+      this.answered = true;
+      $('#sprint-mic').disabled = true;
+      btn.classList.add('is-right');
+      btn.insertAdjacentHTML('afterbegin', `<span class="ok" aria-hidden="true">${UI.check}</span>`);
+      $$('#sprint-card .opt').forEach(b => { b.disabled = true; });
+      gsap.fromTo(btn, { scale: 1 }, { scale: 1.06, duration: .15, yoyo: true, repeat: 1 });
+      SFX.good();
+      Voice.play(id, w.text);
+      const first = !this.wrong;
+      if (first) { this.stars++; this.markPip(); }
+      $('#sprint-status').textContent = `Score ${this.stars} of 5`;
+      $('#nudge').textContent = '';
+      if (first && window.Motion) Motion.confetti(btn, 14);
+      Sheet.show({ first, why: sc.why, tip: sc.tip, last: this.i === this.list.length - 1 });
+    } else {
+      this.wrong = true;
+      btn.classList.add('is-wrong');
+      btn.disabled = true;
+      btn.setAttribute('aria-label', `${w.text}: not this one`);
+      SFX.bad();
+      shake(btn, 8);
+      buzz();
+      feedbackNote($('#nudge'), 'fix', 'Not quite. Try again.', wrongHint(sc, id) + (MODE === 'practice' ? ' Listen to the right answer, then tap it.' : ''));
+      if (MODE === 'practice') {
+        const right = $$('#sprint-card .opt').find(b => sc.correct.includes(b.dataset.id));
+        if (right) { right.classList.add('is-hint'); setTimeout(() => Voice.play(right.dataset.id, WORDS[right.dataset.id].text), 450); }
+      }
+    }
+  },
+  markPip() {
+    const pip = $$('#pips .pip')[this.stars - 1];
+    if (!pip) return;
+    pip.classList.add('is-on');
+    gsap.fromTo(pip, { scale: .6 }, { scale: 1, duration: .35, ease: 'power3.out' });
+    this.label();
+  },
+  next() {
+    if (!this.answered || cur !== 'sprint') return;
+    this.answered = false;
+    Sheet.hide();
+    this.i++;
+    if (this.i >= this.list.length) { clearTimeout(this.timer); this.timer = null; sprintClock.stop('is-done'); show('end'); }
+    else this.render(false);
+  },
+  timeUp() {
+    sprintClock.stop('is-up');
+    Log.timeout('sprint');
+    Sheet.hide(true);
+    Voice.stop();
+    $$('#sprint-card .opt').forEach(b => { b.disabled = true; });
+    Modal.open({ icon: UI.hourglass, title: 'Time’s up', text: 'Scenario Sprint starts again from the first situation. You have 5 minutes.', button: 'Start again', onClose: () => this.start(false) });
+  }
+};
+
+/* =========================================================
+   End screen
+   ========================================================= */
+const End = {
+  /* "What to practise" (the mistakes that matter) or "What went well" */
+  practise() {
+    const conf = Log.confusions(), list = $('#practise-list'), q = id => `<span class="q">${WORDS[id].text}</span>`, when = { morning: 'in the morning', afternoon: 'in the afternoon', evening: 'in the evening', night: 'at night' };
+    const MSG = {
+      'greet-when-leaving': a => `You chose ${q(a.picked)} when leaving. When you leave, say <span class="b">Goodbye</span> or <span class="b">See you</span>, even ${when[a.time]}.`,
+      'bye-when-arriving': a => `You chose ${q(a.picked)} when ${a.kind === 'meet' ? 'meeting someone' : 'arriving'}. Greet people instead: <span class="b">Good morning</span>, <span class="b">Good afternoon</span> or <span class="b">Good evening</span>.`,
+      time: a => `You chose ${q(a.picked)} ${when[a.time]}. Match the greeting to the time of day: morning, afternoon, or evening and night.`,
+      farewell: a => `You chose ${q(a.picked)} when leaving. Say <span class="b">See you tomorrow</span> only when you will meet again tomorrow.`
+    };
+    const said = Log.ensure().speaking.filter(x => x.ok).length;
+    $('#practise-title').textContent = conf.length ? 'What to practise' : 'What went well';
+    $('#practise').className = `dc ${conf.length ? 'fix' : 'mint'}`;
+    $('#practise-meta').textContent = conf.length ? `${conf.length} to review` : '';
+    list.className = `list ${conf.length ? 'fix' : 'good'}`;
+    list.innerHTML = conf.length
+      ? conf.map(([k, a], i) => `<li><span class="dot">${i + 1}</span><p>${MSG[k](a)}</p></li>`).join('')
+      : `<li><span class="dot">${UI.check}</span><p>You chose the right words for arriving and leaving.</p></li>${said ? `<li><span class="dot">${UI.check}</span><p>You said ${said} phrase${said === 1 ? '' : 's'} clearly.</p></li>` : ''}`;
+  },
+  buildRecap() {
+    const item = id => `<li><button class="recap-word" data-id="${id}">${WORDS[id].text}${UI.speaker}</button></li>`;
+    $('#recap-sun').innerHTML = GREETINGS.map(item).join('');
+    $('#recap-sky').innerHTML = FAREWELLS.map(item).join('');
+  },
+  render() {
+    const n = Sprint.stars, len = (251.3 * n / 5).toFixed(1);
+    $('#end-level').textContent = n === 5 ? 'Excellent' : n >= 4 ? 'Great' : n >= 3 ? 'Good' : 'Keep practising';
+    $('#end-title').textContent = `You matched ${n} out of 5!`;
+    $('#end-note').textContent = n === 5 ? 'All five correct on the first try.' : 'Only first tries count. Play again to improve your score.';
+    const best = Math.max(n, Store.get().best || 0);
+    Store.set({ best });
+    $('#end-status').textContent = `Score ${n} of 5 · best ${best}`;
+    this.practise();
+    $('#end-stats').innerHTML = `<div class="stat"><b>5</b><span>Situations</span></div><div class="stat mint"><b>${n}</b><span>First try</span>${n >= 3 ? '<i class="pop" aria-hidden="true">🎉</i>' : ''}</div><div class="stat dashed"><b>${5 - n}</b><span>To practise</span></div>`;
+    // the session report is not shown to learners; it is kept on the device for testers (see docs/learner-testing.md)
+    try { localStorage.setItem('kw-stage4-last-report', Log.report()); } catch (e) { /* storage blocked */ }
+    $('#end-ring').innerHTML = `<svg class="ring" viewBox="0 0 96 96" role="img" aria-label="${n} of 5"><circle class="bg" cx="48" cy="48" r="40" fill="none" stroke-width="10"/><circle class="fg" cx="48" cy="48" r="40" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="${len} 251.3" transform="rotate(-90 48 48)"/><text x="48" y="57" text-anchor="middle" font-weight="700">${n}<tspan class="of">/5</tspan></text></svg>`;
+    if (n) gsap.delayedCall(.6, () => SFX.good());
+  }
+};
+
+/* Stage 4 done: back to the path, where it turns green and Reading opens */
+function finish() {
+  Store.clear();
+  markStage('s4');
+  try { if (window.parent !== window) window.parent.postMessage({ type: 'stage-complete', stage: 4, score: Sprint.stars, outOf: 5 }, '*'); } catch (e) { /* not embedded */ }
+  buildWordCards();
+  Story.done = false;
+  show('welcome', -1);
+}
+
+/* Used by the learning path: two extra icons and the handshake drawing shown beside Stage 5.
+   Stage 5 (reading.html) and Stage 8 (quick-check.html) are separate pages now. */
+Object.assign(UI, {
+  book: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5.3 8.3 4.8 5.5 4.8H4v13.4h1.5c2.8 0 5 .5 6.5 1.7 1.5-1.2 3.7-1.7 6.5-1.7H20V4.8h-1.5c-2.8 0-5 .5-6.5 1.7z"/><path d="M12 6.5v13.4"/></svg>',
+  letters: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18 7.5 6h1L13 18"/><path d="M4.6 14h6.8"/><path d="M15 11.6c.6-.9 1.5-1.4 2.7-1.4 1.8 0 2.8 1 2.8 2.8V18"/><path d="M20.5 15.1c-.6-.5-1.5-.7-2.5-.7-1.6 0-2.8.8-2.8 2 0 1.1.9 1.8 2.2 1.8 1.4 0 2.6-.9 3.1-2"/></svg>'
+});
+const READ_ART = `<svg viewBox="0 0 200 84" width="200" height="84" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M6 66 26 46"/><path d="M20 76 40 56"/><path d="M26 46l14 10"/><path d="M22 50l14 10" stroke-width="2"/>
+  <path d="M134 66 114 46"/><path d="M120 76 100 56"/><path d="M114 46l-14 10"/><path d="M118 50l-14 10" stroke-width="2"/>
+  <path d="M114 46c-6-6-14-10-24-11l-18-1.5c-3.6-.3-4.4 4.6-.8 5.4L82 41"/>
+  <path d="M100 56c-8 4-18 5-28 3"/>
+  <path d="M26 46c8-8 18-12 30-12 6 0 10 1 14 3"/>
+  <path d="M56 34c4-6 10-8 16-6.5 3.6.9 3.2 5.4-.4 5.6L62 34"/>
+  <path d="M40 56c6 4 14 6 22 6"/>
+  <path d="M62 38.5c8-.6 15 .6 21 3.4 3.4 1.6 1.6 6.4-2 5.2"/>
+  <path d="M63 44.5c7-.2 13 .9 18 3.2 3.2 1.6 1.4 6-1.8 5"/>
+  <path d="M62 50.5c6 0 11 1 15 2.8 2.9 1.3 1.3 5.4-1.6 4.6"/>
+  <path d="M62 56.5c4 .2 7.6 1 10.6 2.2 2.6 1.1 1 4.8-1.5 4"/>
+  <g transform="translate(150 10)">
+    <path d="M13 38V17a3.3 3.3 0 0 1 6.6 0v15"/>
+    <path d="M19.6 31V10a3.3 3.3 0 0 1 6.6 0v21"/>
+    <path d="M26.2 31V12.6a3.3 3.3 0 0 1 6.6 0V32"/>
+    <path d="M32.8 33V20a3.3 3.3 0 0 1 6.6 0v19c0 11.6-7.8 21-18.6 21h-1.8c-6 0-10-2.4-13.4-7L1.8 45a3.4 3.4 0 0 1 5.4-4.4l5.8 6.4V38"/>
+  </g>
+  <path d="M195 14c2.4 3.2 3.2 7 2.4 10.6"/><path d="M189 7c1.8 1.5 3 3.4 3.7 5.6"/><path d="M150 16c-2.2 3.2-2.8 6.8-2.1 10.2"/>
+</svg>`;
+
+const STAGE_OF = n => (n === 'segments' ? 'seg' : n === 'welcome' ? 'map' : 's4');
+let lastLeft = 'welcome';
+
+/* =========================================================
+   Wiring
+   ========================================================= */
+function init() {
+  $$('[data-ui]').forEach(el => { el.outerHTML = UI[el.dataset.ui] || ''; });
+  matchClock = makeClock($('#match-timer'), Match.LIMIT / 1000);
+  // top-bar tabs: one per stage
+  // the top-bar tab always leads back to the learning path
+  $('.nav').addEventListener('click', e => {
+    if (!e.target.closest('a')) return;
+    e.preventDefault();
+    if (cur === 'segments') return;
+    show(cur === 'welcome' ? 'segments' : 'welcome', -1);
+  });
+  // the stage card closes when you tap elsewhere
+  // Escape closes the stage card on the path
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') Home.closePop(); });
+  sprintClock = makeClock($('#sprint-timer'), Sprint.LIMIT / 1000);
+  buildWordCards();
+  Compare.build();
+  Story.build();
+  End.buildRecap();
+  Voice.init();
+  syncChoices();
+  if (window.CommKit && Speak.served()) CommKit.offline();   // keep the kit and speech model on the device
+  /* Saved progress: put back what was heard and offer to continue */
+  const saved = Store.get();
+  if (saved.heard) restoreHeard(saved.heard);
+  if (saved.storyDone) Story.done = true;
+  Home.build();
+  Intro.build();
+  Seg.build();
+  // first screen: the Key Words start screen until Stage 4 is done, then the learning path
+  // (index.html#path, used by the stage pages' Back to your path, always opens the path)
+  // first screen: the segments dial (index.html#path, used by the stage pages, opens the learning path)
+  if (location.hash === '#path') { screenEl('segments').hidden = true; screenEl('welcome').hidden = false; cur = 'welcome'; }
+  else { screenEl('segments').hidden = false; }
+  setTop(cur);
+  // every screen opens at the top (no scroll kept from a reload or nudged by the swap above)
+  try { history.scrollRestoration = 'manual'; } catch (e) { /* older browsers */ }
+  window.scrollTo(0, 0);
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t || t.disabled) return;
+    if (t.closest('.modes')) return setChoice(t.closest('.modes').dataset.kind, t.dataset.value);
+    if (t.dataset.go) return show(t.dataset.go, t.classList.contains('back-btn') ? -1 : 1);
+    if (t.classList.contains('read-btn')) return readAloud(t);
+    if (t.classList.contains('say-word')) return sayWord(t);
+    if (t.id === 'sprint-mic') return sayAnswer(t, '#sprint-card .opt', '#sprint-say-msg', b => Sprint.answer(b, 'voice'));
+    if (t.classList.contains('dnode')) return Home.pop(t.closest('.dstop'));
+    if (t.classList.contains('home-note')) { const w = WORDS[t.dataset.id]; bumpCard(t); WIGGLE[w.icon]($('.ico', t)); return Voice.play(t.dataset.id, w.text); }
+    if (t.classList.contains('wk')) { if (!RM) gsap.fromTo(t, { scale: .92 }, { scale: 1, duration: .35, ease: 'back.out(3)', clearProps: 'transform' }); return Voice.play(t.dataset.id, WORDS[t.dataset.id].text); }
+    if (t.id === 'start' || t.id === 'restart') return Intro.go(t);
+    if (t.dataset.act === 'stage-go' || t.dataset.act === 'stage-restart') return Home.go(t);
+    if (t.hasAttribute('data-back')) return goBack();
+    if (t.hasAttribute('data-next')) return goNext();
+    if (t.classList.contains('wcard')) return tapWord(t);
+    if (t.classList.contains('say')) { gsap.fromTo(t, { scale: .94 }, { scale: 1, duration: .4, ease: 'back.out(3)' }); return Voice.play(t.dataset.id, t.dataset.text); }
+    if (t.id === 'replay-compare') return Story.start();
+    if (t.classList.contains('mcard')) return Match.tap(t);
+    if (t.closest('#story-options')) return Story.answer(t);
+    if (t.classList.contains('opt')) return Sprint.answer(t);
+    if (t.id === 'sprint-next' || t.id === 'fb-next') return Sprint.next();
+    if (t.id === 'modal-btn') return Modal.close();
+    if (t.dataset.action === 'replay') return show('sprint', -1);
+    if (t.dataset.action === 'finish') return finish();
+    if (t.classList.contains('recap-word')) { gsap.fromTo(t, { scale: .96 }, { scale: 1, duration: .35, ease: 'back.out(3)' }); return Voice.play(t.dataset.id, WORDS[t.dataset.id].text); }
+  });
+
+  // Number keys 1-4 pick an answer in Scenario Sprint
+  document.addEventListener('keydown', e => {
+    if (cur === 'compare' && !$('#story').hidden) {   // 1-3 answer the story question
+      const k = Number(e.key);
+      if (k >= 1 && k <= 3) { const b = $$('#story-options .opt')[k - 1]; if (b && !b.disabled) { b.focus(); b.click(); } }
+      return;
+    }
+    if (cur !== 'sprint' || !$('#modal').hidden || !$('#feedback').hidden) return;
+    const k = Number(e.key);
+    if (k >= 1 && k <= 4) { const b = $$('#sprint-card .opt')[k - 1]; if (b && !b.disabled) { b.focus(); b.click(); } }
+  });
+
+  // the top bar gets a shadow once a screen's content scrolls under it
+  document.addEventListener('scroll', e => { const el = e.target === document ? document.scrollingElement : e.target; document.body.classList.toggle('kw-scrolled', (el && el.scrollTop) > 4); }, { passive: true, capture: true });
+  playWelcome();
+  addEventListener('pageshow', e => { if (e.persisted) { Launch.running = false; $('#launch').hidden = true; if (cur === 'welcome') Home.enter(false); } });
+}
+
+init();
+})();
+</script>
+<script src="../theme-dot.js"></script>
+<script src="../sfx.js?v=7"></script>
+<script src="../dev-map.js?v=9"></script>
+</body>
+</html>
