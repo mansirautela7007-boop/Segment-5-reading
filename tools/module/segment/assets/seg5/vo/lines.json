@@ -1,1 +1,330 @@
-[["narr", "After registration, Ananya has a short break. She decides to visit the canteen."], ["ananya", "Excuse me, where is the canteen?"], ["staff", "The canteen is next to the library, opposite the staff room."], ["narr", "Ananya walks along the corridor, reading the signs as she goes."], ["narr", "She looks for the staff room to find the canteen opposite it."], ["ananya", "The canteen should be opposite the staff room."], ["ananya", "Oh! This isn't the canteen."], ["narr", "Ananya was looking for the canteen, but she has misread the sign and reached the wrong room."], ["narr", "Has something like this ever happened to you? Have you ever entered the wrong room, reached the wrong address?"], ["narr", "Sometimes, a small misunderstanding can take us to the wrong place."], ["narr", "Think about what happened. What caused the confusion?"], ["narr", "Reading signs and instructions carefully can help us avoid such mistakes."], ["narr", "Ananya's experience shows how easily similar signs can be confused. Signs are everywhere, and understanding them can help us find the right place. Let's read about how signs work and why it is important to read them carefully."], ["narr", "Signs help us find places, follow rules and stay safe. Read the passage to learn how signs share information and how we can avoid confusing them."], ["narr", "What Signs Tell Us"], ["narr", "Now you know how signs help us and why reading them carefully is important. Let's explore some signs you may come across in your everyday life."], ["narr", "A sign is something that gives us information without using a full sentence."], ["narr", "We see signs on roads, in schools, colleges, offices, hospitals and other public places."], ["narr", "Signs help us find places, follow rules and stay safe."], ["narr", "Many signs use short words, pictures, colours or symbols to share a message quickly."], ["narr", "A road sign usually uses a symbol instead of a long sentence."], ["narr", "A red Stop sign tells drivers to stop."], ["narr", "A Give Way sign tells drivers to let other vehicles go first."], ["narr", "A U-turn sign shows where drivers can turn around."], ["narr", "A zebra crossing shows where people can cross the road."], ["narr", "Traffic lights also use colours to give signals to drivers and people walking."], ["narr", "Inside buildings, signs help people find their way."], ["narr", "A Reception sign shows where people can ask for information."], ["narr", "An Exit sign shows the way out."], ["narr", "A No Entry sign tells people not to enter a place."], ["narr", "A Wet Floor sign warns people to walk carefully because the floor may be slippery."], ["narr", "A Silence sign asks people to remain quiet."], ["narr", "Signs are useful because we can read them quickly."], ["narr", "However, signs can sometimes look alike, especially if they are handwritten."], ["narr", "For example, Staff Room and Store Room may look similar if someone reads them too quickly."], ["narr", "The words Push and Pull may also be confused."], ["narr", "A small mistake can take a person to the wrong place or cause an accident."], ["narr", "When reading a sign, look at every letter, number and symbol."], ["narr", "Do not guess its meaning by looking at only one part."], ["narr", "If a sign is unclear, ask someone for help."], ["narr", "Reading a sign carefully, and checking it twice if you are not sure, helps you go to the right place the first time."], ["narr", "Sign. A word, picture or object that gives information."], ["narr", "Symbol. A picture or mark that represents something."], ["narr", "Signal. Something that gives a message or instruction."], ["narr", "Traffic. Vehicles moving on a road."], ["narr", "Give Way. Let other vehicles go first."], ["narr", "U-turn. A turn that takes you in the opposite direction."], ["narr", "Zebra Crossing. A marked place where people can cross a road."], ["narr", "Reception. A place where visitors can get information or help."], ["narr", "Handwritten. Written by hand rather than printed."], ["narr", "What does a road sign usually use instead of a full sentence?"], ["narr", "That's right! Road signs often use symbols to share information quickly."], ["narr", "Read the part about road signs again."], ["narr", "Select two signs you might see inside a building."], ["narr", "Correct! Reception and Exit signs help people find their way inside buildings."], ["narr", "Look for signs that help people inside a building rather than on a road."], ["narr", "Why can signs sometimes be confused?"], ["narr", "Exactly! Similar signs can be confusing, especially when they are handwritten."], ["narr", "Think about what happens when two signs look similar."], ["narr", "Signs help us understand what to do and where to go. Tap each sign to learn its meaning."], ["narr", "Match each sign with its correct name."], ["narr", "That's a match!"], ["narr", "Look at the sign again and try another word."], ["narr", "Great work! You matched all ten signs."], ["narr", "Remember the directions given to Ananya? The canteen is next to the library, opposite the staff room. Signs help us identify places, while words like \u2018next to\u2019 and \u2018opposite\u2019 help us understand where those places are. Let's learn more about these words."], ["narr", "Exit. Way out."], ["narr", "Entry. Way in."], ["narr", "No Entry. Do not enter."], ["narr", "Wet Floor. Walk carefully; the floor is wet."], ["narr", "Reception. Ask for information here."], ["narr", "Silence. Keep quiet."], ["narr", "No Parking. Do not park here."], ["narr", "First Aid. Basic medical help is available here."], ["narr", "Fire Exit. Use this exit during a fire emergency."], ["narr", "Queue Here. Stand in line here."]]
+[
+ [
+  "narr",
+  "After registration, Ananya has a short break. She decides to visit the canteen."
+ ],
+ [
+  "ananya",
+  "Excuse me, where is the canteen?"
+ ],
+ [
+  "staff",
+  "The canteen is next to the library, opposite the staff room."
+ ],
+ [
+  "narr",
+  "Ananya walks along the corridor, reading the signs as she goes."
+ ],
+ [
+  "narr",
+  "She looks for the staff room to find the canteen opposite it."
+ ],
+ [
+  "ananya",
+  "The canteen should be opposite the staff room."
+ ],
+ [
+  "ananya",
+  "Oh! This isn't the canteen."
+ ],
+ [
+  "narr",
+  "Ananya was looking for the canteen, but she has misread the sign and reached the wrong room."
+ ],
+ [
+  "narr",
+  "Watch and listen. Ananya is looking for the canteen."
+ ],
+ [
+  "narr",
+  "Read the passage. Tap a dotted word to see its meaning, or tap Listen to hear the whole passage."
+ ],
+ [
+  "narr",
+  "Has something like this ever happened to you? Have you ever entered the wrong room, reached the wrong address?"
+ ],
+ [
+  "narr",
+  "Sometimes, a small misunderstanding can take us to the wrong place."
+ ],
+ [
+  "narr",
+  "Think about what happened. What caused the confusion?"
+ ],
+ [
+  "narr",
+  "Reading signs and instructions carefully can help us avoid such mistakes."
+ ],
+ [
+  "narr",
+  "Ananya's experience shows how easily similar signs can be confused. Signs are everywhere, and understanding them can help us find the right place. Let's read about how signs work and why it is important to read them carefully."
+ ],
+ [
+  "narr",
+  "Signs help us find places, follow rules and stay safe. Read the passage to learn how signs share information and how we can avoid confusing them."
+ ],
+ [
+  "narr",
+  "What Signs Tell Us"
+ ],
+ [
+  "narr",
+  "Now you know how signs help us and why reading them carefully is important. Let's explore some signs you may come across in your everyday life."
+ ],
+ [
+  "narr",
+  "A sign is something that gives us information without using a full sentence."
+ ],
+ [
+  "narr",
+  "We see signs on roads, in schools, colleges, offices, hospitals and other public places."
+ ],
+ [
+  "narr",
+  "Signs help us find places, follow rules and stay safe."
+ ],
+ [
+  "narr",
+  "Many signs use short words, pictures, colours or symbols to share a message quickly."
+ ],
+ [
+  "narr",
+  "A road sign usually uses a symbol instead of a long sentence."
+ ],
+ [
+  "narr",
+  "A red Stop sign tells drivers to stop."
+ ],
+ [
+  "narr",
+  "A Give Way sign tells drivers to let other vehicles go first."
+ ],
+ [
+  "narr",
+  "A U-turn sign shows where drivers can turn around."
+ ],
+ [
+  "narr",
+  "A zebra crossing shows where people can cross the road."
+ ],
+ [
+  "narr",
+  "Traffic lights also use colours to give signals to drivers and people walking."
+ ],
+ [
+  "narr",
+  "Inside buildings, signs help people find their way."
+ ],
+ [
+  "narr",
+  "A Reception sign shows where people can ask for information."
+ ],
+ [
+  "narr",
+  "An Exit sign shows the way out."
+ ],
+ [
+  "narr",
+  "A No Entry sign tells people not to enter a place."
+ ],
+ [
+  "narr",
+  "A Wet Floor sign warns people to walk carefully because the floor may be slippery."
+ ],
+ [
+  "narr",
+  "A Silence sign asks people to remain quiet."
+ ],
+ [
+  "narr",
+  "Signs are useful because we can read them quickly."
+ ],
+ [
+  "narr",
+  "However, signs can sometimes look alike, especially if they are handwritten."
+ ],
+ [
+  "narr",
+  "For example, Staff Room and Store Room may look similar if someone reads them too quickly."
+ ],
+ [
+  "narr",
+  "The words Push and Pull may also be confused."
+ ],
+ [
+  "narr",
+  "A small mistake can take a person to the wrong place or cause an accident."
+ ],
+ [
+  "narr",
+  "When reading a sign, look at every letter, number and symbol."
+ ],
+ [
+  "narr",
+  "Do not guess its meaning by looking at only one part."
+ ],
+ [
+  "narr",
+  "If a sign is unclear, ask someone for help."
+ ],
+ [
+  "narr",
+  "Reading a sign carefully, and checking it twice if you are not sure, helps you go to the right place the first time."
+ ],
+ [
+  "narr",
+  "Sign. A word, picture or object that gives information."
+ ],
+ [
+  "narr",
+  "Symbol. A picture or mark that represents something."
+ ],
+ [
+  "narr",
+  "Signal. Something that gives a message or instruction."
+ ],
+ [
+  "narr",
+  "Traffic. Vehicles moving on a road."
+ ],
+ [
+  "narr",
+  "Give Way. Let other vehicles go first."
+ ],
+ [
+  "narr",
+  "U-turn. A turn that takes you in the opposite direction."
+ ],
+ [
+  "narr",
+  "Zebra Crossing. A marked place where people can cross a road."
+ ],
+ [
+  "narr",
+  "Reception. A place where visitors can get information or help."
+ ],
+ [
+  "narr",
+  "Handwritten. Written by hand rather than printed."
+ ],
+ [
+  "narr",
+  "What does a road sign usually use instead of a full sentence?"
+ ],
+ [
+  "narr",
+  "That's right! Road signs often use symbols to share information quickly."
+ ],
+ [
+  "narr",
+  "Read the part about road signs again."
+ ],
+ [
+  "narr",
+  "Select two signs you might see inside a building."
+ ],
+ [
+  "narr",
+  "Correct! Reception and Exit signs help people find their way inside buildings."
+ ],
+ [
+  "narr",
+  "Look for signs that help people inside a building rather than on a road."
+ ],
+ [
+  "narr",
+  "Why can signs sometimes be confused?"
+ ],
+ [
+  "narr",
+  "Exactly! Similar signs can be confusing, especially when they are handwritten."
+ ],
+ [
+  "narr",
+  "Think about what happens when two signs look similar."
+ ],
+ [
+  "narr",
+  "Signs help us understand what to do and where to go. Tap each sign to learn its meaning."
+ ],
+ [
+  "narr",
+  "Match each sign with its correct name."
+ ],
+ [
+  "narr",
+  "That's a match!"
+ ],
+ [
+  "narr",
+  "Look at the sign again and try another word."
+ ],
+ [
+  "narr",
+  "Great work! You matched all ten signs."
+ ],
+ [
+  "narr",
+  "Remember the directions given to Ananya? The canteen is next to the library, opposite the staff room. Signs help us identify places, while words like ‘next to’ and ‘opposite’ help us understand where those places are. Let's learn more about these words."
+ ],
+ [
+  "narr",
+  "Exit. Way out."
+ ],
+ [
+  "narr",
+  "Entry. Way in."
+ ],
+ [
+  "narr",
+  "No Entry. Do not enter."
+ ],
+ [
+  "narr",
+  "Wet Floor. Walk carefully; the floor is wet."
+ ],
+ [
+  "narr",
+  "Reception. Ask for information here."
+ ],
+ [
+  "narr",
+  "Silence. Keep quiet."
+ ],
+ [
+  "narr",
+  "No Parking. Do not park here."
+ ],
+ [
+  "narr",
+  "First Aid. Basic medical help is available here."
+ ],
+ [
+  "narr",
+  "Fire Exit. Use this exit during a fire emergency."
+ ],
+ [
+  "narr",
+  "Queue Here. Stand in line here."
+ ],
+ [
+  "narr",
+  "Ananya reached the wrong room because she read a sign too quickly. Now it's your turn to think about a time like this."
+ ],
+ [
+  "narr",
+  "Signs are all around us, in corridors, on roads and in shops. Let's look at ten signs you will see every day."
+ ],
+ [
+  "narr",
+  "Here it is. A road sign usually uses a symbol to share information quickly."
+ ],
+ [
+  "narr",
+  "Here it is. Reception and Exit signs help people find their way inside buildings."
+ ],
+ [
+  "narr",
+  "Here it is. Signs can be confused when they look alike, especially when they are handwritten."
+ ]
+]

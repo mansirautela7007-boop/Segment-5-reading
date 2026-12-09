@@ -4,7 +4,7 @@
    can jump to any screen without playing through. Shortcut: G.
    Works on "Choose your segment" (tools/module/index.html) and on the
    segment page (tools/module/segment/index.html).
-   From the chooser, a jump opens the segment page with ?go=stop:part.
+   From another page, a jump opens the segment page with ?go=stop:part.
    ========================================================= */
 (function(){
   "use strict";
@@ -19,7 +19,7 @@
   ];
   const inSeg = /\/segment\//.test(location.pathname);
   const URL_SEG = inSeg ? "index.html" : "segment/index.html";
-  const URL_HOME = inSeg ? "../index.html" : "index.html";
+  const URL_HOME = inSeg ? "index.html" : "segment/index.html";   // the game starts on the Segment 5 roadmap
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
@@ -41,19 +41,12 @@
     window.__noCover = true;
     try { if (!document.getElementById("speakView").hidden) window.goHome(); } finally { setTimeout(() => { window.__noCover = false; }, 50); }
   }
-  function chooser(done){
-    try {
-      if (done){ localStorage.setItem("cs-seg5-done", "1"); sessionStorage.setItem("cs-seg5-celebrate", "1"); }
-      else localStorage.removeItem("cs-seg5-done");
-    } catch (e) {}
-    location.href = URL_HOME;
-  }
 
   /* ---------- button + panel ---------- */
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "devm-btn"; btn.title = "Jump to any part of the game  ·  shortcut: G";
   btn.setAttribute("aria-expanded", "false");
-  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Dev</span>';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6" fill="currentColor"/><circle cx="4.5" cy="12" r=".6" fill="currentColor"/><circle cx="4.5" cy="18" r=".6" fill="currentColor"/></svg><span>Game map</span>';
   const panel = document.createElement("aside");
   panel.className = "devm-panel"; panel.setAttribute("aria-label", "Game map");
 
@@ -69,12 +62,11 @@
       <div class="devm-head"><div><small>Dev · jump anywhere</small><b>Game map</b></div>
         <button type="button" class="devm-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="devm-body">
-        <button type="button" class="devm-row devm-top ${h === "chooser" ? "here" : ""}" data-devm="chooser"><span class="devm-n">⌂</span><span><b>Choose your segment</b><small>Start screen</small></span>${ARROW}</button>
         <button type="button" class="devm-row devm-top ${h === "roadmap" ? "here" : ""}" data-devm="roadmap"><span class="devm-n">5</span><span><b>Segment 5 · Reading Signs</b><small>Roadmap: your 4 stops</small></span>${ARROW}</button>
         <ol>${MAP.map((st, i) => `
           <li><button type="button" class="devm-row devm-st ${h === st.k ? "here" : ""}" data-devm="${st.k}"><span class="devm-n sm">${i + 1}</span><span><b>${esc(st.n)}</b><small>Stop ${i + 1} · from the start</small></span>${ARROW}</button>
             <ul>${st.parts.map(([id, label]) => `<li><button type="button" class="devm-row devm-pt" data-devm="${st.k}|${id}">${esc(label)}</button></li>`).join("")}</ul></li>`).join("")}</ol>
-        <button type="button" class="devm-row devm-top" data-devm="done"><span class="devm-n ok">✓</span><span><b>Segment complete</b><small>Back to the start screen, Segment 5 done</small></span>${ARROW}</button>
+        <button type="button" class="devm-row devm-top" data-devm="done"><span class="devm-n ok">✓</span><span><b>Segment complete</b><small>The ending, then the roadmap with every stop done</small></span>${ARROW}</button>
         <button type="button" class="devm-row devm-reset" data-devm="reset">Reset progress (Segment 5 not done)</button>
       </div>`;
   }
@@ -86,8 +78,7 @@
     if (e.target.closest(".devm-x")) return close();
     const b = e.target.closest("[data-devm]"); if (!b) return;
     const v = b.dataset.devm; close();
-    if (v === "chooser") return chooser(false);
-    if (v === "done") return chooser(true);
+    if (v === "done") return live() ? window.__seg5.complete() : (location.href = URL_SEG);
     if (v === "reset"){ try { localStorage.removeItem("cs-seg5-done"); } catch (e) {} return location.reload(); }
     if (v === "roadmap") return roadmap();
     const [k, part] = v.split("|");
@@ -100,7 +91,7 @@
   }, true);
   document.addEventListener("pointerdown", e => { if (isOpen() && !panel.contains(e.target) && !btn.contains(e.target)) close(); });
 
-  /* ---------- ?go=stop:part (a jump from the chooser) ---------- */
+  /* ---------- ?go=stop:part (a jump from another page) ---------- */
   if (inSeg){
     const go = (location.search.match(/[?&]go=([^&]+)/) || [])[1];
     if (go){
@@ -114,12 +105,13 @@
   /* ---------- styles ---------- */
   const css = document.createElement("style");
   css.textContent = `
-  .devm-btn{position:fixed;left:16px;bottom:52px;z-index:61;display:inline-flex;align-items:center;gap:7px;height:32px;border:0;border-radius:999px;padding:0 12px 0 10px;
-    font:700 12.5px/1 Inter,system-ui,-apple-system,sans-serif;color:#3a2600;background:#ffb547;box-shadow:0 0 0 2px #fff,0 8px 20px -8px rgba(0,0,0,.5);cursor:pointer;transition:transform .2s}
+  .devm-btn{position:fixed;left:18px;bottom:18px;z-index:61;width:54px;height:54px;display:grid;place-items:center;border:0;border-radius:50%;padding:0;
+    color:#151a3a;background:#fff;box-shadow:0 0 0 1px rgba(21,26,58,.06),0 10px 24px -12px rgba(21,26,58,.5);cursor:pointer;transition:transform .2s}
+  .devm-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .devm-btn:hover{transform:translateY(-1px)}
-  .devm-btn svg{width:15px;height:15px}
+  .devm-btn svg{width:22px;height:22px}
   .devm-btn.on{background:#0d0f14;color:#fff}
-  .devm-panel{position:fixed;left:12px;bottom:94px;top:12px;z-index:62;width:min(360px,calc(100vw - 24px));display:flex;flex-direction:column;background:#fff;color:#0d0f14;
+  .devm-panel{position:fixed;left:12px;bottom:84px;top:12px;z-index:62;width:min(360px,calc(100vw - 24px));display:flex;flex-direction:column;background:#fff;color:#0d0f14;
     border-radius:20px;box-shadow:0 30px 70px -20px rgba(0,0,0,.5),0 0 0 1px rgba(13,15,20,.08);font-family:Inter,system-ui,-apple-system,sans-serif;
     opacity:0;transform:translateY(12px) scale(.98);transform-origin:bottom left;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
   .devm-panel.show{opacity:1;transform:none;pointer-events:auto}
@@ -145,7 +137,7 @@
   .devm-n{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#0d0f14;color:#fff}
   .devm-n.sm{width:22px;height:22px;font-size:11px;background:#eef0f4;color:#0d0f14}
   .devm-n.ok{background:#22a35a}
-  @media (max-width:600px){.devm-btn span{display:none}.devm-btn{padding:0 9px}}`;
+  `;
   document.head.appendChild(css);
 
   const add = () => document.body.append(btn, panel);

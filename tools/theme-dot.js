@@ -5,7 +5,7 @@
   if (window.__themeDot) return; window.__themeDot = 1;
   var NAMES = { brand: "Black", navy: "Navy", sky: "Sky", purple: "Purple", green: "Green", classic: "Classic" };
   var ORDER = ["brand", "navy", "sky", "purple", "green", "classic"];
-  function cur(){ return document.documentElement.dataset.pal || "brand"; }
+  function cur(){ return document.documentElement.dataset.pal || "navy"; }
   function set(t){
     try { localStorage.setItem("dash-theme", t); localStorage.setItem("speak-theme", t); } catch(e){}
     if (window.applyPalette) window.applyPalette(t);
@@ -32,7 +32,7 @@
     root.addEventListener("click", function(e){ var b = e.target.closest("[data-pal]"); if (b){ set(b.dataset.pal); root.classList.remove("open"); dot.setAttribute("aria-expanded", "false"); } });
     document.addEventListener("pointerdown", function(e){ if (!root.contains(e.target)) root.classList.remove("open"); });
     var st = document.createElement("style");
-    st.textContent = ".tdot{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:6px;padding:5px;border-radius:999px;transition:background .2s,box-shadow .2s}" +
+    st.textContent = ".tdot{position:fixed;left:24px;bottom:84px;z-index:60;display:flex;align-items:center;gap:6px;padding:5px;border-radius:999px;transition:background .2s,box-shadow .2s}" +
       ".tdot-btn{width:18px;height:18px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(13,15,20,.18);flex:none}" +
       ".tdot-list{display:flex;gap:6px;max-width:0;overflow:hidden;opacity:0;transition:max-width .25s ease,opacity .2s ease}" +
       ".tdot-list button{width:18px;height:18px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--sw);box-shadow:0 0 0 2px #fff;flex:none}" +

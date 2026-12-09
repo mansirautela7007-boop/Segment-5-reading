@@ -1,0 +1,57 @@
+/* =========================================================
+   design6.css — Segment 5, built to the Segment 6 design guide (DESIGN.md). Loads last on index-v2.html.
+   ========================================================= */
+
+/* §1 colours and corners */
+:root{
+  --s5ink:#0E1A40;--s5navy:#0E1A40;--s5blue:#3557C5;
+  --d6-good:#136C3E;--d6-good-bg:#DCF6E6;--d6-fix:#A3610C;--d6-fix-bg:#FDF2DF;--d6-hl:#FFF1A8;--d6-hl-2:#FFE08A;--d6-muted:#6A7080;
+}
+.s5-on .s5-box,.s5-on .s5-bank{border-radius:20px !important}
+.s5-on .s5-instr{border-radius:20px !important}
+.s5-on .s5-note,.s5-on .s5-count,.s5-on .s5-kicker{color:var(--d6-muted)}
+
+/* §3 inside a stage the narrator is only a voice: no figure, no caption bar */
+.s5-presenter,.s5-capbar{display:none !important}
+/* §3 the highlight: while she speaks the screen goes slightly blurred and dark; the part she reads stays sharp with a soft blue ring */
+body.s5-nar .s5-head,body.s5-nar .s5-ctl,body.s5-nar.in-task .back-btn,body.s5-nar .lv-timer,body.s5-nar .s2-dots,
+body.s5-nar #speakView.s5-on .s5-stage > :not(.s5-instr){filter:blur(2.5px) brightness(.82) saturate(.9) !important;transition:filter .35s ease}
+body.s5-nar .devm-btn,body.s5-nar .tdot,body.s5-nar .vtg{filter:none !important}
+#speakView.s5-on{transition:background-color .35s ease}
+body.s5-nar #speakView.s5-on{background-color:#e3e6ec !important}
+.s5-on .s5-instr.s5-focus{box-shadow:0 0 0 4px rgba(53,87,197,.4),0 18px 40px -16px rgba(14,26,64,.45) !important}
+
+/* §2 feedback bar: green with a tick ("That's it!"), yellow with a bulb ("Not quite" / "Here it is"); about 66 px tall */
+.s5-fb{min-height:66px;box-sizing:border-box}
+.s5-fb p{font-size:clamp(16px,1.3vw,19px) !important}
+.s5-fb.show{background:var(--d6-fix-bg);box-shadow:0 -1px 0 #f1cf9a,0 -16px 36px -18px rgba(16,24,40,.4)}
+.s5-fb.fix .s5-fb-badge,.s5-fb.show .s5-fb-badge{color:var(--d6-fix);box-shadow:0 3px 0 #f1cf9a}
+.s5-fb.show .s5-fb-t{color:var(--d6-fix)}
+.s2-okline.s5-shown{background:var(--d6-fix-bg) !important;color:var(--d6-fix) !important}
+.s2-okline.s5-shown .s2-ok{background:#fff;color:var(--d6-fix)}
+
+/* §2 the Hint button: only after the first wrong try; a small Swiftee with the word "Hint" */
+.s5-hintbtn{height:54px;display:inline-flex;align-items:center;gap:2px;padding:0 20px 0 6px;border:0;border-radius:999px;background:#fff;color:var(--s5ink);
+  font:800 16px/1 "Outfit",system-ui,sans-serif;cursor:pointer;box-shadow:0 0 0 1px rgba(14,26,64,.06),0 8px 20px -12px rgba(14,26,64,.45);transition:transform .2s}
+.s5-hintbtn[hidden]{display:none}
+.s5-hintbtn:hover{transform:translateY(-1px)}
+.s5-hintbtn.pop{animation:s2pop .45s var(--spring,cubic-bezier(.34,1.56,.64,1)) both}
+.s5-hintbird{width:44px;height:44px;display:inline-grid;place-items:center;margin:-4px 0}
+/* what the Hint points at: the paragraph with the answer, or the right sign */
+.s5-hintglow{background:var(--d6-hl) !important;box-shadow:0 0 0 8px var(--d6-hl) !important;border-radius:10px;transition:background-color .3s,box-shadow .3s}
+.s5-target.s5-hintglow{box-shadow:0 0 0 4px var(--d6-hl-2),0 0 0 10px rgba(255,224,138,.45) !important;animation:d6glow 1.2s ease-in-out 3}
+@keyframes d6glow{50%{box-shadow:0 0 0 4px var(--d6-hl-2),0 0 0 16px rgba(255,224,138,.15)}}
+
+/* §2 Pause: Resume / Back to the roadmap · Time is up · §5 stage done / segment complete (Swiftee) */
+.s5-pausecard .ghost{background:#fff !important;color:var(--s5ink) !important;box-shadow:inset 0 0 0 2px var(--s5ink);margin-top:0 !important}
+.s5-pausecard > div{min-width:min(360px,86vw)}
+.s5-popcard .s5-popbird{display:block;margin:-18px 0 -10px}
+.s5-donecard{z-index:80;transition:opacity .3s ease}
+.s5-donecard.out{opacity:0}
+.s5-donecard > div{padding-top:22px}
+.s5-donecard span{font-weight:600}
+
+/* §6 roadmap: no "x of 4 done" bar; Swiftee sits on the selected stage's dot */
+#s5Prog{display:none !important}
+.rm-swiftee{position:fixed;left:0;top:0;z-index:6;pointer-events:none;will-change:transform}
+.s2-okline.s5-shown .s2-ok svg{color:var(--d6-fix) !important;stroke:var(--d6-fix) !important;fill:none !important}

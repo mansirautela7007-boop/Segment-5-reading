@@ -8,6 +8,8 @@ window.SEG5_VO = {
  "ananya|The canteen should be opposite the staff room.": "ananya-7f337ea5c0.m4a",
  "ananya|Oh! This isn't the canteen.": "ananya-60cc067fe8.m4a",
  "narr|Ananya was looking for the canteen, but she has misread the sign and reached the wrong room.": "narr-1fed00ef1f.m4a",
+ "narr|Watch and listen. Ananya is looking for the canteen.": "narr-3c02d25765.m4a",
+ "narr|Read the passage. Tap a dotted word to see its meaning, or tap Listen to hear the whole passage.": "narr-bb143bee07.m4a",
  "narr|Has something like this ever happened to you? Have you ever entered the wrong room, reached the wrong address?": "narr-b97206f870.m4a",
  "narr|Sometimes, a small misunderstanding can take us to the wrong place.": "narr-f3f4b12d71.m4a",
  "narr|Think about what happened. What caused the confusion?": "narr-aaf8499905.m4a",
@@ -74,5 +76,10 @@ window.SEG5_VO = {
  "narr|No Parking. Do not park here.": "narr-32ea32bf23.m4a",
  "narr|First Aid. Basic medical help is available here.": "narr-52a46b96e7.m4a",
  "narr|Fire Exit. Use this exit during a fire emergency.": "narr-1028eb9792.m4a",
- "narr|Queue Here. Stand in line here.": "narr-993fbc9da4.m4a"
+ "narr|Queue Here. Stand in line here.": "narr-993fbc9da4.m4a",
+ "narr|Ananya reached the wrong room because she read a sign too quickly. Now it's your turn to think about a time like this.": "narr-dffef9083f.m4a",
+ "narr|Signs are all around us, in corridors, on roads and in shops. Let's look at ten signs you will see every day.": "narr-d51c8ca2b9.m4a",
+ "narr|Here it is. A road sign usually uses a symbol to share information quickly.": "narr-372a0397c5.m4a",
+ "narr|Here it is. Reception and Exit signs help people find their way inside buildings.": "narr-83323fb3c0.m4a",
+ "narr|Here it is. Signs can be confused when they look alike, especially when they are handwritten.": "narr-b02529cc44.m4a"
 };

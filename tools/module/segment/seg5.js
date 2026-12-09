@@ -112,7 +112,7 @@
       setTimeout(() => res(tok === sayToken), 1800 + nWords(text) * 420);   // no voice on this device: carry on
     });
   }
-  const hush = () => { sayToken++; filmTok++; readTok++; stopVO(); try { TTS && TTS.cancel(); } catch(e){} document.querySelectorAll(".s5-play.on, .s5-listen.on").forEach(b => b.classList.remove("on")); };
+  const hush = () => { sayToken++; if (typeof autoTok === "number") autoTok++; if (typeof narTok === "number") endNarr(); filmTok++; readTok++; stopVO(); try { TTS && TTS.cancel(); } catch(e){} document.querySelectorAll(".s5-play.on, .s5-listen.on").forEach(b => b.classList.remove("on")); };
 
   const NARR = { name: "Narrator", f: true, pitch: 1, v: "narr" };
   const ANANYA = { name: "Ananya", f: true, pitch: 1.15, v: "ananya" };
@@ -124,12 +124,14 @@
      ========================================================= */
   // Part 1 · Meet the scenario (rows 1.1–1.3). The video is played as a moving storyboard of the seven scene pictures.
   const SCENES = [
-    { img: "s1", lines: [[NARR, "After registration, Ananya has a short break. She decides to visit the canteen."]] },
-    { img: "s2", lines: [[ANANYA, "Excuse me, where is the canteen?"], [STAFF, "The canteen is next to the library, opposite the staff room."]] },
+    // focus / zoom: where the camera rests on this picture (the intro moves in to it; 1 = whole picture)
+    { img: "s1", focus: { x: 0.60, y: 0.55 }, zoom: 1.35, lines: [[NARR, "After registration, Ananya has a short break. She decides to visit the canteen."]] },
+    // character lines: [who, text, bubble { l: left %, t: top %, w: width %, tail: tail position along the bubble % }]
+    { img: "s2", lines: [[ANANYA, "Excuse me, where is the canteen?", { l: 2, t: 3, w: 25, tail: 78 }], [STAFF, "The canteen is next to the library, opposite the staff room.", { l: 61, t: 3, w: 35, tail: 10 }]] },
     { img: "s3", lines: [[NARR, "Ananya walks along the corridor, reading the signs as she goes."]], hold: 1800 },
     { img: "s4", lines: [[NARR, "She looks for the staff room to find the canteen opposite it."]], hold: 1800 },
-    { img: "s5", lines: [[ANANYA, "The canteen should be opposite the staff room."]] },
-    { img: "s6", lines: [[ANANYA, "Oh! This isn't the canteen."], [NARR, "Ananya was looking for the canteen, but she has misread the sign and reached the wrong room."]] },
+    { img: "s5", lines: [[ANANYA, "The canteen should be opposite the staff room.", { l: 24, t: 4, w: 31, tail: 92 }]] },
+    { img: "s6", lines: [[ANANYA, "Oh! This isn't the canteen.", { l: 49, t: 5, w: 28, tail: 8 }], [NARR, "Ananya was looking for the canteen, but she has misread the sign and reached the wrong room."]] },
     { img: "s7", lines: [], hold: 3000 },
   ];
 
@@ -238,7 +240,7 @@
 
   /* ---------- state ---------- */
   const fresh = {
-    story: () => ({ scene: 0, line: 0, playing: false, ended: false }),
+    story: () => ({ scene: 0, line: 0, playing: false, ended: false, phase: "intro" }),   // phase: intro → transition → story
     turn: () => ({ step: "ask", pick: null, note: "", audio: null }),
     read: () => ({ step: "intro", q: 0, sel: [], solved: [], tries: [], wrongShown: false }),
     signs: () => ({ step: "gallery", seen: new Set(), matched: new Set(), wrong: 0, tile: null }),
@@ -328,13 +330,45 @@
   taskMeta = function(t){ return t && t.s5 ? Object.assign({ skill: "Reading" }, t.meta) : _taskMeta(t); };
   taskBlurb = function(t){ return t && t.s5 ? t.blurb : _taskBlurb(t); };
 
+  /* ---------- roadmap (reference: segment-6): a stop opens once the one before it is done ---------- */
+  const MINS = { s5story: "8", s5turn: "8", s5read: "12", s5signs: "12" };
+  const unlocked = k => { const i = ORDER.indexOf(k); return i <= 0 || !!RESULTS["s:" + ORDER[i - 1]]; };
+  const upNextKey = () => ORDER.find(k => !RESULTS["s:" + k]);
+  const LOCK = svg('<rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>');
   const _overview = renderOverview;
   renderOverview = function(k){
     _overview(k);
     const t = STASKS[k], box = $("overview"); if (!t || !t.s5 || !box) return;
     const st = box.querySelector(".ov-stats");
     if (st) st.innerHTML = t.stats.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+    // the stop's name, big, above what you will do
+    const body = box.querySelector(".ov-body"); if (body) body.insertAdjacentHTML("afterbegin", `<h2 class="ov-title">${esc(taskName(t))}</h2>`);
+    if (!unlocked(k)){
+      const prev = STASKS[ORDER[ORDER.indexOf(k) - 1]];
+      const foot = box.querySelector(".ov-foot"); if (foot) foot.innerHTML = `<p class="ov-lock">${LOCK}<span>Finish <b>${esc(taskName(prev))}</b> to open this stop.</span></p>`;
+      box.classList.add("is-locked");
+    } else box.classList.remove("is-locked");
   };
+  // each stop on the line: what kind, how long, Up next / Locked / Done
+  function decorateRoadmap(){
+    const nx = upNextKey();
+    document.querySelectorAll("#rmSteps .rm-step").forEach(li => {
+      const b = li.querySelector("[data-pick]"), k = b && b.dataset.pick, t = STASKS[k]; if (!t || !t.s5) return;
+      const lock = !unlocked(k), done = !!RESULTS["s:" + k];
+      li.classList.toggle("locked", lock);
+      const txt = li.querySelector(".rm-txt"); if (!txt) return;
+      txt.querySelectorAll(".rm-meta, .rm-sub, small").forEach(x => x.remove());
+      txt.insertAdjacentHTML("beforeend", `<small class="rm-meta">${esc(t.meta.kind)} · ${MINS[k]} ± 2 min · ${done ? `<em class="ok">Done</em>` : k === nx ? `<em class="nx">Up next</em>` : lock ? "Locked" : "Open"}</small>`);
+    });
+    // progress along the bottom of the roadmap
+    const nav = $("roadmap"); if (!nav) return;
+    let pg = $("s5Prog"); if (!pg){ nav.insertAdjacentHTML("beforeend", `<div class="s5-prog" id="s5Prog"></div>`); pg = $("s5Prog"); }
+    const n = ORDER.filter(k => RESULTS["s:" + k]).length;
+    pg.innerHTML = `<span class="s5-bars">${ORDER.map(k => `<i class="${RESULTS["s:" + k] ? "on" : ""}"></i>`).join("")}</span><em>${n} of ${ORDER.length} done</em>`;
+  }
+  window.__s5canOpen = k => !STASKS[k] || !STASKS[k].s5 || unlocked(k);
+  const _rseg = renderSegment;
+  renderSegment = function(){ const r = _rseg.apply(this, arguments); try { decorateRoadmap(); } catch (e) {} return r; };
 
   const view = () => $("speakView");
   const box = () => $("sPromptBox");
@@ -344,7 +378,7 @@
   renderSPrompt = function(){
     const t = STASKS[sCurrent];
     view().classList.toggle("s5-on", !!(t && t.s5));
-    if (!t || !t.s5){ setNoRec(false); hush(); return _prompt.apply(this, arguments); }
+    if (!t || !t.s5){ setNoRec(false); cancelIntro(); hush(); placeStage(); return _prompt.apply(this, arguments); }
     setNoRec(true);
     $("sRubricInfo").innerHTML = "";
     draw();
@@ -352,9 +386,59 @@
     $("sTitle").textContent = "Segment 5";
     if (typeof lvRender === "function"){ lvLast = performance.now(); lvRender(); }
   };
+  /* the stage keeps a 120 px margin from the screen's left, right and bottom edges (less on small
+     screens). The template's panels shift fixed boxes a little, so the real position is measured and corrected. */
+  const stageMargin = () => Math.round(Math.min(120, Math.max(16, (innerWidth - 900) / 2.5 + 24)));
+  function placeStage(){
+    const pb = box(), tt = $("sTitle"); if (!pb) return;
+    const clear = el => ["left", "right", "top", "bottom"].forEach(p => el.style.removeProperty(p));
+    clear(pb); if (tt) clear(tt);
+    view().classList.toggle("s5-story", cur() === "story");
+    document.body.classList.toggle("s5-story-on", cur() === "story" && !view().hidden);   // hides the notch
+    if (!cur() || view().hidden || innerWidth <= 900){ placeHead(); return; }
+    const m = stageMargin();
+    document.documentElement.style.setProperty("--s5mx", m + "px");
+    const fix = (el, want) => {
+      const r = el.getBoundingClientRect(), c = getComputedStyle(el);
+      const off = { left: r.left - parseFloat(c.left), top: r.top - parseFloat(c.top), right: (innerWidth - r.right) - parseFloat(c.right), bottom: (innerHeight - r.bottom) - parseFloat(c.bottom) };
+      Object.entries(want).forEach(([p, v]) => { el.style[p] = (v - (off[p] || 0)) + "px"; });
+    };
+    fix(pb, { left: m, right: m, top: m, bottom: m });   // 120 px on every side (no page title above)
+    if (tt) fix(tt, { left: m, top: 96 });
+    view().style.setProperty("--s5avail", pb.clientHeight + "px");   // the story film sizes itself to this
+    fitStage(); placeHead();
+  }
+  // content taller than the space inside the margins shrinks to fit (never below 60%); on phones it scrolls instead
+  function fitStage(){
+    const pb = box(), st = pb && pb.firstElementChild;
+    if (!st || !st.classList.contains("s5-stage")) return;
+    st.style.zoom = "";
+    if (st.classList.contains("fill") || innerWidth <= 900) return;
+    const avail = pb.clientHeight, need = st.scrollHeight;
+    if (avail && need > avail + 1) st.style.zoom = Math.max(.6, (avail - 2) / need).toFixed(3);
+  }
+  let stageRO = null;
+  function watchStage(){
+    const st = box() && box().firstElementChild; if (!st || !window.ResizeObserver) return;
+    if (stageRO) stageRO.disconnect();
+    let busy = false;
+    stageRO = new ResizeObserver(() => { if (busy) return; busy = true; requestAnimationFrame(() => { fitStage(); busy = false; }); });
+    [...st.children].forEach(c => stageRO.observe(c));   // the boxes, not the stage (whose size the zoom changes)
+  }
+  addEventListener("resize", () => requestAnimationFrame(placeStage));
+  // every new screen (also the ones drawn inside a stop): fit it, and re-fit when its boxes change size
+  new MutationObserver(() => {
+    if (!cur()) return;
+    watchStage(); fitStage();
+    document.querySelectorAll("#sPromptBox img").forEach(im => { if (!im.complete) im.addEventListener("load", fitStage, { once: true }); });
+  }).observe(box(), { childList: true });
+  view().addEventListener("animationend", e => { if (e.target === view() || e.target.classList.contains("pane")) placeStage(); });
   function draw(){
     const k = cur(); if (!k) return;
+    watchTok++;   // a new stop cancels any automatic move of the screen before
+    hideFb(); endNarr(); if (k !== "story") cancelIntro();
     ({ story: drawStory, turn: drawTurn, read: drawRead, signs: drawSigns })[k]();
+    requestAnimationFrame(placeStage); setTimeout(placeStage, 700);
     queueMicrotask(() => { lvRender(); const pb = document.querySelector("#speakView .pane-body"); if (pb) pb.scrollTop = 0; });
   }
   // page title: "Segment 5" (the stop's name already shows in the notch above)
@@ -364,6 +448,7 @@
   const _open = openTask;
   openTask = function(k){
     const t = STASKS[k];
+    if (t && t.s5 && !unlocked(k) && !window.__noCover && !window.__devJump) return;
     if (t && t.s5){
       if (ST[t.s5].completed) ST[t.s5] = fresh[t.s5]();   // finished and moved on: play it again from the start
       if (k === sCurrent && !recState.on){ _open.apply(this, arguments); renderSPrompt(); return; }
@@ -371,78 +456,160 @@
     return _open.apply(this, arguments);
   };
   // leaving a stop stops every voice
-  $("backBtn").addEventListener("click", hush, true);
+  $("backBtn").addEventListener("click", () => { cancelIntro(); hush(); }, true);
   const goNext = k => { hush(); const t = STASKS[k]; if (t && t.s5) ST[t.s5].completed = true; const n = nextOf(k); if (n) setTimeout(() => window.openTask(n), 60); else segmentDone(); };
 
   /* =========================================================
-     DRAWING HELPERS
+     LAYOUT — every screen is built from separate containers:
+       ┌──────────── instruction (always its own box, on top) ────────────┐
+       ├──── visual: what the learner looks at ────┬──── input: answers ──┤
+     Boxes size to their content. The whole stage keeps a 120 px margin
+     from the screen edges (clean.css / seg5.css) and shrinks to fit inside it.
      ========================================================= */
   const PLAY = {};   // id -> () => Promise
   const playBtn = (id, label = "Listen") => `<button class="s2-play s5-play" type="button" data-s5play="${id}" aria-label="${esc(label)}" title="${esc(label)}">${ICON.speaker}</button>`;
-  // the narrator (picture) and a speech bubble with a Listen button
   // the first time a line shows, typing dots come first; when the same screen is redrawn, it stays still
   const shown = new Set();
-  const narr = (text, id, pose = 1, cls = "") => { const still = shown.has(id + text); shown.add(id + text); return `
-    <div class="s5-narr ${cls} ${still ? "still" : ""}">
-      <img class="s5-narr-img" src="${A}narr${pose}.png" alt="">
-      <div class="s2-talk narr"><div class="s2-bubble" aria-label="Narrator">
-        <i class="s2-typing" aria-hidden="true"><i></i><i></i><i></i></i><div class="s2-line">${esc(text)}</div>
-        <div class="s2-tools">${playBtn(id)}</div>
-      </div></div>
-    </div>`; };
+  // instruction box: narrator, the line (with Listen), and an optional note / counter on the right
+  // tag chips like the reference: a yellow one for the kind of screen, a blue one for where you are
+  const TAG = { story: "Watch", turn: "Your turn", read: "Read", signs: "Explore" };
+  const instr = (text, id, { kicker = "", note = "", side = "", tag = "" } = {}) => { const still = shown.has(id + text); shown.add(id + text); if (id && typeof INSTR_TEXT === "object") INSTR_TEXT[id] = text; tag = tag || TAG[cur()] || ""; return `
+    <section class="s5-box s5-instr ${still ? "still" : ""}" aria-label="Instructions">
+      <div class="s5-instr-txt">
+        <p class="s2-line s5-instr-line"><span class="s5-itext">${esc(text)}</span></p>
+        ${note ? `<small class="s5-note">${esc(note)}</small>` : ""}
+      </div>
+      ${side}
+      ${id ? playBtn(id) : ""}
+    </section>`; };
+  // the stage: instruction on top, then visual (left) and input (right)
+  const BG = { turn: "s6", read: "s3", signs: "s5", story: "s1" };
+  const scene = (inner, bg = BG[cur()] || "s1") => `<div class="s5-scenebg" style="--bg:url('${A}${bg}.jpg')">${inner}</div>`;
+  const stage = (top, left, right, { split = "", fill = false, cls = "", bg } = {}) => `
+    <div class="s5-stage ${cls} ${fill ? "fill" : ""}" data-nofit>
+      ${top}
+      ${scene(`<div class="s5-split ${split} ${right ? "" : "solo"}">
+        <section class="s5-box s5-visual" aria-label="Look">${left}</section>
+        ${right ? `<section class="s5-box s5-input" aria-label="Your answer">${right}</section>` : ""}
+      </div>`, bg)}
+    </div>`;
+  // the presenter layout (reference): the host stands in the left half, the content sits in the right half
+  const HOST = `<figure class="s5-host" aria-hidden="true"><img src="${A}host.png" alt="" width="722" height="900"></figure>`;
+  const present = (top, content, { cls = "", box = true } = {}) => `
+    <div class="s5-stage s5-present fill ${cls}" data-nofit>
+      ${top}
+      <div class="s5-presrow">${HOST}<div class="s5-prescol">${box ? `<section class="s5-box s5-visual s5-prescontent" aria-label="Look">${content}</section>` : content}</div></div>
+    </div>`;
+  const upNext = (kicker, title, btn = autoNote()) => `
+    <div class="s5-next"><small class="s5-kick">${esc(kicker)}</small><p class="s5-title">${esc(title)}</p>${btn}</div>`;
   const msg = (cls, html) => `<div class="s2-say show ${cls}" role="status">${html}</div>`;
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-s5play]"); if (!b || !PLAY[b.dataset.s5play]) return;
     if (b.classList.contains("on")){ hush(); return; }
     hush(); b.classList.add("on"); PLAY[b.dataset.s5play]().then(() => b.classList.remove("on"));
   });
-  // a narrator line that plays by itself when the screen opens
+  // a narrator line that plays by itself when the screen opens (resolves when it has been said)
   function speakOnOpen(id, text, who = NARR){
     PLAY[id] = () => say(text, who);
-    setTimeout(() => {
-      if (view().hidden || !PLAY[id]) return;
-      const b = document.querySelector(`[data-s5play="${id}"]`); if (!b) return;
-      hush(); b.classList.add("on"); PLAY[id]().then(() => b.classList.remove("on"));
-    }, 600);
+    return new Promise(res => setTimeout(() => {
+      if (view().hidden || !PLAY[id]) return res();
+      const b = document.querySelector(`[data-s5play="${id}"]`); if (!b) return res();
+      if (ST.paused) return res();
+      const ib = b.closest(".s5-instr"), hs = ib && $("s5Speak");
+      hush(); b.classList.add("on"); if (hs) hs.classList.add("on");
+      (ib ? narrate(text, ib) : PLAY[id]()).then(() => { b.classList.remove("on"); if (hs) hs.classList.remove("on"); res(); });
+    }, 600));
   }
-  function toast(text){
-    const n = document.createElement("div"); n.className = "s2-toast"; n.textContent = text;
-    document.body.appendChild(n); setTimeout(() => n.classList.add("show"), 20);
-    setTimeout(() => { n.classList.remove("show"); setTimeout(() => n.remove(), 400); }, 3000);
+  /* watch-and-listen screens have no button: they move on once the narrator has finished
+     (if the learner replays the line, it waits for that too). Any new screen cancels it. */
+  let watchTok = 0;
+  const speaking = () => !!(voAudio && !voAudio.paused && !voAudio.ended) || !!(TTS && TTS.speaking);
+  function autoWatch(spoken, still, go, pause = 1400){
+    const tok = watchTok;
+    const bar = document.querySelector(".s5-autobar");
+    (async () => {
+      await spoken;
+      for (;;){
+        while (speaking() || ST.paused) await wait(250);
+        if (bar) bar.classList.add("go");
+        await wait(pause);
+        if (tok !== watchTok || view().hidden || !still()) return;
+        if (!speaking()) break;
+        if (bar) bar.classList.remove("go");
+      }
+      hideFb(); go();
+    })();
   }
+  // shown where the Continue button used to be
+  const autoNote = (label = "Continues by itself") => `<div class="s5-auto"><span class="s5-autobar"><i></i></span><small>${esc(label)}</small></div>`;
+  // no Next buttons: once the answer is right, move on by itself after the feedback has been heard
+  let autoTok = 0;
+  function autoNext(spoken, still, go){
+    const tok = ++autoTok;
+    Promise.resolve(spoken).then(() => wait(650)).then(async () => { while (ST.paused) await wait(250); if (tok === autoTok && !view().hidden && still()){ hideFb(); go(); } });
+  }
+
+  const STORY_INS = "Watch and listen. Ananya is looking for the canteen.";
+  const CARD_INS = "Read the passage. Tap a dotted word to see its meaning, or tap Listen to hear the whole passage.";
 
   /* =========================================================
      STOP 1 · MEET THE SCENARIO (watch)
      ========================================================= */
   let filmTok = 0;
+  // one wide picture (reference design): instruction on top, the picture below; characters speak in
+  // speech bubbles next to them, the narrator in a caption box at the bottom
+  /* the opening: the narrator presents the first picture (NarratorIntro, narrator-intro.js); when her line
+     ends the picture grows into the whole stage, the camera moves in, and the story starts from that frame */
+  let intro = null;
+  const cancelIntro = () => { if (intro){ intro.cancel(); intro = null; } };
+  const storyLive = () => cur() === "story" && !view().hidden;
   function drawStory(){
+    cancelIntro();
     const s = ST.story;
-    box().innerHTML = `
-      <div class="q-card s2-card s5-film-card">
-        <div class="s5-film ${s.playing ? "" : "paused"} ${s.ended ? "ended" : ""}" id="s5Film">
-          <div class="s5-frames">${SCENES.map((sc, i) => `<img src="${A}${sc.img}.jpg" alt="" class="${i === s.scene ? "on" : ""}" data-i="${i}" width="1400" height="788" decoding="async">`).join("")}</div>
-          <div class="s5-cap" id="s5Cap" aria-live="polite"></div>
-          <button class="s2-vbtn s5-fbtn" type="button" aria-label="Play">${ICON_PLAY}${ICON_PAUSE}</button>
-          <ol class="s5-fprog" aria-hidden="true">${SCENES.map((_, i) => `<li class="${i < s.scene ? "done" : i === s.scene ? "now" : ""}"><i></i></li>`).join("")}</ol>
-        </div>
-        <div class="s2-next s5-after ${s.ended ? "s2-show" : "s2-wait"}">
-          <p class="s2-ask">Ananya reached the wrong room. Has this ever happened to you?</p>
-          <span class="s2-row s5-row">
-            <button class="ghost" type="button" data-s5replay>${ICON.replay} Watch again</button>
-            <button class="primary" type="button" data-s5next="s5story">Continue ${ICON.arrow}</button>
-          </span>
-        </div>
-      </div>`;
-    const film = $("s5Film");
+    if (s.ended || s.scene > 0) s.phase = "story";
+    if (s.phase === "transition") s.phase = "intro";   // left half way: the intro starts again
+    PLAY.storyIns = () => say(STORY_INS, NARR);
+    const tmp = document.createElement("div");
+    tmp.innerHTML = `
+          <div class="s5-film ${s.playing ? "" : "paused"} ${s.ended ? "ended" : ""}" id="s5Film" aria-label="The story">
+            <div class="s5-scene">
+              <div class="s5-frames" data-ni-camera>${SCENES.map((sc, i) => `<img src="${A}${sc.img}.jpg" alt="" class="${i === s.scene ? "on" : ""}" data-i="${i}" width="1400" height="788" decoding="async">`).join("")}</div>
+              <div class="s5-bubbles" id="s5Bubbles" aria-live="polite"></div>
+            </div>
+            <div class="s5-cap" id="s5Cap" aria-live="polite"></div>
+            <button class="s2-vbtn s5-fbtn" type="button" aria-label="Play">${ICON_PLAY}${ICON_PAUSE}</button>
+            <div class="s5-endcard ${s.ended ? "show" : ""}">
+              <p>Ananya reached the wrong room. Has this ever happened to you?</p>
+              ${autoNote("Next: Your turn")}
+              <button class="ghost" type="button" data-s5replay>${ICON.replay} Watch again</button>
+            </div>
+          </div>`;
+    const film = tmp.firstElementChild;
+    box().innerHTML = `<div class="s5-introroot"></div>`;
+    const vo = voFile(STORY_INS, NARR);
+    intro = window.NarratorIntro(box().firstElementChild, {
+      title: "Meet the scenario",
+      narratorImage: A + "host.png",
+      sceneImage: A + SCENES[0].img + ".jpg",
+      sceneEl: film,
+      instruction: STORY_INS,
+      introAudio: vo ? A + "vo/" + vo : () => say(STORY_INS, NARR),
+      focusPoint: SCENES[0].focus, zoom: SCENES[0].zoom,
+      startState: s.phase === "story" ? "story" : "intro",
+      isAlive: storyLive,
+      onStateChange: st => { ST.story.phase = st; },
+      onIntroComplete: () => { if (storyLive() && !ST.paused && !ST.story.playing && !ST.story.ended){ showScene(ST.story.scene); playFilm(); } },
+    });
     film.addEventListener("click", e => {
-      if (e.target.closest(".s5-fprog")) return;
+      if (ST.story.phase !== "story") return;   // the intro is still on
+      if (e.target.closest(".s5-fprog, .s5-endcard")) return;
       if (ST.story.playing){ pauseFilm(); }
-      else { if (ST.story.ended){ ST.story = fresh.story(); film.classList.remove("ended"); } playFilm(); }
+      else { if (ST.story.ended){ ST.story = Object.assign(fresh.story(), { phase: "story" }); film.classList.remove("ended"); document.querySelector(".s5-endcard")?.classList.remove("show"); } playFilm(); }
       film.classList.remove("flash"); void film.offsetWidth; film.classList.add("flash");
     });
-    if (s.ended){ showScene(SCENES.length - 1); return; }
+    if (s.ended){ showScene(SCENES.length - 1); storyDone(); return; }
     showScene(s.scene);
-    setTimeout(() => { if (!view().hidden && cur() === "story" && !ST.story.playing && !ST.story.ended) playFilm(); }, 450);
+    if (s.phase === "story") setTimeout(() => { if (storyLive() && !ST.paused && !ST.story.playing && !ST.story.ended) playFilm(); }, 450);
   }
   function showScene(i){
     const film = $("s5Film"); if (!film) return;
@@ -451,12 +618,28 @@
       if (on && !im.classList.contains("on")){ im.classList.remove("kb"); void im.offsetWidth; }
       im.classList.toggle("on", on); if (on) im.classList.add("kb");
     });
+    const fr = film.querySelector(".s5-frames"), sc = SCENES[i];
+    if (fr && ST.story.phase === "story"){
+      if (sc && sc.focus){ fr.style.transformOrigin = `${sc.focus.x * 100}% ${sc.focus.y * 100}%`; fr.style.transform = `scale(${sc.zoom || 1})`; }
+      else fr.style.transform = "none";
+    }
     film.querySelectorAll(".s5-fprog li").forEach((li, j) => { li.className = j < i ? "done" : j === i ? "now" : ""; });
+    const c = $("s5Scene"); if (c) c.textContent = `Scene ${i + 1} of ${SCENES.length}`;
+    if (+film.dataset.scene !== i){ film.dataset.scene = i; const b = $("s5Bubbles"); if (b) b.innerHTML = ""; setCap(NARR, ""); }   // a new picture starts clear
   }
-  function setCap(who, text){
+  // a line of the story: a speech bubble by the character, or the narrator's caption box
+  function setCap(who, text, pos){
+    if (who !== NARR && pos && text){
+      const b = $("s5Bubbles"); if (!b) return;
+      b.querySelectorAll(".s5-bubble").forEach(x => x.classList.add("past"));   // the earlier line stays, a little quieter
+      b.insertAdjacentHTML("beforeend", `<div class="s5-bubble" style="left:${pos.l}%;top:${pos.t}%;width:${pos.w}%;--tail:${pos.tail}%"><b>${esc(who.name)}</b><span>${esc(text)}</span></div>`);
+      return;
+    }
     const c = $("s5Cap"); if (!c) return;
     c.innerHTML = text ? `<span class="s5-cap-in"><b>${esc(who.name)}</b>${esc(text)}</span>` : "";
   }
+  // the story has ended: on to "Your turn" by itself (Watch again stops it)
+  function storyDone(){ autoWatch(wait(400), () => cur() === "story" && ST.story.ended, () => goNext("s5story"), 2600); }
   function pauseFilm(){ ST.story.playing = false; hush(); const f = $("s5Film"); if (f) f.classList.add("paused"); }
   async function playFilm(){
     hush();
@@ -469,8 +652,8 @@
       if (!sc.lines.length) setCap(NARR, "");
       await wait(s.line ? 150 : 700); if (!alive()) return;
       for (; s.line < sc.lines.length; s.line++){
-        const [who, text] = sc.lines[s.line];
-        setCap(who, text);
+        const [who, text, pos] = sc.lines[s.line];
+        setCap(who, text, pos);
         await Promise.all([say(text, who), wait(900 + nWords(text) * 330)]);
         if (!alive()) return;
         await wait(350); if (!alive()) return;
@@ -478,10 +661,10 @@
       if (sc.hold){ await wait(sc.hold); if (!alive()) return; }
     }
     s.scene = SCENES.length - 1; s.playing = false; s.ended = true; sfx("complete");
-    setCap({ name: "" }, ""); if (f) f.classList.add("paused", "ended");
-    const nx = document.querySelector(".s5-after"); if (nx) nx.classList.replace("s2-wait", "s2-show");
+    setCap(NARR, ""); const bb = $("s5Bubbles"); if (bb) bb.innerHTML = ""; if (f) f.classList.add("paused", "ended");
+    document.querySelector(".s5-endcard")?.classList.add("show");
     if (!RESULTS["s:s5story"]) RESULTS["s:s5story"] = "1/1";
-    renderSTabs(); lvRender();
+    renderSTabs(); lvRender(); storyDone();
   }
 
   /* =========================================================
@@ -491,60 +674,44 @@
     const s = ST.turn;
     if (s.step === "ask"){
       const picked = XP.find(x => x.key === s.pick);
-      box().innerHTML = `
-        <div class="q-card s2-card">
-          ${narr(TURN.ask, "turnAsk", 2)}
-          <p class="s2-big s5-q">Have you ever gone to the wrong place by mistake?</p>
+      box().innerHTML = stage(
+        instr(TURN.ask, "turnAsk", { tag: "Your turn", kicker: "Question 1 of 2" }),
+        `<figure class="s5-fig s5-photo"><img src="${A}s6.jpg" alt="Ananya opens the wrong door and finds a room with stacked chairs"><figcaption>Ananya reached the wrong room.</figcaption></figure>`,
+        `<p class="s5-ask">Have you ever gone to the wrong place by mistake?</p>
           <div class="s5-xp" role="radiogroup" aria-label="Choose one">${XP.map(x => `
-            <button type="button" role="radio" class="s5-xcard ${s.pick === x.key ? "on" : ""}" data-s5xp="${x.key}" aria-checked="${s.pick === x.key}">
+            <button type="button" role="radio" class="s5-xcard ${s.pick === x.key ? "on" : ""}" data-s5xp="${x.key}" aria-checked="${s.pick === x.key}" ${picked ? "disabled" : ""}>
               <img src="${A}${x.img}.jpg" alt="" width="216" height="116"><b>${esc(x.label)}</b>${s.pick === x.key ? `<span class="s2-pok">${ICON.check}</span>` : ""}
             </button>`).join("")}</div>
-          ${picked ? `<div class="s2-row s2-between s5-fbrow">${msg("ok", esc(TURN.askFb))}<button class="primary" type="button" data-s5turn="${s.pick === "never" ? "bridge" : "reflect"}">Continue ${ICON.arrow}</button></div>` : ""}
-        </div>`;
+          ${picked ? msg("ok", esc(TURN.askFb)) : ""}`);
       if (!picked) speakOnOpen("turnAsk", TURN.ask);
       return;
     }
     if (s.step === "reflect"){
       const x = XP.find(v => v.key === s.pick) || XP[0];
-      box().innerHTML = `
-        <div class="q-card s2-card">
-          ${narr(TURN.reflect, "turnRef", 3)}
-          <div class="s5-ref">
-            <div class="s5-xcard on s5-xmini" aria-hidden="true"><img src="${A}${x.img}.jpg" alt=""><b>${esc(x.label)}</b></div>
-            <div class="s5-refmain">
-              <p class="s2-big s5-q">What happened? What caused the confusion?</p>
-              <textarea id="s5Note" rows="3" maxlength="400" placeholder="Type here, or record your answer.">${esc(s.note)}</textarea>
-              <div class="s5-recrow">
-                <button class="ghost s5-rec ${s.audio ? "has" : ""}" type="button" data-s5rec>${ICON.mic}<span>${s.audio ? "Record again" : "Record"}</span></button>
-                ${s.audio ? `<audio class="s2-audio" controls src="${s.audio}"></audio>` : ""}
-                <span class="s5-opt">Optional · not marked</span>
-              </div>
-            </div>
+      box().innerHTML = stage(
+        instr(TURN.reflect, "turnRef", { tag: "Your turn", kicker: "Question 2 of 2" }),
+        `<figure class="s5-fig s5-photo s5-chosen"><img src="${A}${x.img}.jpg" alt=""><figcaption>You chose: <b>${esc(x.label)}</b></figcaption></figure>`,
+        `<p class="s5-ask">What happened? What caused the confusion?</p>
+          <textarea id="s5Note" rows="4" maxlength="400" placeholder="Type here, or record your answer.">${esc(s.note)}</textarea>
+          <div class="s5-recrow">
+            <button class="ghost s5-rec ${s.audio ? "has" : ""}" type="button" data-s5rec>${ICON.mic}<span>${s.audio ? "Record again" : "Record"}</span></button>
+            ${s.audio ? `<audio class="s2-audio" controls src="${s.audio}"></audio>` : ""}
+            <span class="s5-opt">Optional · not marked</span>
           </div>
-          <div class="s2-row s2-between">
-            <span class="s5-say-slot"></span>
-            <span class="s2-row s5-row"><button class="ghost" type="button" data-s5turn="bridge">Skip</button><button class="primary" type="button" data-s5turndone>Done ${ICON.arrow}</button></span>
-          </div>
-        </div>`;
+          <span class="s5-say-slot"></span>
+          <div class="s5-btns"><button class="ghost" type="button" data-s5turn="bridge">Skip</button><button class="primary" type="button" data-s5turndone>Done</button></div>`);
       speakOnOpen("turnRef", TURN.reflect);
       return;
     }
     // bridge to the reading card (watch and listen)
-    box().innerHTML = `
-      <div class="q-card s2-card">
-        ${narr(TURN.bridge, "turnBridge", 2)}
-        <div class="s5-bridge">
+    box().innerHTML = present(
+      instr(TURN.bridge, "turnBridge", { tag: "Listen" }),
+      `<div class="s5-bridge">
           <figure class="s5-fig"><img src="${A}s7.jpg" alt="Two handwritten signs: Staff Room and Store Room"></figure>
           <figure class="s5-fig s5-late"><img src="${A}signs.png" alt="Common signs: Stop, Give Way, U-turn, Reception, Exit, No Entry, Wet Floor, Silence"></figure>
-        </div>
-        <div class="s2-next s2-show">
-          <p class="s5-kicker">Up next</p>
-          <p class="s2-big s5-title">${esc(READ.title)}</p>
-          <button class="primary s2-go" type="button" data-s5next="s5turn">Continue ${ICON.arrow}</button>
-        </div>
-      </div>`;
+        </div>`);
     if (!RESULTS["s:s5turn"]) { RESULTS["s:s5turn"] = "1/1"; renderSTabs(); }
-    speakOnOpen("turnBridge", TURN.bridge);
+    autoWatch(speakOnOpen("turnBridge", TURN.bridge), () => cur() === "turn" && ST.turn.step === "bridge", () => goNext("s5turn"));
   }
   // simple voice recorder for the reflection (optional, not marked)
   const rec = { mr: null, chunks: [], stream: null };
@@ -566,7 +733,7 @@
       btn.classList.add("live"); btn.innerHTML = `${ICON.stop}<span>Stop</span>`;
     } catch (e){
       const slot = document.querySelector(".s5-say-slot");
-      if (slot) slot.innerHTML = msg("warn", "The microphone isn't available here. You can type your answer instead.");
+      showFb("info", "No microphone", "The microphone isn't available here. You can type your answer instead.", false);
     }
   }
 
@@ -595,60 +762,49 @@
       <h3 id="s5GlossT">Glossary</h3>
       <ul>${READ.gloss.map(([w, m], gi) => `<li><button type="button" class="s2-play s5-gsay" data-s5gsay="${gi}" aria-label="Hear ${esc(w)}">${ICON.speaker}</button><span><b>${esc(w)}</b>${esc(m)}</span></li>`).join("")}</ul>
     </section>`;
-  const readingCard = (inDrawer = false) => `
-    <article class="s5-reading ${inDrawer ? "in-drawer" : ""}" aria-labelledby="${inDrawer ? "s5RtD" : "s5Rt"}">
-      <div class="s5-rhead"><img src="${A}signs.png" alt="" width="298" height="245"></div>
+  // compact = inside a question screen (no header picture, smaller text)
+  const readingCard = (compact = false) => `
+    <article class="s5-reading ${compact ? "compact" : ""}" aria-labelledby="${compact ? "s5RtD" : "s5Rt"}">
+      ${compact ? "" : `<div class="s5-rhead"><img src="${A}signs.png" alt="" width="298" height="245"></div>`}
       <div class="s5-rtop">
-        <h2 id="${inDrawer ? "s5RtD" : "s5Rt"}">${esc(READ.title)}</h2>
+        <h2 id="${compact ? "s5RtD" : "s5Rt"}">${esc(READ.title)}</h2>
         <button type="button" class="ghost s5-listen" data-s5listen>${ICON.speaker}<span>Listen</span></button>
       </div>
       <div class="s5-passage">${passageHTML()}</div>
       ${glossHTML()}
+      ${compact ? "" : `<div class="s5-rdone"><button class="primary" type="button" data-s5read="q">I've finished reading ${ICON.arrow}</button></div>`}
     </article>`;
 
   function drawRead(){
     const s = ST.read;
     closeGloss();
     if (s.step === "intro"){
-      box().innerHTML = `
-        <div class="q-card s2-card">
-          ${narr(READ.intro, "readIntro", 2)}
-          <div class="s5-bridge one"><figure class="s5-fig s5-pop"><img src="${A}signs.png" alt="Common signs: Stop, Give Way, U-turn, Exit, No Entry, Wet Floor, Reception and Silence"></figure></div>
-          <div class="s2-next s2-show">
-            <p class="s2-big s5-title">${esc(READ.title)}</p>
-            <button class="primary s2-go" type="button" data-s5read="card">Start reading ${ICON.arrow}</button>
-          </div>
-        </div>`;
-      speakOnOpen("readIntro", READ.intro);
+      box().innerHTML = present(
+        instr(READ.intro, "readIntro", { tag: "Listen" }),
+        `<figure class="s5-fig s5-pop s5-collage"><img src="${A}signs.png" alt="Common signs: Stop, Give Way, U-turn, Exit, No Entry, Wet Floor, Reception and Silence"></figure>`);
+      autoWatch(speakOnOpen("readIntro", READ.intro), () => cur() === "read" && ST.read.step === "intro", () => { hush(); ST.read.step = "card"; drawRead(); lvRender(); });
       return;
     }
     if (s.step === "card"){
-      box().innerHTML = `
-        <div class="s5-readwrap" data-nofit>
-          ${readingCard()}
-          <div class="s5-stick"><span>Then 3 questions</span><button class="primary" type="button" data-s5read="q">Answer the questions ${ICON.arrow}</button></div>
-        </div>`;
+      PLAY.cardIns = () => say(CARD_INS, NARR);
+      box().innerHTML = stage(
+        instr(CARD_INS, "cardIns", { tag: "Read" }),
+        readingCard(),
+        "",
+        { split: "read", fill: true });
       return;
     }
     if (s.step === "q"){ drawQ(); return; }
     // bridge to the sign gallery
     const first = READ.qs.filter((_, i) => s.tries[i] === 1).length;
-    box().innerHTML = `
-      <div class="q-card s2-card">
-        <div class="s5-score"><span class="s2-ok">${ICON.check}</span><span><b>Reading done.</b> ${first} of ${READ.qs.length} right on the first try.</span></div>
-        ${narr(READ.bridge, "readBridge", 4)}
-        <div class="s5-chips" aria-hidden="true">${["exit", "noentry", "wetfloor", "reception", "silence"].map((k, i) => `<span style="--i:${i}">${signSVG(k)}</span>`).join("")}</div>
-        <div class="s2-next s2-show">
-          <p class="s5-kicker">Up next</p>
-          <p class="s2-big s5-title">Explore everyday signs.</p>
-          <button class="primary s2-go" type="button" data-s5next="s5read">Continue ${ICON.arrow}</button>
-        </div>
-      </div>`;
-    speakOnOpen("readBridge", READ.bridge);
+    box().innerHTML = present(
+      instr(READ.bridge, "readBridge", { tag: "Listen" }),
+      `<div class="s5-score"><span class="s2-ok">${ICON.check}</span><span><b>Reading done.</b> ${first} of ${READ.qs.length} right on the first try.</span></div>
+        <div class="s5-chips" aria-hidden="true">${["exit", "noentry", "wetfloor", "reception", "silence"].map((k, i) => `<span style="--i:${i}">${signSVG(k)}</span>`).join("")}</div>`);
+    autoWatch(speakOnOpen("readBridge", READ.bridge), () => cur() === "read" && ST.read.step === "bridge", () => goNext("s5read"));
   }
   function drawQ(){
     const s = ST.read, q = READ.qs[s.q], solved = !!s.solved[s.q], id = "q" + s.q;
-    queueMicrotask(() => shown.add(id));
     PLAY[id] = () => say(q.ask, NARR);
     const L = "ABCD";
     const opts = q.type === "two"
@@ -657,23 +813,26 @@
           return `<button type="button" class="s5-scard ${on ? "on" : ""} ${solved && q.ok.includes(i) ? "right" : ""}" data-s5opt="${i}" aria-pressed="${on}" ${solved ? "disabled" : ""}>
             ${signSVG(k, name)}<b>${esc(name)}</b><span class="s5-tick">${ICON.check}</span></button>`; }).join("")}</div>`
       : `<div class="s2-opts ${solved ? "locked" : ""}" role="radiogroup">${q.options.map((o, i) => `<button type="button" role="radio" class="s2-opt ${solved && q.ok.includes(i) ? "right" : ""}" data-s5opt="${i}" aria-checked="${solved && q.ok.includes(i)}" ${solved ? "disabled" : ""}><span class="s2-l">${L[i]}</span>${esc(o)}</button>`).join("")}</div>`;
-    box().innerHTML = `
-      <div class="q-card s2-card s5-qcard">
-        <div class="s5-qtop">
-          <span class="s5-of">Question ${s.q + 1} of ${READ.qs.length}</span>
-          <button type="button" class="ghost s5-showtext" data-s5drawer>${ICON.book}<span>Show text</span></button>
-        </div>
-        <div class="s2-talk narr ${shown.has(id) ? "still" : ""}"><div class="s2-bubble"><i class="s2-typing" aria-hidden="true"><i></i><i></i><i></i></i><div class="s2-line s5-qline">${esc(q.ask)}</div><div class="s2-tools">${playBtn(id)}</div></div></div>
-        ${q.img ? `<figure class="s5-fig s5-qimg"><img src="${A}${q.img}.jpg" alt="Two handwritten signs that look alike: Staff Room and Store Room"></figure>` : ""}
-        ${q.ost ? `<p class="s2-ask">${esc(q.ost)}</p>` : `<p class="s2-ask">Read the question and select the correct answer.</p>`}
+    box().innerHTML = stage(
+      instr(q.ask, id, { tag: "Practice", kicker: `Question ${s.q + 1} of ${READ.qs.length}` }),
+      `${q.img ? `<figure class="s5-fig s5-qimg"><img src="${A}${q.img}.jpg" alt="Two handwritten signs that look alike: Staff Room and Store Room"></figure>` : ""}${readingCard(true)}`,
+      `<p class="s5-ask">${esc(q.ost || "Select the correct answer.")}</p>
         ${opts}
-        ${solved ? `
-          <div class="s2-row s2-between"><span class="s2-okline"><span class="s2-ok">${ICON.check}</span>${esc(q.right)}</span>
-            <button class="primary" type="button" data-s5qnext>${s.q < READ.qs.length - 1 ? "Next" : "Finish"} ${ICON.arrow}</button></div>`
-          : `${q.type === "two" ? `<div class="s2-row s2-between"><span class="s5-count">${s.sel.length} of 2 selected</span><button class="primary" type="button" data-s5submit ${s.sel.length === 2 ? "" : "disabled"}>Submit</button></div>` : ""}
-             <div class="s2-say" role="status"></div>`}
-      </div>`;
-    if (!solved) setTimeout(() => { if (!view().hidden && cur() === "read" && ST.read.step === "q" && ST.read.q === s.q){ const b = document.querySelector(`[data-s5play="${id}"]`); if (b){ hush(); b.classList.add("on"); PLAY[id]().then(() => b.classList.remove("on")); } } }, 550);
+        ${q.type === "two" && !solved ? `<div class="s5-btns"><span class="s5-count">${s.sel.length} of 2 selected</span><button class="primary" type="button" data-s5submit ${s.sel.length === 2 ? "" : "disabled"}>Submit</button></div>` : ""}
+        ${solved ? `<span class="s2-okline"><span class="s2-ok">${ICON.check}</span>${esc(q.right)}</span>` : `<div class="s2-say" role="status"></div>`}`,
+      { split: "read", fill: true });
+    if (!solved) setTimeout(() => { if (!view().hidden && cur() === "read" && ST.read.step === "q" && ST.read.q === s.q && !ST.paused){ const ib = document.querySelector(".s5-instr"); hush(); const hs = $("s5Speak"); hs.classList.add("on"); narrate(q.ask, ib, 3).then(() => hs.classList.remove("on")); } }, 550);
+  }
+  // after a right answer: the next question (or the end of the reading) comes by itself
+  function nextQuestion(){
+    const s = ST.read; hush();
+    if (s.q < READ.qs.length - 1){ s.q++; s.sel = []; drawQ(); }
+    else {
+      s.step = "bridge"; sfx("complete");
+      RESULTS["s:s5read"] = `${READ.qs.filter((_, i) => s.tries[i] === 1).length}/${READ.qs.length}`;
+      renderSTabs(); drawRead();
+    }
+    lvRender();
   }
   function answer(ok, q){
     sfx(ok ? "correct" : "wrong");
@@ -681,24 +840,17 @@
     s.tries[s.q] = (s.tries[s.q] || 0) + 1;
     if (ok){
       s.solved[s.q] = true; s.sel = [];
-      if (m){ m.className = "s2-say show ok"; m.innerHTML = `<b>${esc(q.right)}</b>`; }
-      say(q.right, NARR); lvRender();
-      const at = s.q; setTimeout(() => { if (ST.read.q === at && ST.read.step === "q") drawQ(); }, 1300);
+      document.querySelectorAll("[data-s5opt]").forEach(b => { b.disabled = true; });
+      const sb = document.querySelector("[data-s5submit]"); if (sb) sb.closest(".s5-btns").remove();
+      lvRender();
+      const at = s.q;
+      autoNext(showFb("good", "Correct!", q.right), () => cur() === "read" && ST.read.step === "q" && ST.read.q === at, nextQuestion);
       return;
     }
-    if (m){ m.className = "s2-say show warn"; m.innerHTML = `<b>Not quite.</b> ${esc(q.wrong)}`; }
-    say(q.wrong, NARR);
+    showFb("fix", "Not quite", q.wrong);
   }
-  // passage drawer (the passage stays available during the questions)
-  function openDrawer(){
-    if (document.querySelector(".s5-drawer")) return;
-    const d = document.createElement("div");
-    d.className = "s5-drawer"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "The passage");
-    d.innerHTML = `<div class="s5-dpanel"><button type="button" class="fb-close s5-dclose" aria-label="Close the passage">${ICON.x}</button>${readingCard(true)}</div>`;
-    document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("show"));
-    d.addEventListener("click", e => { if (e.target === d || e.target.closest(".s5-dclose")) closeDrawer(); });
-  }
-  function closeDrawer(){ const d = document.querySelector(".s5-drawer"); if (!d) return; closeGloss(); readTok++; d.classList.remove("show"); setTimeout(() => d.remove(), 260); }
+  // (kept for the Esc key and the dev map; the passage now sits beside the questions)
+  function closeDrawer(){ const d = document.querySelector(".s5-drawer"); if (d) d.remove(); }
   // tap a glossary word: its meaning opens under it, and it is read aloud
   function openGloss(btn){
     closeGloss();
@@ -740,60 +892,68 @@
   const SHUF = (() => { const a = SIGNS.map(x => x[0]); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
   let tileOrder = SHUF;
   const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // the panel under the cards: the sign tapped last, with its name and meaning
+  const bigSign = k => {
+    const sg = SIGNS.find(x => x[0] === k);
+    return sg ? `<div class="s5-mean" data-k="${k}">${signSVG(k, sg[1])}<span><b>${esc(sg[1])}</b><span>${esc(sg[2])}</span></span><button type="button" class="s2-play s5-play" data-s5say="${k}" aria-label="Hear it again">${ICON.speaker}</button></div>`
+              : `<div class="s5-mean empty"><span class="s5-big-q">?</span><span>Tap a sign above to see what it means.</span></div>`;
+  };
+  const seenSlot = name => `<b>${esc(name)}</b><span class="s5-slot-ok">${ICON.check}</span>`;
   function drawSigns(){
     const s = ST.signs;
     if (s.step === "gallery"){
-      const n = s.seen.size, all = n >= SIGNS.length;
+      const n = s.seen.size;
+      // same look as the matching game: the signs in one panel; a card's back shows its name and meaning
       box().innerHTML = `
-        <div class="q-card s2-card">
-          ${narr(GALLERY.intro, "galIntro", 2)}
-          <div class="s2-ask-row"><p class="s2-ask">Explore the signs.</p><span class="s5-count" id="s5Seen">Explored ${n} of ${SIGNS.length}</span></div>
-          <div class="s5-flips">${SIGNS.map(([k, name, mean]) => `
-            <button type="button" class="s5-flip ${s.seen.has(k) ? "seen" : ""}" data-s5flip="${k}" aria-pressed="false" aria-label="${esc(name)} sign. Tap to see what it means.">
-              <span class="s5-face front">${signSVG(k, name)}</span>
-              <span class="s5-face back"><b>${esc(name)}</b><small>${esc(mean)}</small></span>
-              <span class="s5-seen">${ICON.check}</span>
-            </button>`).join("")}</div>
-          <div class="s2-row s2-between">
-            <span class="s5-hint">${all ? "You have seen all ten signs." : "Tap a card to flip it. Tap again to turn it back."}</span>
-            <button class="primary" type="button" data-s5signs="match" ${all ? "" : "disabled"}>Start matching ${ICON.arrow}</button>
-          </div>
+        <div class="s5-stage s5-matchstage" data-nofit>
+          ${instr(GALLERY.intro, "galIntro", { tag: "Explore", note: "Tap a card to flip it. Tap again to turn it back." })}
+          ${scene(`<section class="s5-box s5-signsbox" aria-label="Signs">
+            <div class="s5-targets s5-flipgrid">${SIGNS.map(([k, name, mean]) => `
+              <button type="button" class="s5-flip ${s.seen.has(k) ? "seen" : ""}" data-s5flip="${k}" aria-pressed="false" aria-label="${esc(name)} sign. Tap to see what it means.">
+                <span class="s5-face front">${signSVG(k, name)}<span class="s5-slot">${s.seen.has(k) ? seenSlot(name) : ""}</span></span>
+                <span class="s5-face back"><b>${esc(name)}</b><small>${esc(mean)}</small></span>
+              </button>`).join("")}</div>
+          </section>`)}
         </div>`;
       speakOnOpen("galIntro", GALLERY.intro);
       return;
     }
     if (s.step === "match"){
       const n = s.matched.size, done = n >= SIGNS.length;
-      box().innerHTML = `
-        <div class="q-card s2-card s5-matchcard">
-          <div class="s2-talk narr ${n ? "still" : ""}"><div class="s2-bubble"><i class="s2-typing" aria-hidden="true"><i></i><i></i><i></i></i><div class="s2-line">${esc(GALLERY.match)}</div><div class="s2-tools">${playBtn("matchIns")}</div></div></div>
-          <div class="s2-ask-row"><p class="s2-ask">Match the signs. Drag a name onto its sign, or tap a name and then the sign.</p><span class="s5-count" id="s5Matched">Matched: <b>${n}</b> of ${SIGNS.length}</span></div>
-          <div class="s5-targets">${SIGNS.map(([k, name]) => `
-            <div class="s5-target ${s.matched.has(k) ? "ok" : ""}" data-s5target="${k}">
-              ${signSVG(k, s.matched.has(k) ? name : "Sign")}
-              <span class="s5-slot">${s.matched.has(k) ? `<b>${esc(name)}</b>` : ""}</span>
-            </div>`).join("")}</div>
-          <div class="s5-tray" aria-label="Names">${tileOrder.filter(k => !s.matched.has(k)).map(k => `<button type="button" class="s5-tile ${s.tile === k ? "sel" : ""}" data-s5tile="${k}">${esc(SIGNS.find(x => x[0] === k)[1])}</button>`).join("")}</div>
-          ${done ? `<div class="s2-row s2-between">${msg("ok", `<b>${esc(GALLERY.done)}</b>`)}<button class="primary" type="button" data-s5signs="bridge">Continue ${ICON.arrow}</button></div>` : `<div class="s2-say" role="status"></div>`}
-        </div>`;
       PLAY.matchIns = () => say(GALLERY.match, NARR);
+      // signs on top, the Answer Bank (name tiles + Reset) underneath; the instruction stays in its own box above
+      const GRIP = `<svg class="s5-grip" viewBox="0 0 10 16" aria-hidden="true">${[3, 8, 13].map(y => `<circle cx="2.5" cy="${y}" r="1.5"/><circle cx="7.5" cy="${y}" r="1.5"/>`).join("")}</svg>`;
+      box().innerHTML = `
+        <div class="s5-stage s5-matchstage" data-nofit>
+          ${instr(GALLERY.match, "matchIns", { tag: "Practice", note: "Drag a name onto its sign, or tap a name and then the sign.", side: `<span class="s5-tag b s5-count" id="s5Matched">Matched ${n} of ${SIGNS.length}</span>` })}
+          ${scene(`<section class="s5-box s5-signsbox" aria-label="Signs">
+            <div class="s5-targets">${SIGNS.map(([k, name]) => `
+              <div class="s5-target ${s.matched.has(k) ? "ok" : ""}" data-s5target="${k}">
+                ${signSVG(k, s.matched.has(k) ? name : "Sign")}
+                <span class="s5-slot">${s.matched.has(k) ? `<b>${esc(name)}</b><span class="s5-slot-ok">${ICON.check}</span>` : ""}</span>
+              </div>`).join("")}</div>
+          </section>
+          ${done ? "" : `<section class="s5-bank" aria-label="Answer Bank">
+            <span class="s5-bank-tab">Answer Bank</span>
+            <div class="s5-bank-row">
+              ${done ? msg("ok", `<b>${esc(GALLERY.done)}</b>`) : `<div class="s5-bank-tiles">${tileOrder.filter(k => !s.matched.has(k)).map(k => `<button type="button" class="s5-tile ${s.tile === k ? "sel" : ""}" data-s5tile="${k}">${GRIP}<span>${esc(SIGNS.find(x => x[0] === k)[1])}</span></button>`).join("")}</div>`}
+              ${done ? "" : `<button type="button" class="s5-reset" data-s5reset ${n ? "" : "disabled"}>${ICON.replay}<span>Reset</span></button>`}
+            </div>
+            <div class="s2-say" role="status"></div>
+          </section>`}`)}
+        </div>`;
       if (!n) speakOnOpen("matchIns", GALLERY.match);
       return;
     }
     // bridge to grammar (prepositions of place)
-    box().innerHTML = `
-      <div class="q-card s2-card">
-        ${narr(GALLERY.bridge, "galBridge", 2)}
-        <div class="s5-bridge one"><figure class="s5-fig s5-map"><img src="${A}map.png" alt="A map: the Canteen is next to the Library and opposite the Staff Room"></figure></div>
-        <p class="s5-sentence">The canteen is <mark style="--d:.6s">next to</mark> the library, <mark style="--d:1.2s">opposite</mark> the staff room.</p>
-        <div class="s2-next s2-show">
-          <p class="s5-kicker">Up next · Grammar</p>
-          <p class="s2-big s5-title">Words that show where things are</p>
-          <button class="primary s2-go" type="button" data-s5next="s5signs">Finish ${ICON.arrow}</button>
-        </div>
-      </div>`;
-    speakOnOpen("galBridge", GALLERY.bridge);
+    box().innerHTML = present(
+      instr(GALLERY.bridge, "galBridge", { tag: "Listen" }),
+      `<figure class="s5-fig s5-map"><img src="${A}map.png" alt="A map: the Canteen is next to the Library and opposite the Staff Room"></figure>
+        <p class="s5-sentence">The canteen is <mark style="--d:.6s">next to</mark> the library, <mark style="--d:1.2s">opposite</mark> the staff room.</p>`);
+    autoWatch(speakOnOpen("galBridge", GALLERY.bridge), () => cur() === "signs" && ST.signs.step === "bridge", () => goNext("s5signs"), 2000);
   }
+  const toMatch = () => { hush(); ST.signs.step = "match"; tileOrder = shuffle(SHUF); ST.signs.tile = null; drawSigns(); lvRender(); };
+  const toGrammar = () => { hush(); ST.signs.step = "bridge"; drawSigns(); lvRender(); };
   function tryMatch(tileKey, targetKey){
     const s = ST.signs, m = document.querySelector(".s2-say"), tgt = document.querySelector(`[data-s5target="${targetKey}"]`);
     s.tile = null;
@@ -803,21 +963,21 @@
       if (done){
         sfx("complete");
         if (!RESULTS["s:s5signs"]) RESULTS["s:s5signs"] = `${Math.max(0, SIGNS.length - s.wrong)}/${SIGNS.length}`;
-        renderSTabs(); drawSigns(); say(GALLERY.done, NARR); lvRender();
+        renderSTabs(); drawSigns(); lvRender();
+        autoNext(showFb("good", "All ten matched!", GALLERY.done), () => cur() === "signs" && ST.signs.step === "match", toGrammar);
         return;
       }
       sfx("match");
       drawSigns();
       const t2 = document.querySelector(`[data-s5target="${targetKey}"]`); if (t2){ t2.classList.add("pop"); }
-      const m2 = document.querySelector(".s2-say"); if (m2){ m2.className = "s2-say show ok"; m2.innerHTML = `<b>${esc(GALLERY.right)}</b>`; }
-      say(GALLERY.right, NARR); lvRender();
+      const cnt = $("s5Matched"); if (cnt) cnt.textContent = `Matched ${s.matched.size} of ${SIGNS.length}`;
+      showFb("good", "Correct!", GALLERY.right); lvRender();
       return;
     }
     s.wrong++; sfx("wrong");
     if (tgt){ tgt.classList.remove("wrong"); void tgt.offsetWidth; tgt.classList.add("wrong"); }
     document.querySelectorAll(".s5-tile.sel").forEach(b => b.classList.remove("sel"));
-    if (m){ m.className = "s2-say show warn"; m.innerHTML = `<b>Not quite.</b> ${esc(GALLERY.wrong)}`; }
-    say(GALLERY.wrong, NARR);
+    showFb("fix", "Not quite", GALLERY.wrong);
   }
   // drag a name tile onto a sign (mouse, touch or pen)
   let drag = null;
@@ -860,6 +1020,119 @@
   let suppressClick = 0;
 
   /* =========================================================
+     THE NARRATOR PRESENTS (reference: segment-6.vercel.app)
+     While she reads an instruction: the page blurs a little, the instruction stays sharp
+     with a blue ring, she stands at the bottom left, and a caption bar shows her words,
+     each word lighting up as it is said. Feedback comes in a slim bar along the bottom.
+     ========================================================= */
+  const pres = document.createElement("div"); pres.className = "s5-presenter"; pres.setAttribute("aria-hidden", "true");
+  pres.innerHTML = `<img src="${A}narr2.png" alt="">`;
+  const capBar = document.createElement("div"); capBar.className = "s5-capbar"; capBar.setAttribute("aria-hidden", "true");
+  const fbBar = document.createElement("div"); fbBar.className = "s5-fb"; fbBar.hidden = true; fbBar.setAttribute("role", "status");
+  fbBar.innerHTML = `<span class="s5-fb-badge"></span><p><b class="s5-fb-t"></b><span class="s5-fb-m"></span></p>`;
+  document.body.append(pres, capBar, fbBar);
+  let narTok = 0;
+  function narrate(text, focusEl, pose = 2){
+    const tok = ++narTok;
+    if (!text || view().hidden){ return Promise.resolve(true); }
+    pres.querySelector("img").src = `${A}narr${pose}.png`;
+    capBar.innerHTML = String(text).split(/(\s+)/).map(w => /^\s+$/.test(w) ? w : `<span class="w">${esc(w)}</span>`).join("");
+    document.body.classList.add("s5-nar");
+    pres.classList.add("on"); capBar.classList.add("on");
+    document.querySelectorAll(".s5-focus").forEach(e => e.classList.remove("s5-focus"));
+    if (focusEl) focusEl.classList.add("s5-focus");
+    const spoken = say(text, NARR), words = [...capBar.querySelectorAll(".w")], t0 = performance.now(), est = 700 + words.length * 360, a = voAudio;
+    const step = () => {
+      if (tok !== narTok) return;
+      const f = a && a.duration ? a.currentTime / a.duration : (performance.now() - t0) / est;
+      const k = Math.min(words.length - 1, Math.floor(f * words.length * 1.02));
+      words.forEach((w, i) => { w.classList.toggle("on", i === k); });
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    return spoken.then(r => { if (tok === narTok) endNarr(); return r; });
+  }
+  function endNarr(){
+    narTok++;
+    document.body.classList.remove("s5-nar", "s5-fbnar");
+    pres.classList.remove("on"); capBar.classList.remove("on");
+    document.querySelectorAll(".s5-focus").forEach(e => e.classList.remove("s5-focus"));
+  }
+  const FB_ICON = { good: ICON.check, fix: svg('<path d="M12 7.5v6M12 17v.2"/><circle cx="12" cy="12" r="9.2"/>'), info: ICON.info };
+  // the feedback bar; the narrator says it, standing at its left
+  function showFb(kind, title, text, speak = true){
+    fbBar.className = `s5-fb ${kind}`; fbBar.hidden = false;
+    fbBar.querySelector(".s5-fb-badge").innerHTML = FB_ICON[kind] || "";
+    fbBar.querySelector(".s5-fb-t").textContent = title;
+    fbBar.querySelector(".s5-fb-m").textContent = text || "";
+    fbBar.classList.remove("pop"); void fbBar.offsetWidth; fbBar.classList.add("pop");
+    if (!speak || !text) return Promise.resolve(true);
+    const tok = ++narTok;
+    pres.querySelector("img").src = `${A}narr${kind === "fix" ? 3 : 4}.png`;
+    document.body.classList.add("s5-fbnar"); pres.classList.add("on");
+    return say(text, NARR).then(r => { if (tok === narTok){ document.body.classList.remove("s5-fbnar"); pres.classList.remove("on"); } return r; });
+  }
+  function hideFb(){ fbBar.hidden = true; document.body.classList.remove("s5-fbnar"); }
+  // the instruction of each screen, by its Listen id (the header speaker reads it again)
+  const INSTR_TEXT = {};
+
+  /* =========================================================
+     HEADER ROW (reference design): back · dots · stop name ……… pause · listen · timer
+     ========================================================= */
+  const ICON_PAUSE2 = svg('<rect x="6.5" y="5" width="3.6" height="14" rx="1.3" fill="currentColor" stroke="none"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3" fill="currentColor" stroke="none"/>');
+  const ICON_PLAY2 = svg('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>');
+  const head = document.createElement("div"); head.className = "s5-head"; head.hidden = true;
+  head.innerHTML = `<h1 class="s5-htitle" id="s5HTitle"></h1>`;
+  const ctl = document.createElement("div"); ctl.className = "s5-ctl"; ctl.hidden = true;
+  ctl.innerHTML = `<button type="button" class="s5-cbtn" id="s5Pause" aria-label="Pause" title="Pause">${ICON_PAUSE2}</button><button type="button" class="s5-cbtn" id="s5Speak" aria-label="Listen to the instruction" title="Listen">${ICON.speaker}</button>`;
+  const pauseCard = document.createElement("div"); pauseCard.className = "s5-pausecard"; pauseCard.hidden = true;
+  pauseCard.innerHTML = `<div><b>Paused</b><span>Take your time. The clock has stopped.</span><button type="button" class="primary" id="s5Resume">${ICON_PLAY2} Resume</button></div>`;
+  document.body.append(head, ctl, pauseCard);
+  function placeHead(){
+    const on = !!cur() && !view().hidden;
+    head.hidden = ctl.hidden = !on || innerWidth <= 900;
+    document.body.classList.toggle("s5-hdr", on);
+    if (!on){ if (ST.paused) setPaused(false); return; }
+    const t = $("s5HTitle"), name = taskName(STASKS[sCurrent]); if (t.textContent !== name) t.textContent = name;
+    if (head.hidden) return;
+    const bb = $("backBtn").getBoundingClientRect(), dr = !dotsEl.hidden && dotsEl.getBoundingClientRect();
+    head.style.left = Math.round((dr && dr.width ? dr.right : bb.right) + 22) + "px";
+    head.style.top = Math.round(bb.top + bb.height / 2) + "px";
+    const tm = $("lvTimer").getBoundingClientRect();
+    ctl.style.right = Math.round(innerWidth - tm.left + 12) + "px";
+    ctl.style.top = Math.round(tm.top + tm.height / 2) + "px";
+  }
+  const _sv = showView; showView = function(){ _sv.apply(this, arguments); requestAnimationFrame(placeHead); };
+  const _rd = renderDots; renderDots = function(){ _rd.apply(this, arguments); placeHead(); };
+  // pause: everything stops (voice, story, clock, automatic moves) until Resume
+  ST.paused = false;
+  function setPaused(on){
+    ST.paused = !!on;
+    pauseCard.hidden = !on; document.body.classList.toggle("s5-paused", !!on);
+    const b = $("s5Pause"); b.innerHTML = on ? ICON_PLAY2 : ICON_PAUSE2; b.setAttribute("aria-label", on ? "Resume" : "Pause"); b.title = on ? "Resume" : "Pause"; b.classList.toggle("on", !!on);
+    const inIntro = cur() === "story" && intro && ST.story.phase !== "story";
+    if (on){ hush(); if (inIntro) intro.pause(); if (cur() === "story" && ST.story.playing) pauseFilm(); }
+    else if (inIntro) intro.resume();
+    else if (cur() === "story" && !ST.story.ended && !ST.story.playing && !view().hidden) playFilm();
+    lvRender();
+  }
+  $("s5Pause").addEventListener("click", () => setPaused(!ST.paused));
+  $("s5Resume").addEventListener("click", () => setPaused(false));
+  // listen: the instruction of the screen that is open
+  const spk = $("s5Speak");
+  spk.addEventListener("click", () => {
+    if (cur() === "story" && intro && ST.story.phase === "intro"){ if (ST.paused) setPaused(false); intro.replay(); return; }
+    const b = document.querySelector(".s5-instr [data-s5play]"); if (!b || !PLAY[b.dataset.s5play]) return;
+    if (spk.classList.contains("on")){ hush(); spk.classList.remove("on"); return; }
+    if (ST.paused) setPaused(false);
+    hush(); spk.classList.add("on");
+    const ib = b.closest(".s5-instr"), t = INSTR_TEXT[b.dataset.s5play];
+    (t ? narrate(t, ib) : PLAY[b.dataset.s5play]()).then(() => spk.classList.remove("on"));
+  });
+  const _tick5 = lvTick;
+  lvTick = function(){ if (ST.paused){ lvLast = performance.now(); return; } return _tick5.apply(this, arguments); };
+
+  /* =========================================================
      CLICKS
      ========================================================= */
   document.addEventListener("click", e => {
@@ -868,17 +1141,21 @@
     // next stop
     const nx = T.closest("[data-s5next]"); if (nx){ goNext(nx.dataset.s5next); return; }
     // Stop 1
-    if (T.closest("[data-s5replay]")){ ST.story = fresh.story(); drawStory(); return; }
+    if (T.closest("[data-s5replay]")){ ST.story = Object.assign(fresh.story(), { phase: "story" }); drawStory(); return; }
     // Stop 2
     const xp = T.closest("[data-s5xp]");
-    if (xp){ sfx("select"); ST.turn.pick = xp.dataset.s5xp; hush(); drawTurn(); say(TURN.askFb, NARR); lvRender(); return; }
+    if (xp && !ST.turn.pick){
+      sfx("correct"); ST.turn.pick = xp.dataset.s5xp; hush(); drawTurn(); lvRender();
+      const to = ST.turn.pick === "never" ? "bridge" : "reflect";   // "Never happened to me" skips the reflection
+      autoNext(showFb("good", "Thank you!", TURN.askFb), () => cur() === "turn" && ST.turn.step === "ask", () => { ST.turn.step = to; drawTurn(); lvRender(); });
+      return;
+    }
     const tn = T.closest("[data-s5turn]");
     if (tn){ hush(); const ta = $("s5Note"); if (ta) ST.turn.note = ta.value; ST.turn.step = tn.dataset.s5turn; drawTurn(); lvRender(); return; }
     if (T.closest("[data-s5turndone]")){
       const ta = $("s5Note"); if (ta) ST.turn.note = ta.value;
-      const slot = document.querySelector(".s5-say-slot"); if (slot) slot.innerHTML = msg("ok", `<b>${esc(TURN.reflectFb)}</b>`);
       const b = T.closest("[data-s5turndone]"); b.disabled = true; sfx("correct");
-      say(TURN.reflectFb, NARR).then(() => { if (cur() === "turn" && ST.turn.step === "reflect"){ ST.turn.step = "bridge"; drawTurn(); lvRender(); } });
+      autoNext(showFb("good", "Well done!", TURN.reflectFb), () => cur() === "turn" && ST.turn.step === "reflect", () => { ST.turn.step = "bridge"; drawTurn(); lvRender(); });
       return;
     }
     const rb = T.closest("[data-s5rec]"); if (rb){ toggleRec(rb); return; }
@@ -888,7 +1165,6 @@
     const g = T.closest("[data-s5g]"); if (g){ if (g.classList.contains("open")) closeGloss(); else openGloss(g); return; }
     const gs = T.closest("[data-s5gsay]"); if (gs){ const [w, m] = READ.gloss[+gs.dataset.s5gsay]; hush(); gs.classList.add("on"); say(`${w}. ${m}`, NARR).then(() => gs.classList.remove("on")); return; }
     const ls = T.closest("[data-s5listen]"); if (ls){ listen(ls); return; }
-    if (T.closest("[data-s5drawer]")){ openDrawer(); return; }
     const op = T.closest("[data-s5opt]");
     if (op && cur() === "read"){
       const s = ST.read, q = READ.qs[s.q], i = +op.dataset.s5opt;
@@ -912,34 +1188,30 @@
       answer(ok, q);
       return;
     }
-    if (T.closest("[data-s5qnext]")){
-      hush(); const s = ST.read;
-      if (s.q < READ.qs.length - 1){ s.q++; s.sel = []; drawQ(); }
-      else {
-        s.step = "bridge"; sfx("complete");
-        RESULTS["s:s5read"] = `${READ.qs.filter((_, i) => s.tries[i] === 1).length}/${READ.qs.length}`;
-        renderSTabs(); drawRead();
-      }
-      lvRender();
-      return;
-    }
     // Stop 4
     const fl = T.closest("[data-s5flip]");
     if (fl){
       const k = fl.dataset.s5flip, sg = SIGNS.find(x => x[0] === k), open = !fl.classList.contains("open");
       fl.classList.toggle("open", open); fl.setAttribute("aria-pressed", open); sfx("flip");
       if (open){
-        hush(); say(`${sg[1]}. ${sg[2]}`, NARR);
+        hush(); ST.signs.last = k;
+        const big = $("s5Big"); if (big){ big.innerHTML = bigSign(k); }
+        const spoken = say(`${sg[1]}. ${sg[2]}`, NARR);
         if (!ST.signs.seen.has(k)){
           ST.signs.seen.add(k); fl.classList.add("seen");
+          const sl = fl.querySelector(".front .s5-slot"); if (sl) sl.innerHTML = seenSlot(sg[1]);   // explored: the green name bar, as when matched
           const n = ST.signs.seen.size, c = $("s5Seen"); if (c) c.textContent = `Explored ${n} of ${SIGNS.length}`;
-          if (n >= SIGNS.length){ const b = document.querySelector('[data-s5signs="match"]'); if (b) b.disabled = false; const h = document.querySelector(".s5-hint"); if (h) h.textContent = "You have seen all ten signs."; }
+          lvRender();
+          if (n >= SIGNS.length) autoNext(spoken, () => cur() === "signs" && ST.signs.step === "gallery", toMatch);
         }
       }
       return;
     }
+    const hs = T.closest("[data-s5say]");
+    if (hs){ const sg = SIGNS.find(x => x[0] === hs.dataset.s5say); hush(); hs.classList.add("on"); say(`${sg[1]}. ${sg[2]}`, NARR).then(() => hs.classList.remove("on")); return; }
     const sgo = T.closest("[data-s5signs]");
-    if (sgo){ hush(); ST.signs.step = sgo.dataset.s5signs; if (ST.signs.step === "match"){ tileOrder = shuffle(SHUF); ST.signs.tile = null; } drawSigns(); lvRender(); return; }
+    if (sgo){ if (sgo.dataset.s5signs === "match") toMatch(); else toGrammar(); return; }
+    if (T.closest("[data-s5reset]")){ sfx("tap"); hush(); ST.signs.matched = new Set(); ST.signs.tile = null; tileOrder = shuffle(SHUF); drawSigns(); lvRender(); return; }
     if (Date.now() - suppressClick < 300 && T.closest("[data-s5tile], [data-s5target]")) return;   // the end of a drag, not a tap
     const tile = T.closest("[data-s5tile]");
     if (tile){
@@ -950,7 +1222,7 @@
     const tg = T.closest("[data-s5target]");
     if (tg && !tg.classList.contains("ok")){
       if (ST.signs.tile) tryMatch(ST.signs.tile, tg.dataset.s5target);
-      else { const m = document.querySelector(".s2-say"); if (m){ m.className = "s2-say show"; m.innerHTML = "Tap a name first, then tap its sign."; } }
+      else showFb("info", "Tip", "Tap a name first, then tap its sign.", false);
       return;
     }
     // a tap anywhere else closes a glossary meaning
@@ -958,7 +1230,7 @@
   });
   document.addEventListener("input", e => { if (e.target.id === "s5Note") ST.turn.note = e.target.value; });
   document.addEventListener("click", e => {
-    const b = e.target.closest("button.primary, button.ghost, .ov-go, .s5-play, .s5-gsay, #backBtn, .rm-step button, .s5-showtext, .s5-dclose");
+    const b = e.target.closest("button.primary, button.ghost, .ov-go, .s5-play, .s5-gsay, #backBtn, .rm-step button");
     if (b && !b.disabled && !b.matches("[data-s5submit], [data-s5turndone]")) sfx("tap");
   }, true);
   // Esc closes the passage drawer or a meaning before it leaves the stop
@@ -977,18 +1249,21 @@
   /* ---------- the segment is finished: back to "Choose your segment" ---------- */
   function segmentDone(){
     sfx("complete");
-    try { localStorage.setItem("cs-seg5-done", "1"); sessionStorage.setItem("cs-seg5-celebrate", "1"); } catch (e) {}
+    try { localStorage.setItem("cs-seg5-done", "1"); } catch (e) {}
     hush();
-    const go = () => { location.href = "../index.html"; };
-    if (window.scBlack) window.scBlack("Segment 5 · Complete", "Well done!", () => setTimeout(go, 900));
+    ORDER.forEach(k => { if (!RESULTS["s:" + k]) RESULTS["s:" + k] = "1/1"; });
+    const go = () => { segSel = ORDER[ORDER.length - 1]; window.goHome(); renderSTabs(); };   // back to the roadmap: every stop shows done
+    if (window.scBlack) window.scBlack("Segment 5 · Complete", "Well done!", go);
     else go();
   }
 
   /* ---------- for the Dev map (tools/dev-map.js): jump straight to any screen; and every spoken line (make-vo.py) ---------- */
   window.__seg5 = {
+    complete(){ window.openTask(ORDER[ORDER.length - 1]); setTimeout(segmentDone, 300); },
     lines(){
       const L = [], add = (who, t) => L.push([who.v, t]);
       SCENES.forEach(sc => sc.lines.forEach(([w, t]) => add(w, t)));
+      [STORY_INS, CARD_INS].forEach(t => add(NARR, t));
       Object.values(TURN).forEach(t => add(NARR, t));
       [READ.intro, READ.title, READ.bridge].forEach(t => add(NARR, t));
       SENTS.flat().forEach(t => add(NARR, t));
@@ -1000,7 +1275,7 @@
     },
     set(k, part){
       hush(); closeDrawer();
-      if (k === "s5story"){ ST.story = fresh.story(); if (part === "end"){ ST.story.ended = true; ST.story.scene = SCENES.length - 1; } else ST.story.scene = +part || 0; }
+      if (k === "s5story"){ ST.story = fresh.story(); if (part === "story") ST.story.phase = "story"; if (part === "end"){ ST.story.ended = true; ST.story.scene = SCENES.length - 1; } else ST.story.scene = +part || 0; }
       if (k === "s5turn"){ ST.turn = fresh.turn(); ST.turn.step = part; if (part !== "ask") ST.turn.pick = "room"; }
       if (k === "s5read"){ ST.read = fresh.read(); if (/^q\d$/.test(part)){ ST.read.step = "q"; ST.read.q = +part[1]; for (let i = 0; i < ST.read.q; i++){ ST.read.solved[i] = true; ST.read.tries[i] = 1; } } else ST.read.step = part; }
       if (k === "s5signs"){ ST.signs = fresh.signs(); if (part !== "gallery") SIGNS.forEach(x => ST.signs.seen.add(x[0])); ST.signs.step = part === "matchdone" ? "match" : part; if (part === "matchdone") SIGNS.forEach(x => ST.signs.matched.add(x[0])); if (part === "match") tileOrder = shuffle(SHUF); }

@@ -50,9 +50,9 @@
   }
   function fitAll(){
     setBar(); placeFb();
-    // a screen marked data-nofit scrolls on purpose (Segment 5's reading card): keep it full size
+    // a screen marked data-nofit sizes itself (Segment 5): leave it alone
     const pb = $("sPromptBox"), pi = pb && pb.firstElementChild;
-    if (pi && pi.hasAttribute("data-nofit")) pi.style.zoom = ""; else if (pb) fit(pb, pi);
+    if (pi && pi.hasAttribute("data-nofit")) { /* the screen fits itself (Segment 5: seg5.js fitStage) */ } else if (pb) fit(pb, pi);
     const home = $("homeView"), wrap = home && home.querySelector(".home-wrap");
     if (wrap && !home.hidden){
       const changed = fit(home, wrap);

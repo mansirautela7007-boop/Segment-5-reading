@@ -8,9 +8,9 @@
 .cut-ico[data-k=s5read],.ov-ico[data-k=s5read],#sTabs .tab[data-k=s5read]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13'/%3E%3C/svg%3E")}
 .cut-ico[data-k=s5signs],.ov-ico[data-k=s5signs],#sTabs .tab[data-k=s5signs]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M8 21h8'/%3E%3Cpath d='M5 5.5h11l3 2.5-3 2.5H5zM19 12.5H8l-3 2.5 3 2.5h11z'/%3E%3C/svg%3E")}
 
-.s5-on .s2-card{--s5-r:16px}
-.s5-on .s2-card svg{width:18px;height:18px}
-.s5-on .s2-card svg.s5-sign{width:100%;height:auto;aspect-ratio:1}
+.s5-on .s5-box{--s5-r:16px}
+.s5-on .s5-box svg{width:18px;height:18px}
+.s5-on .s5-box svg.s5-sign{width:100%;height:auto;aspect-ratio:1}
 .s5-on .s5-scard svg.s5-sign{width:72px}
 .s5-on .s5-face.front svg.s5-sign{width:min(76px,70%)}
 .s5-on .s5-target svg.s5-sign{width:clamp(48px,7vh,62px)}
@@ -252,6 +252,540 @@
   .s5-stick{border-radius:18px;flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){
-  .s5-on .s2-card *,.s5-frames img,.s5-flip{animation:none !important;transition:none !important}
+  .s5-on .s5-box *,.s5-frames img,.s5-flip{animation:none !important;transition:none !important}
   .s5-sentence mark{background-size:100% 100%}
 }
+
+/* =========================================================
+   LAYOUT — containers (instruction on top · visual left · input right)
+   The stage keeps a 120 px margin from the screen's left, right and bottom
+   edges (less on small screens) and shrinks to fit inside it (fit.js).
+   ========================================================= */
+:root{--s5m:clamp(16px, calc((100vw - 900px) / 2.5 + 24px), 120px)}
+.s5-box svg{width:18px;height:18px;flex:none}
+.s5-box svg.s5-sign{width:100%;height:auto;aspect-ratio:1}
+@media (min-width:901px){
+  /* the panel keeps an identity transform from its entrance animation, which would make it (not the screen) the box the stage is placed in */
+  #speakView.s5-on .pane.editor{transform:none !important}
+  #speakView.s5-on #sPromptBox{position:fixed;left:var(--s5m);right:var(--s5m);top:146px;bottom:var(--s5m);margin:0;z-index:2;display:block;overflow:visible}
+  #speakView.s5-on #sTitle{position:fixed;left:var(--s5m);top:96px;margin:0;z-index:2}
+}
+.s5-stage{display:flex;flex-direction:column;gap:14px;min-height:0;width:100%;transform-origin:top center}
+.s5-stage.fill{height:100%}
+.s5-box{position:relative;background:var(--card,#fff);border-radius:20px;padding:18px 20px;min-width:0;box-sizing:border-box;
+  box-shadow:0 0 0 1px var(--line,#E7E9EE),0 12px 30px -20px rgba(16,24,40,.28);animation:s5in .45s var(--spring,ease) both}
+
+/* instruction: its own box, always on top, never merged with the others */
+.s5-instr{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 20px;min-height:52px;flex:none}
+.s5-ava{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 0;background:#eaf1f8;flex:none;box-shadow:inset 0 0 0 1px rgba(13,15,20,.06)}
+.s5-instr-txt{flex:1;min-width:0;display:grid;gap:2px}
+.s5-instr .s5-instr-line{margin:0;font-size:clamp(15.5px,2.2vh,18px);line-height:1.45;font-weight:500;animation:s2fade .35s .05s both}
+.s5-instr.still .s5-instr-line,.s5-instr.still{animation:none}
+.s5-kick{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.s5-note{font-size:13px;color:var(--muted)}
+.s5-instr .s5-count{flex:none;padding:6px 12px;border-radius:999px;background:var(--soft-2,#F7F8FA)}
+.s5-instr .s5-play{flex:none}
+
+/* visual (left) + input (right): each box as tall as its content */
+.s5-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,1fr);gap:14px;align-items:start;min-height:0}
+.s5-split.film{grid-template-columns:minmax(0,1fr) minmax(260px,320px)}
+.s5-split.wide{grid-template-columns:minmax(0,1fr) minmax(240px,300px)}
+.s5-split.read{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}
+.s5-split.gallery{grid-template-columns:minmax(0,1fr) minmax(360px,470px)}
+.s5-split.match{grid-template-columns:minmax(0,1fr) minmax(240px,300px)}
+.s5-stage.fill .s5-split{flex:1;align-items:stretch}
+.s5-stage.fill .s5-visual{overflow:auto;overscroll-behavior:contain;padding:0}
+.s5-stage.fill .s5-input{overflow:auto;align-self:start;max-height:100%}
+.s5-visual{animation-delay:.05s}
+.s5-input{display:flex;flex-direction:column;gap:12px;animation-delay:.1s}
+.s5-input .s2-say{margin:0}
+.s5-h{margin:0;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.s5-ask{margin:0;font-size:clamp(16px,2.3vh,19px);font-weight:600;line-height:1.4;color:var(--ink)}
+.s5-btns{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.s5-btns .s5-count{margin-right:auto}
+.s5-next{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.s5-next .s5-title{margin:0;font-size:clamp(18px,2.6vh,22px);font-weight:700;line-height:1.3;color:var(--ink)}
+.s5-next button{margin-top:4px}
+
+/* pictures in the visual box */
+.s5-visual .s5-fig{border-radius:14px}
+.s5-visual .s5-fig img{max-height:none}
+.s5-photo{display:block}
+.s5-photo img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.s5-photo figcaption{padding:10px 4px 2px;font-size:14px;color:var(--muted);text-align:left;background:var(--card,#fff)}
+.s5-chosen img{aspect-ratio:216/116}
+.s5-collage{background:var(--soft-2,#F7F8FA)}
+.s5-collage img{max-height:min(320px,36vh) !important;padding:12px;box-sizing:border-box}
+.s5-visual .s5-bridge{margin:0}
+.s5-visual .s5-map{margin-bottom:12px}
+
+/* story: film left, what they say + controls right */
+.s5-split .s5-film{width:100%;max-height:none;aspect-ratio:16/9}
+.s5-log{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:min(320px,34vh);overflow:auto}
+.s5-log li{padding:8px 12px;border-radius:12px;background:var(--soft-2,#F7F8FA);font-size:14px;line-height:1.45;color:var(--muted);animation:s5in .35s ease both}
+.s5-log li b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.s5-log li.now{background:#fff6db;color:var(--ink);box-shadow:inset 0 0 0 1.5px #f2c94e}
+.s5-log li.now b{color:#9a6b00}
+.s5-after{display:none;flex-direction:column;gap:12px;padding-top:12px;border-top:1px solid var(--line,#E7E9EE)}
+.s5-after.show{display:flex;animation:s2pop .45s var(--spring,ease) both}
+.s5-after .s5-ask{font-size:15px}
+
+/* your turn */
+.s5-input .s5-xp{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.s5-xcard:disabled{cursor:default}
+.s5-xcard:disabled:not(.on){opacity:.5}
+.s5-input textarea{width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:15.5px;line-height:1.5;resize:vertical;min-height:110px;
+  background:var(--soft-2,#F7F8FA);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line,#E7E9EE)}
+.s5-input textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--ink);background:var(--card,#fff)}
+.s5-input .s5-recrow{margin:0}
+.s5-input .s5-say-slot{flex:none}
+.s5-input .s5-say-slot:empty{display:none}
+
+/* reading card (left, scrolls) */
+.s5-visual .s5-reading{box-shadow:none;border-radius:20px}
+.s5-reading.compact .s5-rtop{padding:18px 22px 2px}
+.s5-reading.compact .s5-rtop h2{font-size:22px}
+.s5-reading.compact .s5-passage{padding:4px 22px 6px}
+.s5-reading.compact .s5-passage p{font-size:17px;line-height:1.65;margin-bottom:12px}
+.s5-reading.compact .s5-gloss{margin:4px 22px 22px}
+.s5-visual .s5-qimg{max-width:none;margin:14px 14px 0}
+.s5-visual .s5-qimg img{max-height:170px;width:100%;object-fit:cover}
+.s5-steps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px;color:var(--muted)}
+.s5-input .s2-opts{margin:0}
+.s5-input .s5-signpick{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.s5-input .s2-okline{align-self:flex-start;line-height:1.4}
+
+/* sign gallery: the sign you tapped, big (left) · the ten flip cards (right) */
+.s5-big{display:grid;justify-items:center;align-content:center;gap:10px;min-height:min(330px,40vh);text-align:center;animation:s2pop .4s var(--spring,ease) both}
+.s5-on .s5-big svg.s5-sign{width:min(160px,40%)}
+.s5-on .s5-box .s2-vbtn svg{width:30px;height:30px}
+.s5-big b{font-size:clamp(22px,3.2vh,30px);color:var(--ink)}
+.s5-big span{font-size:17px;color:var(--muted);max-width:32ch}
+.s5-big.empty{animation:none}
+.s5-big-q{width:120px;height:120px;border-radius:24px;display:grid;place-items:center;font-size:54px;font-weight:800;color:#c3c7cf !important;background:var(--soft-2,#F7F8FA);box-shadow:inset 0 0 0 2px dashed #d5d8df}
+.s5-input .s5-flips{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px;margin:0}
+.s5-input .s5-flip{height:clamp(84px,11vh,104px)}
+.s5-input .s5-face{padding:8px}
+.s5-on .s5-input .s5-face.front svg.s5-sign{width:min(56px,70%)}
+.s5-input .s5-face.back b{font-size:13.5px;line-height:1.25}
+
+/* matching: signs (left) · names (right) */
+.s5-visual .s5-targets{margin:0}
+.s5-input .s5-tray{flex-direction:column;align-items:stretch;justify-content:flex-start;margin:0;padding:10px}
+.s5-input .s5-tile{text-align:left}
+.s5-input .s5-tray:empty{display:none}
+
+/* small screens: the boxes stack (instruction, then visual, then input) */
+@media (max-width:900px){
+  .s5-split,.s5-split.film,.s5-split.wide,.s5-split.read,.s5-split.gallery,.s5-split.match{grid-template-columns:minmax(0,1fr)}
+  .s5-stage[data-nofit]{height:auto}
+  .s5-stage.fill .s5-visual{max-height:38vh}
+  #speakView.s5-on #sPromptBox{overflow-y:auto !important;overscroll-behavior:contain}
+  #speakView.s5-on #sPromptBox{padding:0 calc(var(--s5m) - 16px)}
+}
+@media (max-width:600px){
+  .s5-instr{flex-wrap:wrap}
+  .s5-instr .s5-count{order:5}
+  .s5-input .s5-tray{flex-direction:row;flex-wrap:wrap}
+}
+
+/* =========================================================
+   MATCHING GAME — reference design: signs on top, "Answer Bank" underneath
+   ========================================================= */
+.s5-matchstage{gap:16px}
+.s5-signsbox{padding:20px;border-radius:24px}
+.s5-signsbox .s5-targets{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0}
+.s5-signsbox .s5-target{gap:10px;padding:14px 12px 12px;border-radius:18px;background:#f3f4f7;box-shadow:inset 0 0 0 1px #eceef2;cursor:pointer}
+.s5-on .s5-signsbox .s5-target svg.s5-sign{width:clamp(54px,8vh,72px)}
+.s5-signsbox .s5-slot{min-height:clamp(32px,4.4vh,40px);border-radius:12px;border:2px dashed #c9cdd5;background:#f7f8fa;font-size:15px}
+.s5-signsbox .s5-target.over{background:#e9eefc;box-shadow:inset 0 0 0 2px #2b4fd8;transform:scale(1.02)}
+.s5-signsbox .s5-target.over .s5-slot{border-color:#2b4fd8;background:#fff}
+.s5-signsbox .s5-target.ok{background:#e4f6ea;box-shadow:inset 0 0 0 1px #c9ecd4}
+.s5-signsbox .s5-target.ok .s5-slot{border:0;background:#2e9b55;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px;box-shadow:0 4px 10px -6px rgba(46,155,85,.7)}
+.s5-signsbox .s5-target.ok .s5-slot b{font-size:15.5px}
+.s5-slot-ok{width:22px;height:22px;flex:none;border-radius:50%;background:#fff;color:#2e9b55;display:grid;place-items:center}
+.s5-on .s5-slot-ok svg{width:14px;height:14px;stroke-width:3}
+
+.s5-bank{position:relative;margin-top:14px;padding:30px 18px 16px;border-radius:22px;background:#eef7f2;box-shadow:inset 0 0 0 1.5px #d3e9dc,0 10px 24px -18px rgba(16,24,40,.3);animation:s5in .45s var(--spring,ease) .1s both}
+.s5-bank-tab{position:absolute;left:14px;top:-15px;padding:7px 22px;border-radius:999px 999px 999px 6px;background:#165f57;color:#fff;font-weight:800;font-size:15px;letter-spacing:.01em;box-shadow:0 6px 14px -8px rgba(22,95,87,.8)}
+.s5-bank-row{display:flex;align-items:flex-end;gap:16px}
+.s5-bank-tiles{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 12px;min-height:44px}
+.s5-bank .s5-tile{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:#fff;color:#14161b;font-size:15px;font-weight:700;text-align:left;
+  box-shadow:inset 0 0 0 1px #dfe3e8,0 2px 0 #dfe3e8,0 8px 14px -12px rgba(16,24,40,.45)}
+.s5-bank .s5-tile span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s5-grip{width:10px;height:16px;flex:none;fill:#9aa1ad}
+.s5-bank .s5-tile:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1.5px #165f57,0 2px 0 #cfd6dc,0 10px 18px -12px rgba(16,24,40,.5)}
+.s5-bank .s5-tile.sel{background:#165f57;color:#fff;box-shadow:0 8px 16px -10px rgba(22,95,87,.8)}
+.s5-bank .s5-tile.sel .s5-grip{fill:#bfe3da}
+.s5-ghost .s5-grip{fill:#9aa1ad}
+.s5-reset{flex:none;display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;border:2px solid #1f6f66;background:#fff;color:#1f6f66;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:background .2s,transform .2s}
+.s5-reset:hover:not(:disabled){background:#e6f3ef;transform:translateY(-1px)}
+.s5-reset:disabled{opacity:.4;cursor:default}
+.s5-on .s5-reset svg{width:18px;height:18px}
+.s5-bank .s2-say{margin:12px 0 0}
+.s5-bank-row > .s2-say{flex:1;margin:0}
+
+@media (max-width:900px){
+  .s5-signsbox .s5-targets{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .s5-bank-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .s5-bank-row{flex-direction:column;align-items:stretch}
+  .s5-reset{align-self:flex-end}
+}
+
+/* =========================================================
+   FIT + AUTO-CONTINUE
+   ========================================================= */
+/* Segment 5 fits its own screens (seg5.js fitStage); "fill" screens (reading, questions) scroll inside their box */
+.s5-stage[data-nofit]{height:auto}
+.s5-stage.fill{height:100%}
+.s5-stage.fill .s5-split{flex:1;align-items:stretch}
+.s5-stage.fill .s5-visual{overflow:auto;overscroll-behavior:contain;padding:0}
+.s5-stage.fill .s5-input{overflow:auto;align-self:start;max-height:100%}
+/* the story film is never taller than the space inside the margins allows */
+@media (min-width:901px){
+  .s5-split.film .s5-film{width:100%;max-width:calc((var(--s5avail, 640px) - 140px) * 16 / 9);margin:0 auto}
+}
+/* "continues by itself": a thin bar that fills once the narrator has finished */
+.s5-auto{display:grid;gap:6px;width:100%;max-width:240px}
+.s5-auto small{font-size:12.5px;color:var(--muted)}
+.s5-autobar{display:block;height:5px;border-radius:5px;background:var(--fill3,#e3e6ec);overflow:hidden}
+.s5-autobar i{display:block;height:100%;width:0;border-radius:5px;background:#22a35a}
+.s5-autobar.go i{width:100%;transition:width 1.4s linear}
+.s5-after .s5-auto{max-width:none}
+@media (max-width:900px){ .s5-stage.fill{height:auto} .s5-stage.fill .s5-visual{max-height:38vh} }
+
+/* =========================================================
+   MEET THE SCENARIO — reference design: instruction on top, one wide picture,
+   speech bubbles by the characters, the narrator in a caption box
+   ========================================================= */
+#speakView.s5-story #sTitle{display:none}
+.s5-storystage{max-width:calc((var(--s5avail, 640px) - 124px) * 16 / 9 + 44px);margin:0 auto}
+.s5-filmbox{padding:20px}
+.s5-filmbox .s5-film{width:100%;max-width:none;aspect-ratio:16/9;margin:0;border-radius:18px}
+/* speech bubbles */
+.s5-bubbles{position:absolute;inset:0;pointer-events:none;z-index:2}
+.s5-bubble{position:absolute;box-sizing:border-box;padding:10px 14px 12px;border-radius:18px;background:#fff;color:#14161b;
+  font-size:clamp(14px,1.35vw,19px);line-height:1.35;font-weight:600;box-shadow:0 0 0 2.5px #14161b,0 10px 22px -10px rgba(0,0,0,.45);
+  transform-origin:var(--tail,50%) 120%;animation:s5pop .42s cubic-bezier(.34,1.56,.64,1) both}
+.s5-bubble b{display:block;margin-bottom:2px;font-size:.62em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#b1590e}
+.s5-bubble::before,.s5-bubble::after{content:"";position:absolute;left:var(--tail,50%);top:100%;transform:translateX(-50%);border-style:solid}
+.s5-bubble::before{border-width:16px 11px 0;border-color:#14161b transparent transparent;margin-top:1px}
+.s5-bubble::after{border-width:12px 8px 0;border-color:#fff transparent transparent;margin-top:-1px}
+.s5-bubble.past{opacity:.72;filter:saturate(.6)}
+@keyframes s5pop{from{opacity:0;transform:scale(.6)}}
+/* narrator: a caption box at the bottom of the picture */
+.s5-filmbox .s5-cap{bottom:28px;z-index:2}
+.s5-filmbox .s5-cap-in{background:#fff7e0;color:#2b2414;border-radius:12px;padding:10px 16px 11px;text-align:left;max-width:min(760px,84%);
+  font-size:clamp(14px,1.3vw,18px);box-shadow:0 0 0 2px #2b2414,0 10px 22px -12px rgba(0,0,0,.5)}
+.s5-filmbox .s5-cap-in b{color:#9a6b00}
+/* the end of the story: a card on the picture (Watch again · continues by itself) */
+.s5-endcard{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:3;display:none;flex-direction:column;align-items:stretch;gap:12px;
+  width:min(420px,80%);padding:16px 18px;border-radius:16px;background:#fff;box-shadow:0 18px 40px -16px rgba(0,0,0,.55);cursor:default}
+.s5-endcard.show{display:flex;animation:s2pop .45s var(--spring,ease) both}
+.s5-endcard p{margin:0;font-size:16px;font-weight:600;line-height:1.4;color:var(--ink)}
+.s5-endcard .s5-auto{max-width:none}
+.s5-endcard button{align-self:flex-end}
+.s5-film.ended .s5-fbtn{display:none}
+@media (max-width:900px){
+  .s5-storystage{max-width:none}
+  .s5-filmbox{padding:12px}
+  .s5-bubble{font-size:12px;padding:6px 9px 8px;border-radius:12px}
+  .s5-bubble b{font-size:9px}
+  .s5-bubble::before{border-width:10px 7px 0}.s5-bubble::after{border-width:7px 5px 0}
+  .s5-endcard{position:static;transform:none;width:auto;margin-top:10px;box-shadow:none;padding:0}
+}
+
+/* Meet the scenario fills the screen out to the 120 px margins; no notch on this screen */
+body.s5-story-on .cutout{display:none !important}
+@media (min-width:901px){
+  .s5-storystage{max-width:none;margin:0;display:flex;flex-direction:column}
+  .s5-filmbox{flex:1;min-height:0;display:flex}
+  .s5-filmbox .s5-film{aspect-ratio:auto;height:100%;width:100%}
+}
+/* the picture (and its speech bubbles) covers the frame: never squashed, trimmed mostly from the bottom */
+.s5-film{container-type:size}
+.s5-scene{position:absolute;overflow:visible;
+  width:max(100cqw, calc(100cqh * 16 / 9));height:max(100cqh, calc(100cqw * 9 / 16));
+  left:calc((100cqw - max(100cqw, calc(100cqh * 16 / 9))) / 2);top:calc((100cqh - max(100cqh, calc(100cqw * 9 / 16))) * .1)}
+.s5-scene .s5-frames img{object-fit:cover}
+.s5-storystage.fill .s5-filmbox{padding:20px;overflow:hidden}
+@media (max-width:900px){ .s5-storystage.fill .s5-filmbox{padding:12px} }
+
+/* no notch on any stop of Segment 5 */
+body.in-task .cutout{display:none !important}
+
+/* no scene progress bar on the story pictures */
+.s5-fprog{display:none !important}
+
+/* no "Segment 5" title on any screen */
+#speakView.s5-on #sTitle{display:none !important}
+
+/* =========================================================
+   TYPEFACE — Outfit everywhere on the Segment 5 page
+   (roadmap, stops, pop-ups, Dev map); SVG sign art keeps its own lettering
+   ========================================================= */
+:root{--font:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;--font-reading:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;--font-display:"Outfit",system-ui,sans-serif}
+html body,html body *:not(svg):not(svg *){font-family:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif !important}
+
+/* =========================================================
+   REFERENCE UI ("Scan 3 Lists" design) — applied to every Segment 5 screen
+   navy ink, bold Outfit, header row, tagged instruction, scene backdrop with frosted panels
+   ========================================================= */
+:root{--s5ink:#151a3a;--s5blue:#3a55c8;--s5navy:#151b3b}
+
+/* header row: back · dots · stop name ……… pause · listen · timer */
+@media (min-width:901px){
+  body.s5-hdr.in-task .back-btn{left:var(--s5mx,120px) !important;top:34px !important;width:54px !important;height:54px !important;background:#fff !important;color:var(--s5ink) !important;
+    box-shadow:0 0 0 1px rgba(21,26,58,.06),0 8px 20px -12px rgba(21,26,58,.45) !important}
+  body.s5-hdr.in-task .back-btn:hover{background:#f4f5fa !important}
+  body.s5-hdr.in-task .back-btn svg{width:22px;height:22px}
+  body.s5-hdr.in-task .lv-timer{right:var(--s5mx,120px) !important;top:22px !important;width:90px;height:90px}
+}
+.s5-head{position:fixed;z-index:6;transform:translateY(-50%);pointer-events:none}
+.s5-head[hidden],.s5-ctl[hidden]{display:none !important}
+.s5-htitle{margin:0;font-size:clamp(24px,2.3vw,34px);font-weight:800;letter-spacing:-.02em;color:var(--s5ink);white-space:nowrap}
+.s5-ctl{position:fixed;z-index:6;display:flex;gap:12px;transform:translateY(-50%)}
+.s5-cbtn{width:54px;height:54px;border:0;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--s5ink);cursor:pointer;
+  box-shadow:0 0 0 1px rgba(21,26,58,.06),0 8px 20px -12px rgba(21,26,58,.45);transition:transform .2s,background .2s}
+.s5-cbtn:hover{transform:translateY(-1px);background:#f4f5fa}
+.s5-cbtn svg{width:22px;height:22px}
+.s5-cbtn.on{background:var(--s5navy);color:#fff}
+/* timer: a light arc with the time in bold navy */
+body.s5-hdr .lv-core{background:transparent !important;box-shadow:none !important;width:70px;height:70px;margin:-35px 0 0 -35px}
+body.s5-hdr .lv-core b{color:var(--s5ink) !important;font-family:"Outfit",sans-serif !important;font-size:22px !important;font-weight:800 !important;margin-top:16px}
+body.s5-hdr .lv-core small{display:none}
+body.s5-hdr .lv-arc path.lv-track{stroke:#dfe2ea}
+body.s5-hdr .lv-arc path.lv-fill{stroke:var(--s5ink)}
+body.s5-hdr .lv-timer.warn .lv-core b{color:#b45309 !important}
+body.s5-hdr .lv-timer.over .lv-core b{color:#e2262d !important}
+body.s5-hdr .lv-timer.paused{opacity:.6}
+/* the stage starts under the header row */
+@media (min-width:901px){ body.s5-hdr #speakView.s5-on #sPromptBox{margin-top:0} }
+
+/* instruction panel: white, blue left edge, tag chips, bold navy text */
+.s5-on .s5-instr{position:relative;padding:18px 26px 18px 34px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px rgba(21,26,58,.05),0 10px 26px -18px rgba(21,26,58,.35);overflow:hidden}
+.s5-on .s5-instr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--s5blue)}
+.s5-on .s5-instr .s5-instr-line{font-size:clamp(17px,1.55vw,23px);font-weight:700;line-height:1.35;color:var(--s5ink);display:block}
+.s5-on .s5-instr .s5-play{display:none}
+.s5-tag{display:inline-flex;align-items:center;vertical-align:.12em;margin-right:12px;padding:5px 14px;border-radius:999px;font-size:.78em;font-weight:700;line-height:1.2;white-space:nowrap}
+.s5-tag.y{background:#fdf0c4;color:#8a4b0f}
+.s5-tag.b{background:#e4e9fb;color:#2f4bc2}
+.s5-instr .s5-tag.s5-count{margin:0;font-size:15px;padding:7px 16px}
+.s5-on .s5-instr .s5-note{margin-top:4px;font-size:14.5px;color:#6a7089}
+
+/* the content: a rounded container with a softly blurred scene picture, frosted-glass panels on it */
+.s5-scenebg{position:relative;border-radius:28px;padding:22px;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;gap:16px;min-height:0;
+  box-shadow:0 14px 34px -22px rgba(21,26,58,.45)}
+.s5-scenebg::before{content:"";position:absolute;inset:-24px;z-index:-2;background:var(--bg) center/cover no-repeat;filter:blur(7px) saturate(.95)}
+.s5-scenebg::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(232,235,246,.42),rgba(225,229,243,.5))}
+.s5-stage.fill .s5-scenebg{flex:1}
+.s5-stage.fill .s5-scenebg > .s5-split{flex:1;min-height:0}
+.s5-scenebg .s5-box,.s5-scenebg .s5-bank{background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);
+  box-shadow:0 0 0 1px rgba(255,255,255,.7),0 10px 26px -18px rgba(21,26,58,.4);border-radius:24px}
+.s5-scenebg .s5-bank{margin-top:16px}
+.s5-scenebg .s5-signsbox .s5-target,.s5-scenebg .s5-signsbox .s5-face.front{background:rgba(255,255,255,.72)}
+.s5-scenebg .s5-reading{background:transparent}
+.s5-scenebg .s5-gloss{background:rgba(255,255,255,.6)}
+/* the story's picture frame sits on the same backdrop */
+.s5-filmbox{isolation:isolate;overflow:hidden}
+.s5-filmbox::before{content:"";position:absolute;inset:-24px;z-index:-2;background:var(--bg) center/cover no-repeat;filter:blur(7px)}
+.s5-filmbox::after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(232,235,246,.55)}
+.s5-storystage .s5-filmbox{border-radius:28px;box-shadow:0 14px 34px -22px rgba(21,26,58,.45)}
+
+/* text, inputs and buttons in navy */
+.s5-on .s5-ask,.s5-on .s5-next .s5-title,.s5-on .s5-big b,.s5-on .s5-mean b{color:var(--s5ink)}
+.s5-on .s5-ask{font-weight:700}
+.s5-on button.primary{background:var(--s5navy);color:#fff;border-radius:999px;padding:14px 30px;font-size:17px;font-weight:700;box-shadow:0 8px 18px -10px rgba(21,26,58,.6)}
+.s5-on button.primary:hover{background:#232a55}
+.s5-on button.ghost{background:#fff;border-radius:999px;padding:12px 22px;font-size:15.5px;font-weight:700;color:var(--s5ink);box-shadow:inset 0 0 0 2px var(--s5ink)}
+.s5-on .s5-input textarea{background:#fff;border-radius:20px;box-shadow:inset 0 0 0 2px var(--s5ink);font-size:17px;padding:14px 18px}
+.s5-on .s5-input textarea:focus{box-shadow:inset 0 0 0 3px var(--s5blue)}
+.s5-on .s2-opt{background:rgba(255,255,255,.9);border-radius:18px;padding:15px 18px;font-size:17px;font-weight:600;color:var(--s5ink);box-shadow:inset 0 0 0 1.5px #dfe2ec}
+.s5-on .s2-opt:hover{box-shadow:inset 0 0 0 2px var(--s5ink)}
+.s5-on .s2-opt .s2-l{background:var(--s5navy)}
+.s5-on .s5-xcard,.s5-on .s5-scard{background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 1.5px #dfe2ec}
+.s5-on .s5-xcard b,.s5-on .s5-scard b{color:var(--s5ink)}
+
+/* pause card */
+.s5-pausecard{position:fixed;inset:0;z-index:58;display:grid;place-items:center;background:rgba(21,26,58,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.s5-pausecard[hidden]{display:none}
+.s5-pausecard > div{display:grid;justify-items:center;gap:10px;padding:30px 40px;border-radius:26px;background:#fff;box-shadow:0 30px 60px -24px rgba(21,26,58,.6);text-align:center;animation:s2pop .35s var(--spring,ease) both}
+.s5-pausecard b{font-size:28px;font-weight:800;color:var(--s5ink)}
+.s5-pausecard span{font-size:16px;color:#5b6180}
+.s5-pausecard button{margin-top:8px;display:inline-flex;align-items:center;gap:8px;background:var(--s5navy);color:#fff;border:0;border-radius:999px;padding:14px 30px;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.s5-pausecard button svg{width:18px;height:18px}
+
+/* =========================================================
+   SIGN GALLERY (flip cards) — same look as the matching game (re-applied)
+   ========================================================= */
+.s5-flipgrid{perspective:1000px}
+.s5-signsbox .s5-flip{height:clamp(124px,17.5vh,156px);border-radius:18px}
+.s5-signsbox .s5-face{border-radius:18px;padding:14px 12px 12px;box-sizing:border-box}
+.s5-signsbox .s5-face.front{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;background:#f3f4f7;box-shadow:inset 0 0 0 1px #eceef2;transition:background .25s,box-shadow .25s}
+.s5-on .s5-signsbox .s5-face.front svg.s5-sign{width:clamp(54px,8vh,72px)}
+.s5-signsbox .s5-face.front .s5-slot{width:100%;min-height:clamp(32px,4.4vh,40px);border-radius:12px;border:2px dashed #c9cdd5;background:#f7f8fa;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;box-sizing:border-box}
+.s5-signsbox .s5-flip:hover .s5-face.front{background:#e9eefc;box-shadow:inset 0 0 0 2px #2b4fd8}
+.s5-signsbox .s5-flip.seen .s5-face.front{background:#e4f6ea;box-shadow:inset 0 0 0 1px #c9ecd4}
+.s5-signsbox .s5-flip.seen .s5-face.front .s5-slot{border:0;background:#2e9b55;color:#fff;padding:0 10px;box-shadow:0 4px 10px -6px rgba(46,155,85,.7)}
+.s5-signsbox .s5-face.back{background:#165f57;color:#fff;display:grid;align-content:center;justify-items:center;gap:6px;text-align:center}
+.s5-signsbox .s5-face.back b{font-size:17px}
+.s5-signsbox .s5-face.back small{font-size:14px;line-height:1.4;opacity:.9}
+.s5-meanbank{padding:26px 18px 16px}
+.s5-mean{display:flex;align-items:center;gap:16px;min-height:72px;animation:s2pop .4s var(--spring,ease) both}
+.s5-on .s5-mean svg.s5-sign{width:64px;flex:none}
+.s5-mean > span{flex:1;min-width:0;display:grid;gap:2px}
+.s5-mean b{font-size:clamp(19px,2.6vh,23px);color:#14161b}
+.s5-mean > span > span{font-size:16px;color:#3f5a52}
+.s5-mean.empty{animation:none;color:#5c6f68;font-size:15.5px}
+.s5-mean .s5-big-q{width:56px;height:56px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:28px;font-weight:800;color:#9bb8ad;background:#fff;box-shadow:inset 0 0 0 2px #d3e9dc}
+.s5-scenebg .s5-signsbox .s5-flip.seen .s5-face.front{background:rgba(228,246,234,.92)}
+@media (max-width:900px){ .s5-signsbox .s5-flip{height:132px} }
+
+/* =========================================================
+   REFERENCE: segment-6.vercel.app
+   ========================================================= */
+/* the narrator presenting: a soft blur over the page, the instruction stays sharp with a blue ring */
+/* (the header row and every box except the instruction blur; the instruction keeps its place in the page) */
+body.s5-nar .s5-head,body.s5-nar .s5-ctl,body.s5-nar.in-task .back-btn,body.s5-nar .lv-timer,body.s5-nar .s2-dots,body.s5-nar .devm-btn,body.s5-nar .tdot{filter:blur(4px) saturate(.9);transition:filter .35s ease}
+.s5-head,.s5-ctl,body.in-task .back-btn,.lv-timer,.s2-dots{transition:filter .35s ease}
+.s5-on .s5-instr.s5-focus{z-index:57;box-shadow:0 0 0 4px rgba(53,87,197,.45),0 18px 40px -16px rgba(14,26,64,.45) !important}
+body.s5-nar #speakView.s5-on .s5-stage > :not(.s5-instr){filter:blur(4px) saturate(.9);transition:filter .35s ease}
+.s5-stage > :not(.s5-instr){transition:filter .35s ease}
+/* she stands at the bottom left */
+.s5-presenter{position:fixed;left:max(4px,calc(var(--s5mx,120px) - 110px));bottom:0;z-index:62;height:min(40vh,300px);aspect-ratio:91/232;pointer-events:none;
+  filter:drop-shadow(0 10px 20px rgba(14,26,64,.28));opacity:0;transform:translate(-40%,60%) scale(.9);transform-origin:0 100%;
+  transition:opacity .3s ease,transform .5s cubic-bezier(.2,.9,.25,1.15)}
+.s5-presenter.on{opacity:1;transform:none}
+.s5-presenter img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;animation:s5breath 3s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes s5breath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}
+/* her words in a caption bar, each word lighting up as it is said */
+.s5-capbar{position:fixed;left:calc(max(4px,calc(var(--s5mx,120px) - 110px)) + min(40vh,300px) * .39 + 10px);right:24px;bottom:22px;z-index:66;padding:14px 28px;border-radius:16px;
+  background:rgba(14,16,22,.82);color:#fff;font-size:clamp(16px,1.45vw,21px);font-weight:600;line-height:1.4;text-align:center;text-wrap:balance;
+  box-shadow:0 10px 30px -12px rgba(0,0,0,.5);opacity:0;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+.s5-capbar.on{opacity:1;transform:none}
+.s5-capbar .w{transition:color .12s}
+.s5-capbar .w.on{color:#ffe58a}
+/* feedback: a slim bar along the bottom (green right · amber not quite), the narrator at its left */
+.s5-fb{position:fixed;left:10px;right:10px;bottom:10px;z-index:70;display:flex;align-items:center;gap:12px;padding:9px max(24px,calc(50vw - 520px));border-radius:18px;
+  background:#dcf6e6;box-shadow:0 -1px 0 #bfe5cc,0 -16px 36px -18px rgba(16,24,40,.4)}
+.s5-fb[hidden]{display:none}
+.s5-fb.pop{animation:s5sheet .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes s5sheet{from{transform:translateY(100%)}to{transform:none}}
+.s5-fb.fix{background:#fdf2df;box-shadow:0 -1px 0 #f1cf9a,0 -16px 36px -18px rgba(16,24,40,.4)}
+.s5-fb.info{background:#fff;box-shadow:0 -1px 0 #e3e6ee,0 -16px 36px -18px rgba(16,24,40,.35)}
+.s5-fb-badge{width:38px;height:38px;flex:none;padding:8px;box-sizing:border-box;border-radius:50%;background:#fff;color:#136c3e;display:grid;place-items:center;box-shadow:0 3px 0 #bfe5cc}
+.s5-fb-badge svg{width:100%;height:100%;stroke-width:2.6}
+.s5-fb.fix .s5-fb-badge{color:#a3610c;box-shadow:0 3px 0 #f1cf9a}
+.s5-fb.info .s5-fb-badge{color:#3557c5;background:#eef1fb;box-shadow:none}
+.s5-fb p{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:clamp(14px,1.15vw,17px);line-height:1.3;color:#1d2133}
+.s5-fb-t{font-size:clamp(15px,1.3vw,19px);font-weight:750;white-space:nowrap;color:#136c3e}
+.s5-fb.fix .s5-fb-t{color:#a3610c}
+.s5-fb.info .s5-fb-t{color:#3557c5}
+body.s5-fbnar .s5-presenter{z-index:75}
+body.s5-fbnar .s5-fb{padding-left:max(24px,calc(min(40vh,300px) * .39 + 30px))}
+/* feedback now comes in the bar: the old in-panel messages are not shown */
+.s5-on .s2-say,.s5-on .s5-say-slot{display:none !important}
+
+/* choices: white with a solid lip; green when right, amber when not quite */
+.s5-on .s2-opt,.s5-on .s5-xcard,.s5-on .s5-scard,.s5-on .s5-bank .s5-tile{background:#fff !important;box-shadow:inset 0 0 0 1.5px #e3e6ee,0 4px 0 #dfe2ea !important;transition:transform .15s,box-shadow .15s}
+.s5-on .s2-opt:hover,.s5-on .s5-xcard:hover:not(:disabled),.s5-on .s5-scard:hover:not(:disabled),.s5-on .s5-bank .s5-tile:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 2px #3557c5,0 6px 0 #d3d9ee !important}
+.s5-on .s2-opt:active,.s5-on .s5-xcard:active,.s5-on .s5-scard:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px #3557c5,0 1px 0 #d3d9ee !important}
+.s5-on .s2-opt.right,.s5-on .s5-xcard.on,.s5-on .s5-scard.right{background:#dcf6e6 !important;color:#136c3e !important;box-shadow:inset 0 0 0 2px #2fae62,0 4px 0 #a9dfbf !important}
+.s5-on .s2-opt.wrong,.s5-on .s5-scard.wrong{background:#fdf2df !important;color:#a3610c !important;box-shadow:inset 0 0 0 2px #e9b66a,0 4px 0 #f1cf9a !important}
+.s5-on .s5-scard.on:not(.right){box-shadow:inset 0 0 0 2.5px #151a3a,0 4px 0 #c9cde0 !important}
+.s5-on .s5-bank .s5-tile.sel{background:#151a3a !important;color:#fff !important;box-shadow:0 4px 0 #000 !important}
+/* buttons: navy pill on a solid lip */
+.s5-on button.primary{box-shadow:0 5px 0 #070a1c !important}
+.s5-on button.primary:active{transform:translateY(4px);box-shadow:0 1px 0 #070a1c !important}
+/* question screens: the answers fill the right-hand box, big */
+.s5-stage.fill .s5-input{align-self:stretch !important;max-height:none !important}
+.s5-stage.fill .s5-input .s2-opts{flex:1;display:grid;grid-auto-rows:minmax(64px,1fr);gap:14px}
+.s5-on .s5-stage.fill .s2-opt{font-size:clamp(18px,1.7vw,24px);padding:14px 22px;border-radius:18px}
+.s5-on .s5-stage.fill .s2-opt .s2-l{width:38px;height:38px;border-radius:11px;font-size:.8em}
+.s5-stage.fill .s5-input .s5-signpick{flex:1;grid-auto-rows:1fr}
+/* instruction box like the reference: thin blue edge, blue counter chip */
+.s5-on .s5-instr::before{width:5px}
+.s5-on .s5-instr{border-radius:18px;padding:16px 24px 16px 28px}
+/* header sizes like the reference */
+@media (min-width:901px){
+  body.s5-hdr.in-task .back-btn{width:46px !important;height:46px !important;top:38px !important}
+  .s5-cbtn{width:46px;height:46px}
+  .s5-cbtn svg{width:20px;height:20px}
+}
+.s5-htitle{font-size:clamp(22px,2vw,30px)}
+
+/* ---------- roadmap ---------- */
+.ov-title{margin:0 0 14px;font-size:clamp(40px,4.6vw,66px);font-weight:800;line-height:.98;letter-spacing:-.035em;color:#151a3a;max-width:9ch}
+#overview .ov-short{font-size:clamp(20px,1.9vw,27px);font-weight:500;line-height:1.35;color:#151a3a}
+.ov-lock{display:inline-flex;align-items:center;gap:10px;margin:0;padding:14px 20px;border-radius:16px;background:#f1f3f7;color:#5b6478;font-weight:600;font-size:15.5px}
+.ov-lock svg{width:20px;height:20px;flex:none}
+#overview.is-locked .ov-art{filter:grayscale(.8);opacity:.6}
+.rm-step .rm-meta{display:block;margin-top:2px;font-size:13px;color:#6a7089}
+.rm-step .rm-meta em{font-style:normal;font-weight:700}
+.rm-step .rm-meta em.nx{color:#22a35a}
+.rm-step .rm-meta em.ok{color:#136c3e}
+.rm-step.locked .rm-txt b,.rm-step.locked .rm-txt small,.rm-step.locked .rm-num{color:#a3a9b6 !important}
+.rm-step.locked .rm-dot{background:#eef0f4 !important;box-shadow:inset 0 0 0 2px #d5d9e2 !important;position:relative}
+.rm-step.locked .rm-dot::after{content:"";position:absolute;inset:4px;background:center/contain no-repeat url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239AA1B0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='11' width='14' height='10' rx='2.5'/><path d='M8.5 11V8a3.5 3.5 0 0 1 7 0v3'/></svg>")}
+.s5-prog{display:flex;align-items:center;gap:12px;margin:26px 0 0 4px}
+.s5-bars{display:inline-flex;gap:5px}
+.s5-bars i{width:28px;height:6px;border-radius:6px;background:#dfe2ea}
+.s5-bars i.on{background:#22a35a}
+.s5-prog em{font-style:normal;font-size:14px;font-weight:600;color:#6a7089}
+.map-head h2#mapTitle,.map-head .map-segs{color:#151a3a}
+
+body.s5-nar .s5-stage > :not(.s5-instr){opacity:.92}
+.map-head .map-segs{color:#151a3a !important;font-weight:800 !important;font-size:clamp(30px,2.6vw,40px) !important;letter-spacing:-.03em !important}
+.map-head .crumb{color:#7a8097 !important;font-weight:600}
+
+/* no narrator figure: her words still show in the caption bar, and feedback in the bottom bar */
+.s5-presenter{display:none !important}
+.s5-capbar{left:max(24px,var(--s5mx,120px)) !important;right:max(24px,var(--s5mx,120px)) !important}
+body.s5-fbnar .s5-fb{padding-left:max(24px,calc(50vw - 520px)) !important}
+
+/* no blurred scene container: the panels sit straight on the page */
+.s5-scenebg{padding:0 !important;border-radius:0 !important;box-shadow:none !important;overflow:visible !important;background:none !important}
+.s5-scenebg::before,.s5-scenebg::after,.s5-filmbox::before,.s5-filmbox::after{content:none !important;display:none !important}
+.s5-scenebg .s5-box,.s5-scenebg .s5-bank{background:#fff !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;
+  box-shadow:0 0 0 1px rgba(21,26,58,.08),0 10px 26px -18px rgba(21,26,58,.4) !important}
+.s5-scenebg .s5-signsbox .s5-target,.s5-scenebg .s5-signsbox .s5-face.front{background:#f6f7fb !important}
+.s5-scenebg .s5-gloss{background:#f6f7fb !important}
+.s5-filmbox,.s5-storystage.fill .s5-filmbox{padding:0 !important;background:none !important;box-shadow:none !important}
+
+/* no side panel (After reading / Up next): the visual or passage takes the full width */
+.s5-split.solo{grid-template-columns:minmax(0,1fr) !important}
+.s5-rdone{display:flex;justify-content:flex-end;padding:8px 30px 26px;margin-top:4px}
+
+/* no narration blur: the page stays sharp while instructions are read */
+body.s5-nar .s5-head,body.s5-nar .s5-ctl,body.s5-nar.in-task .back-btn,body.s5-nar .lv-timer,body.s5-nar .s2-dots,body.s5-nar .devm-btn,body.s5-nar .tdot,
+body.s5-nar #speakView.s5-on .s5-stage > :not(.s5-instr),body.s5-nar .s5-stage > :not(.s5-instr){filter:none !important;opacity:1 !important}
+
+/* =========================================================
+   MEET THE SCENARIO — NarratorIntro screen (narrator-intro.css has the stage)
+   full screen, warm off-white, no frame; header 28 px from the edges in dark teal
+   ========================================================= */
+body.s5-story-on{background:#F7F4EE !important}
+body.s5-story-on .s5-htitle{color:#2B3A3A;font-size:clamp(24px,2.4vw,34px);font-weight:700;letter-spacing:-.015em}
+body.s5-story-on .s5-cbtn{width:46px;height:46px;color:#2F5D50;box-shadow:0 0 0 1px rgba(43,58,58,.05),0 8px 20px -12px rgba(43,58,58,.4)}
+body.s5-story-on .s5-cbtn.on{background:#2F5D50;color:#fff}
+body.s5-story-on .lv-arc path.lv-fill{stroke:#3E7F6B !important}
+body.s5-story-on .lv-arc path.lv-track{stroke:#dfe5e1 !important}
+body.s5-story-on .lv-core b{color:#2B3A3A !important}
+@media (min-width:901px){
+  body.s5-story-on.s5-hdr.in-task .back-btn{left:28px !important;top:28px !important;width:52px !important;height:52px !important;color:#2F5D50 !important;
+    box-shadow:0 0 0 1px rgba(43,58,58,.05),0 8px 20px -12px rgba(43,58,58,.4) !important}
+  body.s5-story-on.s5-hdr.in-task .lv-timer{right:28px !important;top:9px !important}
+}
+
+/* (restored) no caption bar along the bottom: the narrator's words are already in the instruction box */
+.s5-capbar{display:none !important}
+/* (restored) the presenter layout on the listen screens: the host stands in the left half, the content sits in the right half */
+.s5-present{max-width:none !important;margin:0 !important}
+.s5-presrow{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.s5-host{margin:0;align-self:stretch;min-height:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.s5-host img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;object-position:50% 100%;
+  filter:drop-shadow(0 14px 22px rgba(14,26,64,.16));animation:s5hostin .6s cubic-bezier(.2,.9,.25,1.1) both}
+@keyframes s5hostin{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.s5-prescol{min-width:0;min-height:0;max-height:100%;display:flex;flex-direction:column;justify-content:center}
+.s5-present .s5-prescontent{padding:22px !important;overflow:auto;max-height:100%;flex:none}
+@media (max-width:900px){ .s5-presrow{grid-template-columns:minmax(0,1fr)} .s5-host{display:none} }

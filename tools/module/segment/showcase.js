@@ -24,12 +24,7 @@
   window.SEG_NO = 5;
   // (the first stage is drawn when it is opened, so its video and voices start then, as in the original)
 
-  // Back on the stage card goes back to the module entry
-  const homeBack = document.createElement("button");
-  homeBack.type = "button"; homeBack.className = "icon-btn entry-back"; homeBack.title = "Back to segments"; homeBack.setAttribute("aria-label", "Back to segments");
-  homeBack.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-  homeBack.onclick = () => { location.href = "../index.html"; };
-  document.querySelector(".toolbar .tb-left").appendChild(homeBack);
+  // (no "Choose your segment" screen: the game opens on this roadmap, so there is no back button here)
 
   // a small subtitle under each stage on the roadmap
   const SUB = {
@@ -82,6 +77,7 @@
     window.scBlack = blackScreen;   // used by seg5.js when Segment 5 is complete
     const _open = window.openTask;
     window.openTask = function(k){
+      if (!window.__noCover && window.__s5canOpen && !window.__s5canOpen(k)) return;   // a locked stop: no black screen, nothing opens
       const inTask = !$("speakView").hidden;
       if (window.__noCover || busy || (typeof recState !== "undefined" && recState.on) || !STASKS[k] || (inTask && k === sCurrent)) return _open(k);
       const keys = SEGMENTS[0].tasks, i = keys.indexOf(k), m = taskMeta(STASKS[k]);

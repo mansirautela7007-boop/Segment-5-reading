@@ -1,0 +1,68 @@
+/* narrator-intro.css — NarratorIntro (see narrator-intro.js)
+   The whole screen: warm off-white, no frame. The narrator stands at the bottom left; the scene card and
+   its heading sit on the right. In the story state the card fills the stage below the header. */
+.ni{--ni-top:104px;--ni-ink:#2B3A3A;--ni-teal:#2F5D50;--ni-teal-2:#3E7F6B;
+  position:fixed;inset:0;z-index:1;overflow:hidden;background:#F7F4EE;font-family:"Outfit",system-ui,sans-serif}
+
+/* the narrator: about a third of the screen wide, her waist just above the bottom edge */
+.ni-narrator{position:absolute;left:1.5vw;bottom:0;margin:0;z-index:1;pointer-events:none;
+  width:min(36vw, calc((100vh - var(--ni-top) + 40px) * .72))}
+.ni-narrator img{display:block;width:100%;height:auto;margin-bottom:-14%;
+  animation:ni-float 1.5s ease-in-out infinite alternate}
+@keyframes ni-float{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.ni.ni-paused .ni-narrator img,body.s5-paused .ni-narrator img{animation-play-state:paused}
+
+/* the content: about 58% of the width, centred in the space below the header */
+.ni-content{position:absolute;right:4vw;top:var(--ni-top);bottom:0;width:58vw;box-sizing:border-box;padding-bottom:4vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:38px}
+.ni-card,.ni-ph{flex:none}
+.ni-card{position:relative;z-index:2;box-sizing:border-box;overflow:hidden;background:#fff;
+  width:min(100%, calc((100vh - var(--ni-top) - 250px) * 2));aspect-ratio:2/1;
+  border:9px solid #fff;border-radius:30px;
+  box-shadow:0 26px 50px -26px rgba(43,58,58,.38),0 2px 8px rgba(43,58,58,.06)}
+.ni-card > .ni-scene{display:block;width:100%;height:100%;object-fit:cover}
+.ni-heading{margin:0;max-width:780px;text-align:center;font-size:clamp(26px,2.9vw,42px);line-height:1.2;font-weight:800;letter-spacing:-.01em;color:var(--ni-ink)}
+.ni-w{transition:color .18s ease}
+.ni-w.said,.ni-w.now{color:var(--ni-teal-2)}
+
+/* Skip intro: small, bottom right, only before the story starts */
+.ni-skip{position:absolute;right:28px;bottom:20px;z-index:3;padding:8px 12px;border:0;border-radius:999px;background:transparent;
+  font:600 15px/1 "Outfit",system-ui,sans-serif;color:var(--ni-teal);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ni-skip:hover{background:rgba(47,93,80,.08)}
+.ni-skip:focus-visible{outline:2px solid var(--ni-teal);outline-offset:2px}
+
+/* growing, and the story: the card fills the stage below the header, edge to edge */
+.ni.ni-grow .ni-card,.ni[data-state="story"] .ni-card{position:fixed;top:var(--ni-top);left:0;right:0;bottom:0;width:auto;height:auto;aspect-ratio:auto;
+  border-width:0;border-radius:0;box-shadow:none}
+.ni[data-state="story"] .ni-narrator,.ni[data-state="story"] .ni-heading,.ni[data-state="story"] .ni-skip,.ni[data-state="story"] .ni-ph{display:none}
+.ni[data-state="transition"] .ni-skip{opacity:0;pointer-events:none;transition:opacity .2s}
+
+@media (prefers-reduced-motion:reduce){ .ni-narrator img{animation:none} .ni-w{transition:none} }
+@media (max-width:900px){
+  .ni{--ni-top:84px}
+  .ni-narrator{display:none}
+  .ni-content{left:16px;right:16px;width:auto;gap:22px}
+  .ni-card{width:100%;border-width:6px;border-radius:22px}
+  .ni-heading{font-size:24px}
+}
+/* the page's entrance animation (motion.js "reveal") would give the wrapper a transform and trap the fixed stage inside it */
+.s5-introroot,.s5-introroot.reveal{transform:none !important;animation:none !important;filter:none !important;opacity:1 !important}
+/* the panel's entrance animation (panelIn) makes the panel, not the screen, the box that fixed elements sit in;
+   on this screen it is switched off so the stage really covers the whole screen */
+body.s5-story-on #speakView > .pane.editor{animation:none !important;transform:none !important}
+/* the story picture fills the card (and later the whole stage) */
+.ni-card > .s5-film{position:absolute;inset:0;width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;
+  aspect-ratio:auto !important;margin:0 !important;border-radius:0 !important}
+.ni:not([data-state="story"]) .ni-card > .s5-film{cursor:default}
+.ni:not([data-state="story"]) .s5-fbtn{display:none}
+.ni .s5-frames{will-change:transform}
+.ni[data-state="story"] .s5-frames{transition:transform .8s ease}
+/* the narrator's lines in the story: a warm caption box on the picture */
+.ni .s5-cap{bottom:28px;z-index:2}
+.ni .s5-cap-in{background:#fff7e0;color:#2b2414;border-radius:12px;padding:10px 16px 11px;text-align:left;max-width:min(760px,84%);
+  font-size:clamp(15px,1.3vw,19px);box-shadow:0 0 0 2px #2b2414,0 10px 22px -12px rgba(0,0,0,.5)}
+.ni .s5-cap-in b{color:#9a6b00}
+/* the camera moves the picture layer: it must have the picture's full size (its children are all absolutely placed) */
+.ni .s5-frames{position:absolute;inset:0}
+/* no frame on this screen: the top bar (which holds the back button) goes see-through */
+body.s5-story-on .toolbar{background:transparent !important;box-shadow:none !important;border:0 !important}
