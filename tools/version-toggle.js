@@ -1,19 +1,26 @@
 /* version-toggle.js — a switch in the bottom-left corner (next to the Game map button) that moves
    between the two builds of Segment 5:
-     off · index.html      the original
-     on  · index-v2.html   the duplicate built to the Segment 6 design guide (DESIGN.md) with Swiftee
-   If a stop is open, the other build opens on the same stop. Shortcut: V. */
+     off · tools/module/segment/index.html     the original
+     on  · Segment-5---Reading-Signs/index.html the same four stages built on the Segment 6 app
+                                                (its folder format, look and engine, DESIGN.md), with Swiftee
+   The same file sits in both places (tools/version-toggle.js and Segment-5---Reading-Signs/js/).
+   If a stage is open, the other build opens on the same stage. Shortcut: V. */
 (function(){
   "use strict";
   if (window.__verToggle) return; window.__verToggle = 1;
-  const isV2 = /index-v2\.html$/.test(location.pathname);
-  const other = isV2 ? "index.html" : "index-v2.html";
+  const isV2 = /\/Segment-5---Reading-Signs\//.test(location.pathname);
+  const other = isV2 ? "../tools/module/segment/index.html" : "../../../Segment-5---Reading-Signs/index.html";
+  const KEYS = ["s5story", "s5turn", "s5read", "s5signs"];   // the four stages, in order, by their key in the original
 
   function go(){
     let q = "";
     try {
-      const sv = document.getElementById("speakView");
-      if (sv && !sv.hidden && typeof sCurrent === "string" && /^s5/.test(sCurrent)) q = "?go=" + encodeURIComponent(sCurrent);
+      if (isV2){   // the Segment 6 app: App.cur is the open stage (-1 on the roadmap); the original opens it with ?go=
+        if (typeof App === "object" && App.cur >= 0 && KEYS[App.cur]) q = "?go=" + KEYS[App.cur];
+      } else {     // the original: sCurrent is the open stop; the Segment 6 app opens a stage with #stageN
+        const sv = document.getElementById("speakView");
+        if (sv && !sv.hidden && typeof sCurrent === "string" && KEYS.indexOf(sCurrent) >= 0) q = "#stage" + (KEYS.indexOf(sCurrent) + 1);
+      }
     } catch (e) {}
     location.href = other + q;
   }
