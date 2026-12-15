@@ -70,6 +70,7 @@ const Voice = {
     if (!('speechSynthesis' in window)) { done && done(); return; }
     try {
       speechSynthesis.cancel();
+      this.ttsAt = Date.now(); this.ttsMax = 4000 + text.length * 110;   // a generous length for the line (see voiceBusy)
       const u = new SpeechSynthesisUtterance(text); u.volume = window.S5Sound && S5Sound.muted ? 0 : 1;
       const v = this.pick(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
       if (id) { Karaoke.prepare(id); u.onboundary = e => Karaoke.at(id, e.charIndex / Math.max(1, text.length)); }
@@ -512,13 +513,27 @@ const Instr = {
 // left (visual) and right (answer) containers under the instruction panel
 const lay = (left, right, cls = '') => `<div class="lay ${cls}"><section class="box lay-l" id="layL">${left}</section><section class="box lay-r" id="layR">${right}</section></div>`;
 // once the voice is quiet (or after `wait` ms if it never starts), run fn
-function voiceBusy() { try { return !!Voice.pending || (!Voice.audio.paused && !Voice.audio.ended) || (window.speechSynthesis && speechSynthesis.speaking); } catch (e) { return false; } }
+// is the voice still going? A clip that has stopped moving for 4 s, or a speech voice running far past the length of
+// its line (Chrome's speech can hang and never say it ended), counts as finished, so a screen never waits for ever
+const VoiceWatch = { src: '', t: -1, at: 0 };
+function voiceBusy() {
+  try {
+    if (Voice.pending) return typeof Motion !== 'undefined' && !!Motion.busy;   // held until the stage title screen has gone
+    const a = Voice.audio, now = Date.now();
+    if (!a.paused && !a.ended) {
+      if (a.src !== VoiceWatch.src || a.currentTime !== VoiceWatch.t) { VoiceWatch.src = a.src; VoiceWatch.t = a.currentTime; VoiceWatch.at = now; }
+      return now - VoiceWatch.at < 4000;
+    }
+    if (window.speechSynthesis && speechSynthesis.speaking) return now - (Voice.ttsAt || 0) < (Voice.ttsMax || 0);
+    return false;
+  } catch (e) { return false; }
+}
 /* lip-sync for the narrator: while the voice plays, the mouth flips between closed, half open and open */
 /* the course narrator, small, bottom-left, shown whenever she speaks (lip-sync, blinks, nods: js/narrator.js) */
 const NarChip = { el: null, attach() {}, detach() {} };
 function whenQuiet(fn, after = 900) {
   let quiet = 0, t0 = Date.now();
-  const busy = () => { try { return !!Voice.pending || (!Voice.audio.paused && !Voice.audio.ended) || (window.speechSynthesis && speechSynthesis.speaking); } catch (e) { return false; } };
+  const busy = voiceBusy;
   const tick = () => {
     if (!document.body.contains($('#stBody'))) return;
     quiet = busy() ? 0 : quiet + 1;
