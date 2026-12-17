@@ -169,7 +169,7 @@ Swiftee is **never** used as a break pop-up (those were removed) and never repla
 - Left: "Segment 6 · Finding Information", "Your 6 stages", a vertical list of the six stages (number, dot, name, "Read · 4 ± 2 min"). The selected stage is a white card; "Up next" in green on the next stage to play.
 - A green line runs from the title to the selected stage; Swiftee sits on its end.
 - Right: the stage overview card: big title, one-line description, stat boxes (e.g. "2 questions", "4 min time limit"), the **Start** button (navy), and the stage icon in two dashed rings.
-- Stage icons (3D, transparent PNG, no tile behind): `assets/icons/st6-door`, `st6-scan`, `st6-lists`, `st6-memo`, `st6-check`, `st6-plan` (.png).
+- Stage icons (3D, transparent WebP, no tile behind): `assets/icons/st6-door`, `st6-scan`, `st6-memo`, `st6-plan` (.webp).
 - **No "x of 6 done" bar** (hidden).
 - Locked look (when `LOCK_STAGES = true`): grey text, a small lock in the dot, "· Locked"; tapping only shakes the row.
 - ☰ jump menu (bottom-left): jump to any part of any stage (locked stages are greyed when locking is on).
@@ -231,8 +231,8 @@ Swiftee is **never** used as a break pop-up (those were removed) and never repla
 
 | Folder | Files |
 |---|---|
-| `assets/img/` | `room-ananya.jpg`, `kw-bg.jpg`, `step1-key.jpg`, `step2-scan.jpg`, `step3-stop.jpg`, `step4-across.jpg`, `why-no-reading.jpg`, `why-one-room.jpg`, `why-short-list.jpg`, `bus_stand2.jpg`, `every-day-bus.jpg`, `hospital.jpg`, `office_directory.jpg`, `home_table.jpg`, `ananya_phone.jpg`, `check_copy.jpg`, `plan-G.jpg`, `plan-F.jpg`, narrator sprites, `ananya-*.png` |
-| `assets/icons/` | `st6-*.png` (stage icons) + small UI icons |
+| `assets/img/` | `room-ananya.jpg`, `kw-bg.jpg`, `step1-key.jpg`, `step2-scan.jpg`, `step3-stop.jpg`, `step4-across.jpg`, `why-no-reading.jpg`, `why-one-room.jpg`, `why-short-list.jpg`, `bus_stand2.jpg`, `every-day-bus.jpg`, `hospital.jpg`, `office_directory.jpg`, `home_table.jpg`, `ananya_phone.jpg`, `check_copy.jpg`, `plan-G.jpg`, `plan-F.jpg`, narrator sprites, `ananya-*.webp` |
+| `assets/icons/` | `st6-*.webp` (stage icons) + small UI icons |
 | `assets/vid/` | `narrator-outside.webm`, `narrator-inside.webm` |
 | `assets/vo/` | all narration (`.mp4`, Kokoro `hf_alpha`) |
 | `assets/sfx/` | sound effects |

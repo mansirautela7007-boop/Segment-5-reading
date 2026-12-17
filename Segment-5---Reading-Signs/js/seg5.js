@@ -563,9 +563,9 @@ const SIGN_ART = {
   uturn: plate('#1f5fbf', `<path d="M41 50V27a9 9 0 0 0-18 0v11" fill="none" stroke="${W}" stroke-width="6.5" stroke-linecap="round"/><path d="M13.5 35h19L23 49z" fill="${W}"/>`),
   zebra: plate('#1f5fbf', `${[0, 1, 2, 3, 4].map(i => `<rect x="${9 + i * 10}" y="45" width="6" height="11" rx="1" fill="${W}"/>`).join('')}${walker(32, 37, .95)}`)
 };
-// Every sign is a ChatGPT picture (sticker style, same as signs.png), saved as assets/img/sign-<key>.png.
+// Every sign is a ChatGPT picture (sticker style, same as signs.webp), saved as assets/img/sign-<key>.webp.
 // SIGN_ART above is only a fallback if a key has no picture.
-const SIGN_IMG = Object.fromEntries(['exit', 'entry', 'noentry', 'wetfloor', 'reception', 'silence', 'noparking', 'firstaid', 'fireexit', 'queue', 'uturn', 'zebra'].map(k => [k, `sign-${k}.png`]));
+const SIGN_IMG = Object.fromEntries(['exit', 'entry', 'noentry', 'wetfloor', 'reception', 'silence', 'noparking', 'firstaid', 'fireexit', 'queue', 'uturn', 'zebra'].map(k => [k, `sign-${k}.webp`]));
 const signSVG = (k, label = '') => SIGN_IMG[k]
   ? `<img class="sign sign-img" src="${IMG}${SIGN_IMG[k]}" alt="${esc(label)}"${label ? '' : ' aria-hidden="true"'} draggable="false">`
   : `<svg class="sign" viewBox="0 0 64 64" role="img" aria-label="${esc(label)}">${SIGN_ART[k] || ''}</svg>`;
@@ -579,7 +579,7 @@ const SCENES = [
   { img: 's4.jpg', alt: 'Ananya looks for the staff room sign.', lines: ['s4.narr'] },
   { img: 's5.jpg', alt: 'Ananya stops at the door under the Store Room board.', lines: ['s5.ananya'] },
   { img: 's6.jpg', alt: 'Ananya opens the door and finds a room with stacked chairs.', lines: ['s6.ananya', 's6.narr'] },
-  { img: 's7.jpg', alt: 'Two name boards that look alike: Staff Room and Store Room.', lines: [], hold: 3000 }
+  { img: 's7.webp', alt: 'Two doors side by side with name boards that look alike: Staff Room and Store Room.', lines: [], hold: 3000 }
 ];
 // where each speech bubble sits on its picture: left / top / width (% of the picture), tail position along the bubble (%)
 const BUBBLE = {
@@ -658,7 +658,7 @@ const at = k => { App.part = k; if (window.S5Nav) S5Nav.sync(); };
 
 const STAGES = [
   {
-    name: 'Meet the Scenario', kind: 'Watch', color: '#E8B37F', chips: ['Story', 'Signs'], stats: [['7', 'scenes'], ['8 min', 'time limit']], time: '8 min', icon: '../icons/st6-door.png',
+    name: 'Meet the Scenario', kind: 'Watch', color: '#E8B37F', chips: ['Story', 'Signs'], stats: [['7', 'scenes'], ['8 min', 'time limit']], time: '8 min', icon: '../icons/st6-door.webp',
     blurb: 'Ananya is looking for the canteen. Watch what happens when she reads a sign too quickly.',
     run(S) {
       Clock.start(480, () => timeUp('tu.stage'));
@@ -706,7 +706,7 @@ const STAGES = [
     }
   },
   {
-    name: 'Your Turn', kind: 'Reflect', color: '#F4A483', chips: ['Speaking', 'Writing'], stats: [['2', 'questions'], ['8 min', 'time limit']], time: '8 min', icon: '../icons/st6-memo.png',
+    name: 'Your Turn', kind: 'Reflect', color: '#F4A483', chips: ['Speaking', 'Writing'], stats: [['2', 'questions'], ['8 min', 'time limit']], time: '8 min', icon: '../icons/st6-memo.webp',
     blurb: 'Have you ever gone to the wrong place by mistake? Think about what caused it.',
     run(S) {
       Clock.start(480, () => timeUp('tu.stage'));
@@ -734,45 +734,68 @@ const STAGES = [
           FB.show('good', 't1.fb', { next: q2 });
         });
       }
-      /* Question 2: what happened, and what caused the confusion (typed or recorded; not marked) */
+      /* Question 2: what happened, and what caused the confusion (typed or recorded; not marked)
+         One wide picture with the answer bar on it: type in the bar, or tap the big mic and talk. While recording,
+         the words appear in the bar (Chrome's speech-to-text), a timer runs and the mic turns into a moving wave. */
       function q2(again = false) { at(2);   // again: back from a recording (the question is not read out again)
         Replay.set(q2); dots(2, 1);
         Instr.set(qn(2, 2, LV('t2.q')));
         const x = pick || XP[0];
-        S.body.innerHTML = lay(
-          `<figure class="pic-card"><img src="${IMG}${x.img}" alt=""><figcaption>You chose: <b>${esc(x.label)}</b></figcaption></figure>`,
-          `${actHint('Type, or tap the mic to record.')}<div class="note-box"><textarea id="note" rows="4" maxlength="400" placeholder="Type here, or record your answer." aria-label="What happened">${esc(note)}</textarea>
-             <div class="mic-dock" id="micDock"><span class="mic-time" id="micTime" aria-live="off">00:00</span>
-               <button type="button" class="mic-btn" id="micBtn" aria-pressed="false" aria-label="${audio ? 'Record again' : 'Record your answer'}" title="${audio ? 'Record again' : 'Record your answer'}">
-                 <span class="mic-ico">${ICON_MIC}</span><span class="mic-wave" aria-hidden="true">${'<i></i>'.repeat(9)}</span></button></div></div>
-           ${audio ? `<div class="rec-row"><audio controls src="${audio}"></audio></div>` : ''}
-           <div class="row-btns"><small class="opt-note">Optional</small><button type="button" class="btn ghost" id="skipBtn">Skip</button><button type="button" class="btn primary" id="doneBtn"${note.trim() || audio ? '' : ' disabled'}>Done</button></div>`, 'w55');
-        Hint.set('writing', 't2.hint', () => { const t = $('#note'); if (t) { t.focus(); pulse(t); } }, true);
+        S.body.innerHTML = `<div class="q2-scene">
+          <figure class="q2-pic"><img src="${IMG}${x.img}" alt="${esc(x.label)}">
+            <div class="ans-bar" id="ansBar">
+              <input id="note" type="text" maxlength="400" autocomplete="off" placeholder="Type, or tap the mic to talk…" aria-label="What happened" value="${esc(note)}">
+              <span class="ans-time" id="micTime" aria-live="off">00:00</span>
+              <button type="button" class="ans-mic" id="micBtn" aria-pressed="false" aria-label="${audio ? 'Record again' : 'Record your answer'}" title="${audio ? 'Record again' : 'Record your answer'}">
+                <span class="mic-ico">${ICON_MIC}</span><span class="mic-wave" aria-hidden="true">${'<i></i>'.repeat(9)}</span></button>
+            </div>
+          </figure>
+          <div class="row-btns"><p class="q2-chose">You chose: <b>${esc(x.label)}</b></p><small class="opt-note">Optional</small>${audio ? `<audio controls src="${audio}"></audio>` : ''}<button type="button" class="btn ghost" id="skipBtn">Skip</button><button type="button" class="btn primary" id="doneBtn"${note.trim() || audio ? '' : ' disabled'}>Done</button></div>
+        </div>`;
+        Hint.set('writing', 't2.hint', () => { const t = $('#note'); if (t) { t.focus(); pulse($('#ansBar')); } }, true);
         if (!again) Voice.play('t2.q');
         const ta = $('#note'); ta.oninput = () => { note = ta.value; $('#doneBtn').disabled = !note.trim() && !audio; };   // Done waits for an answer (typed or recorded)
+        ta.onkeydown = e => { if (e.key === 'Enter' && note.trim()) $('#doneBtn').click(); };
         $('#micBtn').onclick = () => record();
         $('#skipBtn').onclick = () => { Sfx.play('tap'); bridge(); };
         $('#doneBtn').onclick = () => { if (!note.trim() && !audio) return; Sfx.play('tap'); $('#doneBtn').disabled = true; FB.show('good', 't2.fb', { next: bridge }); };
       }
-      // a simple voice recorder (kept only on this screen; nothing is saved)
-      // tap the mic: it turns into a moving sound wave with a timer beside it; tap again to stop
+      // a simple voice recorder (kept only on this screen; nothing is saved) with live speech-to-text where the browser has it
+      // tap the mic: it turns into a moving sound wave, a timer runs and the words appear in the bar; tap again to stop
       async function record() {
         if (rec.mr && rec.mr.state === 'recording') { rec.mr.stop(); return; }
         Voice.stop();
         try {
           rec.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           rec.chunks = []; rec.mr = new MediaRecorder(rec.stream);
+          const ta = $('#note'), bar = $('#ansBar'), btn = $('#micBtn'), tm = $('#micTime'), t0 = Date.now();
+          const before = note.trim(); let heard = '', interim = '';
+          const show = () => { const t = [before, heard, interim].filter(Boolean).join(' '); ta.value = t; ta.scrollLeft = ta.scrollWidth; };
+          // speech-to-text (Chrome, Edge): the words show while the learner talks; the recording is kept as well
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          rec.sr = null;
+          if (SR) {
+            try {
+              const sr = new SR(); sr.lang = 'en-IN'; sr.continuous = true; sr.interimResults = true;
+              sr.onresult = e => { interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) heard = (heard + ' ' + r[0].transcript).trim(); else interim += r[0].transcript; } show(); };
+              sr.onerror = () => {};
+              sr.onend = () => { if (rec.mr && rec.mr.state === 'recording') try { sr.start(); } catch (e) { /* already on */ } };   // Chrome stops after a pause: keep listening
+              sr.start(); rec.sr = sr;
+            } catch (e) { rec.sr = null; }
+          }
           rec.mr.ondataavailable = e => e.data.size && rec.chunks.push(e.data);
           rec.mr.onstop = () => {
             clearInterval(rec.t); rec.stream.getTracks().forEach(t => t.stop()); Sfx.play('drop');
+            if (rec.sr) { const sr = rec.sr; rec.sr = null; sr.onend = null; try { sr.stop(); } catch (e) { /* none */ } }
+            note = [before, heard, interim].filter(Boolean).join(' ').slice(0, 400);
             audio = URL.createObjectURL(new Blob(rec.chunks, { type: rec.mr.mimeType || 'audio/webm' }));
             if (live()) q2(true);
           };
           rec.mr.start(); Sfx.play('pickup');
-          const dock = $('#micDock'), btn = $('#micBtn'), tm = $('#micTime'), t0 = Date.now();
-          dock.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); btn.setAttribute('aria-label', 'Stop recording'); btn.title = 'Stop recording';
+          bar.classList.add('on'); ta.readOnly = true; ta.placeholder = rec.sr ? 'Listening…' : 'Recording…';
+          btn.setAttribute('aria-pressed', 'true'); btn.setAttribute('aria-label', 'Stop recording'); btn.title = 'Stop recording';
           const tick = () => {
-            if (!dock.isConnected) { clearInterval(rec.t); if (rec.mr.state === 'recording') rec.mr.stop(); return; }   // left the screen: stop
+            if (!bar.isConnected) { clearInterval(rec.t); if (rec.mr.state === 'recording') rec.mr.stop(); return; }   // left the screen: stop
             const sec = Math.floor((Date.now() - t0) / 1000);
             tm.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
           };
@@ -785,12 +808,12 @@ const STAGES = [
         const said = note.trim();
         const mine = said ? `<p class="you-said"><small>You wrote</small><span>“${esc(said)}”</span></p>`
           : audio ? `<p class="you-said"><small>Your answer</small><audio controls src="${audio}"></audio></p>` : '';
-        pictureScreen(S, { img: 's7.jpg', alt: 'Two name boards that look alike: Staff Room and Store Room.', line: 't.bridge', next: 'Reading Card', live, then: () => S.done(), mine });
+        pictureScreen(S, { img: 's7.webp', alt: 'Two doors side by side with name boards that look alike: Staff Room and Store Room.', line: 't.bridge', next: 'Reading Card', live, then: () => S.done(), mine });
       }
     }
   },
   {
-    name: 'Reading Card', kind: 'Read', color: '#6FC3A0', chips: ['Reading', 'Glossary'], stats: [['3', 'questions'], ['12 min', 'time limit']], time: '12 min', icon: '../icons/st6-scan.png',
+    name: 'Reading Card', kind: 'Read', color: '#6FC3A0', chips: ['Reading', 'Glossary'], stats: [['3', 'questions'], ['12 min', 'time limit']], time: '12 min', icon: '../icons/st6-scan.webp',
     blurb: 'Read “What Signs Tell Us”, then answer three questions about it.',
     run(S) {
       Clock.start(720, () => timeUp('tu.stage'));
@@ -799,7 +822,7 @@ const STAGES = [
       const Q = [
         { id: 'r.q1', para: 1, mood: 'reading', opts: [['A symbol', true], ['A long paragraph'], ['A story']] },
         { id: 'r.q2', para: 2, mood: 'curious', two: [['reception', 'Reception', true], ['exit', 'Exit', true], ['uturn', 'U-turn'], ['zebra', 'Zebra Crossing']] },
-        { id: 'r.q3', para: 3, mood: 'thinking', img: 's7.jpg', opts: [['They may look alike.', true], ['They always have long sentences.'], ['They are always written clearly.']] }
+        { id: 'r.q3', para: 3, mood: 'thinking', img: 's7.webp', opts: [['They may look alike.', true], ['They always have long sentences.'], ['They are always written clearly.']] }
       ];
       if (S.part >= 2 && S.part <= 4) return q(S.part - 2);
       if (S.part === 5) return bridge();
@@ -823,7 +846,7 @@ const STAGES = [
         const x = Q[n], next = () => (n < Q.length - 1 ? q(n + 1) : bridge());
         Replay.set(() => q(n)); dots(3, n);
         Instr.set(qn(n + 1, 3, LV(x.id)));
-        S.body.innerHTML = lay(`${x.img ? `<img class="q-pic" src="${IMG}${x.img}" alt="Two name boards that look alike: Staff Room and Store Room.">` : ''}${passageHTML()}`, '', 'w60 read-lay');
+        S.body.innerHTML = lay(`${x.img ? `<img class="q-pic" src="${IMG}${x.img}" alt="Two doors side by side with name boards that look alike: Staff Room and Store Room.">` : ''}${passageHTML()}`, '', 'w60 read-lay');
         $('#layL').classList.add('passage-box');
         const task = $('#layR');
         Hint.set(x.mood, x.id + '.wrong', () => glowPara(x.para));
@@ -872,12 +895,12 @@ const STAGES = [
       /* on to the sign gallery */
       function bridge() { at(5);
         Replay.ready(() => S.restart()); Hint.off(); dots(3, 3); Instr.clear();
-        pictureScreen(S, { img: 'signs.png', alt: 'Common signs: Stop, Give Way, U-turn, Exit, No Entry, Wet Floor, Reception and Silence.', line: 'r.bridge', next: 'Sign Gallery', contain: true, live, then: () => S.done() });
+        pictureScreen(S, { img: 'signs.webp', alt: 'Common signs: Stop, Give Way, U-turn, Exit, No Entry, Wet Floor, Reception and Silence.', line: 'r.bridge', next: 'Sign Gallery', contain: true, live, then: () => S.done() });
       }
     }
   },
   {
-    name: 'Sign Gallery', kind: 'Explore', color: '#7FA9E8', chips: ['Signs', 'Matching'], stats: [['10', 'signs'], ['12 min', 'time limit']], time: '12 min', icon: '../icons/st6-plan.png',
+    name: 'Sign Gallery', kind: 'Explore', color: '#7FA9E8', chips: ['Signs', 'Matching'], stats: [['10', 'signs'], ['12 min', 'time limit']], time: '12 min', icon: '../icons/st6-plan.webp',
     blurb: 'Learn ten everyday signs, then match each sign with its name.',
     run(S) {
       Clock.start(720, () => timeUp('tu.stage'));
@@ -954,7 +977,7 @@ const STAGES = [
       /* on to the grammar: the directions Ananya was given */
       function bridge() { at(3);
         Replay.ready(() => S.restart()); Hint.off(); Instr.clear(); dots(0);
-        pictureScreen(S, { img: 'map-clear.png', alt: 'A map: the Canteen is next to the Library and opposite the Staff Room.', line: 'sg.bridge', next: 'Words for Places', contain: true, live, then: () => S.done() });
+        pictureScreen(S, { img: 'map-clear.webp', alt: 'A map: the Canteen is next to the Library and opposite the Staff Room.', line: 'sg.bridge', next: 'Words for Places', contain: true, live, then: () => S.done() });
       }
     }
   }
@@ -966,7 +989,7 @@ const STAGES = [
 const INTROS = [
   { img: 's1.jpg', alt: 'Ananya leaves the registration room for a short break.', line: 'intro.story' },
   { img: 's6.jpg', alt: 'Ananya at the door of the wrong room.', line: 'intro.turn' },
-  { img: 'signs.png', alt: 'Common signs: Stop, Give Way, U-turn, Exit, No Entry, Wet Floor, Reception and Silence.', line: 'intro.read', contain: true },
+  { img: 'signs.webp', alt: 'Common signs: Stop, Give Way, U-turn, Exit, No Entry, Wet Floor, Reception and Silence.', line: 'intro.read', contain: true },
   { img: 's3.jpg', alt: 'Signs in the college corridor.', line: 'intro.signs' }
 ];
 /* narrator-v3.webm, one digit per frame (24 fps): 1 = her mouth is closed in that frame (measured from the video) */

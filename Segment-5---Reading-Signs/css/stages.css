@@ -66,7 +66,7 @@
   transition: background-color .3s, box-shadow .3s; }
 .passage p.paraglow { background: var(--hl); box-shadow: 0 0 0 6px var(--hl); }
 .passage .tw { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted 2px; text-underline-offset: 4px; }
-.q-pic { width: 100%; max-height: 28%; object-fit: cover; border-radius: 14px; margin-bottom: 12px; flex: none; }
+.q-pic { width: 100%; max-height: 28%; object-fit: cover; object-position: center 2%; border-radius: 14px; margin-bottom: 12px; flex: none; }
 .gloss-box { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .side-h { margin: 0 0 8px; font-size: clamp(17px, 1.4vw, 21px); color: var(--frame); }
 .gloss { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
@@ -149,7 +149,7 @@
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 #stBody .lay .lay-l:has(> .pic-card)::before, #stBody .lay .lay-l:has(> .pic-card)::after { display: none !important; }
 .pic-card img { box-shadow: 0 18px 36px -22px rgba(14, 26, 64, .55); }
-/* the chart of signs and the map: no white box (map-clear.png is map.png with its white background made see-through) */
+/* the chart of signs and the map: no white box (map-clear.webp: the map with its white background made see-through) */
 .photo.contain, .scene-wrap .photo.contain, .scene-wrap.intro.grow .photo.contain { background: transparent !important; box-shadow: none !important; }
 .photo.contain .bg, .scene-wrap .photo.contain .bg { background: transparent !important; }
 .photo.contain::before, .photo.contain::after { display: none !important; }
@@ -284,7 +284,6 @@ body.notif-on .mute-fab, body.notif-on .jump-fab, body.notif-on .part-nav { tran
   /* answer cards: full width, one under the other */
   #stBody .choice .opts { display: flex !important; flex-direction: column !important; gap: 10px !important; }
   #stBody .choice .opt { min-height: 60px !important; height: auto !important; width: 100% !important; }
-  #stBody .choice.pics .opts { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   #stBody .sign-pick { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   #stBody textarea#note { width: 100% !important; min-height: 120px; box-sizing: border-box; }
   #stBody .pic-card img { max-height: 34vh; width: 100%; object-fit: cover; }
@@ -399,18 +398,24 @@ body.notif-on .mute-fab, body.notif-on .jump-fab, body.notif-on .part-nav { tran
 /* every sign is a square ChatGPT picture: keep it square and a touch larger to balance its white sticker border */
 .sign.sign-img { aspect-ratio: 1 / 1; object-fit: contain; display: block; transform: scale(1.12); -webkit-user-drag: none; user-select: none; }
 
-/* ---------- Your Turn picture options: all four pictures the same height, names in semibold ---------- */
-#stBody .choice.pics .opt b { font-weight: 600 !important; line-height: 1.25; }
+/* ---------- Your Turn picture options: a list of four rows, the picture on the left and the name beside it ---------- */
+#stBody .lay .lay-r > .choice.pics .opts { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-auto-rows: minmax(0, 1fr) !important; gap: 12px !important; }
+#stBody .lay .lay-r > .choice.pics .opt { flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; gap: 16px !important;
+  height: 100% !important; min-height: 0 !important; padding: 6px 16px 6px 6px !important; text-align: left !important; font-size: clamp(16px, 1.25vw, 20px) !important; }
+#stBody .lay .lay-r > .choice.pics .opt img { flex: none !important; height: 100% !important; width: auto !important; aspect-ratio: 216 / 116 !important; min-height: 0; border-radius: 10px !important; }
+#stBody .choice.pics .opt b { font-weight: 600 !important; line-height: 1.25; white-space: normal; text-align: left; }
 @media (min-width: 701px) {
-  /* one line per name, so no card loses picture height to a second line */
-  .lay .lay-r > .choice.pics .opt { font-size: clamp(15px, 1.15vw, 18px) !important; }
-  #stBody .choice.pics .opt b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* the list takes the height the story picture gives it (it never makes the box taller than the picture) */
+  #stBody .lay .lay-r > .choice.pics { contain: size; min-height: 0; }
 }
 @media (max-width: 700px) {
-  /* narrow cards: names may take two lines, and every card keeps room for two */
-  #stBody .choice.pics .opt b { min-height: 2.5em; display: flex; align-items: center; justify-content: center; }
-  #stBody .lay .lay-r > .choice.pics .opt img { flex: none; height: auto; aspect-ratio: 216 / 116; }
+  /* rows grow with their name; the picture keeps a fixed width */
+  #stBody .lay .lay-r > .choice.pics .opt { height: auto !important; min-height: 64px !important; font-size: 16px !important; }
+  #stBody .lay .lay-r > .choice.pics .opt img { width: 104px !important; height: auto !important; }
 }
+/* the caption under the story picture: small and grey, so the question and the options lead */
+#stBody .lay.w55 .pic-card figcaption { color: #6A7080 !important; font-size: clamp(14px, 1.1vw, 16px) !important; }
+#stBody .lay.w55 .pic-card figcaption b { color: #0E1A40; }
 
 /* ---------- all answer cards: names in semibold, the same as the Your Turn picture options ---------- */
 #stBody .choice .opt, #stBody .choice .opt b, #stBody .scard b,
@@ -439,3 +444,52 @@ body.notif-on .mute-fab, body.notif-on .jump-fab, body.notif-on .part-nav { tran
 /* reading text: captions, the narrator's speech, counters */
 .scene-cap, .pic-card figcaption, .intro-say, .seen-n, .sel-n, .crumb { font-weight: 500 !important; }
 .scene-cap .kw8, .pic-card figcaption .kw8, .intro-say .kw8, #instrText .kw8, .fb-title .kw8 { font-weight: inherit !important; }
+
+/* ---------- home: the stage title and its description run across the whole panel; the numbers and Start sit beside the picture ---------- */
+.home-wrap:not(.mid-map) .ov-main { display: contents; }
+body .home-wrap:not(.mid-map) .ov-in, body.uz .home-wrap:not(.mid-map) .ov-in { row-gap: 0 !important; align-content: center; }
+.home-wrap:not(.mid-map) .ov-title, .home-wrap:not(.mid-map) .ov-body { grid-column: 1 / -1; }
+.home-wrap:not(.mid-map) .ov-act { grid-column: 1; grid-row: 3; align-self: center; }
+.home-wrap:not(.mid-map) .ov-art { grid-column: 2; grid-row: 3; align-self: center; }
+.home-wrap:not(.mid-map) .ov-short { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; max-width: 30em !important; }
+
+/* ---------- Your Turn question 2: one wide picture, the answer bar on its bottom edge (type, or tap the big mic and talk) ---------- */
+#stBody > .q2-scene { display: flex; flex-direction: column; gap: 16px; width: 100%; height: 100%; min-height: 0; }
+.q2-pic { position: relative; flex: 1 1 auto; min-height: 240px; margin: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 36px -22px rgba(14, 26, 64, .55); }
+.q2-pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block; }
+.q2-pic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: linear-gradient(to top, rgba(14, 26, 64, .45), rgba(14, 26, 64, 0)); pointer-events: none; }
+.q2-chose { margin: 0 auto 0 0; color: #6A7080; font-size: clamp(14px, 1.1vw, 16px); font-weight: 500; }
+.q2-chose b { color: #0E1A40; font-weight: 600; }
+.ans-bar { position: absolute; z-index: 2; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(720px, calc(100% - 48px)); height: 60px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 12px; padding: 0 84px 0 24px; border-radius: 999px; background: #fff; box-shadow: 0 10px 28px -12px rgba(14, 26, 64, .5); }
+.ans-bar input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 17px; font-weight: 500; color: #0E1A40; }
+.ans-bar input::placeholder { color: #6A7080; font-weight: 500; }
+.ans-bar:focus-within { box-shadow: 0 0 0 3px #3557C5, 0 10px 28px -12px rgba(14, 26, 64, .5); }
+.ans-time { display: none; flex: none; font-size: 17px; font-weight: 600; color: #0E1A40; font-variant-numeric: tabular-nums; }
+.ans-bar.on .ans-time { display: block; }
+.ans-mic { position: absolute; right: -2px; top: 50%; transform: translateY(-50%); width: 72px; height: 72px; border-radius: 50%; border: 3px solid #fff; padding: 0; cursor: pointer;
+  display: grid; place-items: center; background: #0E1A40; color: #fff; box-shadow: 0 8px 20px -8px rgba(14, 26, 64, .6); transition: transform .15s; }
+.ans-mic:hover { transform: translateY(-50%) scale(1.04); }
+.ans-mic:focus-visible { outline: 3px solid #3557C5; outline-offset: 2px; }
+.ans-mic .mic-ico svg { width: 28px; height: 28px; display: block; }
+.ans-mic .mic-wave { display: none; align-items: center; gap: 3px; height: 26px; }
+.ans-mic .mic-wave i { display: block; width: 3px; height: 30%; border-radius: 2px; background: #fff; animation: ansWave 1s ease-in-out infinite; }
+.ans-mic .mic-wave i:nth-child(2n) { animation-delay: -.3s; } .ans-mic .mic-wave i:nth-child(3n) { animation-delay: -.6s; } .ans-mic .mic-wave i:nth-child(4n) { animation-delay: -.15s; }
+.ans-bar.on .ans-mic { background: linear-gradient(135deg, #4C8DF0, #6B4BD3 55%, #D33F7D); }
+.ans-bar.on .ans-mic .mic-ico { display: none; }
+.ans-bar.on .ans-mic .mic-wave { display: flex; }
+@keyframes ansWave { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+@media (prefers-reduced-motion: reduce) { .ans-mic .mic-wave i { animation: none; height: 60%; } }
+.q2-scene > .row-btns { flex: none; margin: 0 !important; display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.q2-scene > .row-btns .opt-note { margin: 0 4px 0 0 !important; }
+.q2-scene > .row-btns audio { height: 40px; width: 240px; }
+@media (max-width: 700px) {
+  #stBody > .q2-scene { height: auto; }
+  .q2-pic { flex: none; aspect-ratio: 1116 / 600; min-height: 0; }
+  .q2-scene > .row-btns .q2-chose { flex: 1 0 100%; }
+  .ans-bar { bottom: 14px; width: calc(100% - 28px); height: 52px; padding: 0 64px 0 18px; }
+  .ans-bar input { font-size: 16px; }
+  .ans-mic { width: 58px; height: 58px; }
+  .q2-scene > .row-btns { flex-wrap: wrap; }
+  .q2-scene > .row-btns audio { width: 100%; order: 5; }
+}
